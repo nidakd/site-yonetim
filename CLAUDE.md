@@ -22,6 +22,8 @@ ve açık sorular orada. Ürün planı `docs/URUN_PLANI.md`, faz kararları `doc
 .venv/bin/pytest -q
 .venv/bin/ruff check . && .venv/bin/ruff format --check .
 .venv/bin/python manage.py makemigrations --check --dry-run
+scripts/demo.sh <komut>   # yalnızca site_yonetim_demo veritabanında çalıştırır
+scripts/demo-reset.sh     # demo veritabanını silip yeniden kurar
 npm run build:css   # şablonlarda yeni Tailwind sınıfı kullanınca
 ```
 Geliştirmede sakin SMS kodu sunucu çıktısına yazılır (`SMS_BACKEND` konsol).
@@ -29,6 +31,6 @@ Geliştirmede sakin SMS kodu sunucu çıktısına yazılır (`SMS_BACKEND` konso
 ## Yapı
 `apps/` modülleri: tenancy (kuruluş/site/üyelik/yetki), accounts (giriş, 2FA), audit, property
 (blok/daire), people (kişi, tarihli ilişki), ledger (defter, mizan, kilit), billing (tahakkuk, açılış,
-geçmiş aktarım), payments (tahsilat, eşleşme, avans, makbuz), expenses, reports, imports (Excel:
+geçmiş aktarım), heating (yakıt dönemi, okuma, dağıtım, sezon), payments (tahsilat, eşleşme, avans, makbuz), expenses, reports, imports (Excel:
 şablon, aylık çizelge, tarihli aidat/yakıt çizelgesi), residents (sakin portalı), comms (SMS, e-posta).
-Görünümler yalnızca servis çağırır; site menüsü `apps/core/templatetags/ui.py` (`SITE_MENU`).
+Uzun listeler `apps/core/listing.py` (sıralama, sayfa, süzgeç) kullanır. Görünümler yalnızca servis çağırır; site menüsü `apps/core/templatetags/ui.py` (`SITE_MENU`).
