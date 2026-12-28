@@ -21,7 +21,7 @@
 {% if metered and missing %}<div class="alert-warning mb-4" role="status">{{ missing }} dairenin okuması eksik ya da hatalı. Her biri için okumayı girin ya da “Ne yapılsın?” sütunundan seçin; eksik okuma sıfır sayılmaz.</div>{% endif %}
 <form method="post" novalidate>{% csrf_token %}
 <div class="card overflow-x-auto">
-  <table class="data-table">
+  <table class="data-table [&_td]:align-middle">
     <thead><tr><th>Daire</th>{% if metered %}<th class="num">İlk değer</th><th class="num">Son değer</th><th class="num">Tüketim</th><th class="num">Geçen dönem</th><th>Ne yapılsın?</th>{% else %}<th class="num">Tutar (TL)</th>{% endif %}</tr></thead>
     <tbody>
     {% for r in result.rows %}

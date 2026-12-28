@@ -10,16 +10,12 @@ from django.db.models import Q, Sum
 
 from apps.billing.models import Charge
 from apps.ledger.models import JournalEntry, JournalLine
+from domain.calendar import add_months
 from domain.heating import season_start
 from domain.money import round_half_up
 
 from .models import HeatingPeriod
 from .services import LIVE, fuel_account, fuel_charge_type, settings_for
-
-
-def add_months(day: date, n: int) -> date:
-    index = day.year * 12 + day.month - 1 + n
-    return date(index // 12, index % 12 + 1, 1)
 
 
 @dataclass
@@ -79,10 +75,11 @@ def fuel_costs(site) -> dict[date, int]:
             "entry_id", "entry__date", "entry__reverses_id", "debit", "credit"
         )
     )
-    # Bir fatura birden çok bloğa bölünebilir; hepsi aynı aydadır.
-    period_of = dict(
-        HeatingPeriod.objects.filter(LIVE, site=site, bill__isnull=False).values_list("bill__entry_id", "period")
-    )
+    # Bir fatura birden çok bloğa bölünebilir; hepsi aynı aydadır. Borçlandırması iptal edilen dönem de
+    # faturanın ayını söyler, ama aynı faturaya bağlı geçerli dönem varsa onun ayı esastır.
+    linked = HeatingPeriod.objects.filter(site=site, bill__isnull=False)
+    period_of = dict(linked.values_list("bill__entry_id", "period"))
+    period_of |= dict(linked.filter(LIVE).values_list("bill__entry_id", "period"))
     originals = {rev for _, _, rev, _, _ in lines if rev}
     dates = dict(JournalEntry.objects.filter(pk__in=originals).values_list("pk", "date"))
     out: dict[date, int] = {}

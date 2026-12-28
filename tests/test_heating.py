@@ -287,6 +287,7 @@ def test_cancel_reverses_and_can_be_reopened(world):
     period.refresh_from_db()
     summary = seasons.season_summary(site, date(2026, 10, 1))
     assert period.status == "cancelled" and summary.charged == 0 and summary.cost == 1000000
+    assert [m.month for m in summary.months if m.cost] == [NOV]  # iptal faturanın ayını kaydırmaz
     assert payments.advance_balance(units[0]) == charge.amount and balanced(site)
 
     again = services.copy_cancelled(period, None)

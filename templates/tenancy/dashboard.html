@@ -1,21 +1,43 @@
 {% extends "layouts/panel.html" %}
+{% load ui %}
 {% block title %}Siteler · {{ current_org.name }}{% endblock %}
 {% block page_title %}Siteler{% endblock %}
 {% block page_subtitle %}{{ current_org.name }} kuruluşuna bağlı siteler{% endblock %}
 {% block page_actions %}{% if can.create_site and sites %}<a class="btn-primary" href="{% url 'tenancy:site_create' %}">Yeni site</a>{% endif %}{% endblock %}
 {% block content %}
 {% if sites %}
-<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-  {% for site in sites %}
-  <a href="{% url 'tenancy:site_detail' site.pk %}" class="card card-body block transition hover:ring-brand-500">
+{% if totals %}
+<dl class="card grid grid-cols-2 divide-line lg:grid-cols-4 lg:divide-x">
+  <div class="p-5"><dt class="stat-label">{{ month_name }} tahsilat oranı</dt><dd class="stat-value">{% if totals.rate.percent is None %}—{% else %}%{{ totals.rate.percent }}{% endif %}</dd>
+    <dd class="mt-1 text-xs text-muted">{% if totals.rate.due %}Vadesi gelen {{ totals.rate.due|tl }}, ödenen {{ totals.rate.paid|tl }}{% else %}Bu ay vadesi gelen borç yok{% endif %}</dd></div>
+  <div class="p-5"><dt class="stat-label">Toplam alacak</dt><dd class="stat-value">{{ totals.receivable|tl }}</dd><dd class="mt-1 text-xs text-muted">{{ totals.debtors }} borçlu daire</dd></div>
+  <div class="p-5"><dt class="stat-label">Toplam kasa ve banka</dt><dd class="stat-value">{{ totals.cash|tl }}</dd><dd class="mt-1 text-xs text-muted">{{ totals.count }} site</dd></div>
+  <div class="p-5"><dt class="stat-label">Dikkat isteyen site</dt><dd class="stat-value">{{ totals.attention }}</dd><dd class="mt-1 text-xs text-muted">{% if totals.attention %}Nedeni kartlarda yazıyor{% else %}Bekleyen iş yok{% endif %}</dd></div>
+</dl>
+{% if partial %}<p class="mt-2 text-xs text-muted">Toplamlar yalnızca mali bilgisini görebildiğiniz siteleri içerir.</p>{% endif %}
+{% endif %}
+<ul class="{% if totals %}mt-6 {% endif %}grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+  {% for c in cards %}
+  <li><a href="{% url 'tenancy:site_detail' c.site.pk %}" class="card flex h-full flex-col p-5 transition hover:ring-brand-500">
     <div class="flex items-start justify-between gap-3">
-      <h2 class="font-semibold">{{ site.name }}</h2>
-      {% if site.is_active %}<span class="badge-green">Aktif</span>{% else %}<span class="badge-gray">Pasif</span>{% endif %}
+      <div><h2 class="font-semibold">{{ c.site.name }}</h2>
+      <p class="mt-0.5 text-sm text-muted">{% if c.site.district %}{{ c.site.district }}, {% endif %}{{ c.site.city|default:"Konum girilmedi" }}</p></div>
+      {% if not c.site.is_active %}<span class="badge-gray">Pasif</span>{% endif %}
     </div>
-    <p class="mt-1 text-sm text-muted">{% if site.district %}{{ site.district }}, {% endif %}{{ site.city|default:"Konum girilmedi" }}</p>
-  </a>
+    {% if c.f %}
+    <div class="mt-4 flex items-end justify-between gap-3">
+      <div><p class="text-xs text-muted">{{ month_name }} tahsilat oranı</p><p class="text-xl font-bold tabular-nums">{% if c.f.rate.percent is None %}—{% else %}%{{ c.f.rate.percent }}{% endif %}</p></div>
+      {% if c.trend %}<div class="text-right">{{ c.trend }}<p class="text-xs text-muted">Son 6 ay</p></div>{% endif %}
+    </div>
+    <dl class="mt-3 grid grid-cols-2 gap-x-4 text-sm">
+      <div><dt class="text-xs text-muted">Alacak</dt><dd class="font-medium tabular-nums">{{ c.f.receivable|tl }}</dd></div>
+      <div><dt class="text-xs text-muted">Borçlu daire</dt><dd class="font-medium tabular-nums">{{ c.f.debtors }}</dd></div>
+    </dl>
+    {% if c.notes %}<ul class="mt-4 space-y-1 border-t border-line pt-3 text-sm text-amber-800">{% for n in c.notes %}<li>{{ n }}</li>{% endfor %}</ul>{% endif %}
+    {% endif %}
+  </a></li>
   {% endfor %}
-</div>
+</ul>
 {% else %}
 <div class="card card-body py-14 text-center">
   <h2 class="text-lg font-semibold">Henüz site yok</h2>

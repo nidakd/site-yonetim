@@ -51,7 +51,7 @@ def season(request, site):
         start = next((s for s in starts if s.year == int(raw)), start)
     current = seasons.season_summary(site, start)
     previous = seasons.season_summary(site, seasons.add_months(start, -12), details=False)
-    periods = (
+    periods = list(
         HeatingPeriod.objects.filter(site=site, period__gte=start, period__lt=current.end)
         .select_related("block", "batch", "bill")
         .order_by("-period", "-id")
@@ -67,6 +67,7 @@ def season(request, site):
             "monthly_chart": charts.monthly(current),
             "comparison_chart": charts.comparison(current, previous),
             "periods": periods,
+            "drafts": sum(p.is_draft for p in periods),
             "can_manage": has_perm(request, "billing.manage", site.pk),
         },
     )
