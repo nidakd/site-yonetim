@@ -13,6 +13,7 @@ __pycache__/
 
 # Ön yüz araçları (derlenen CSS ve vendor JS depoya dahildir)
 node_modules/
+desktop/dist/
 
 # Django
 staticfiles/

@@ -1,0 +1,93 @@
+{
+  "name": "site-yonetim-masaustu",
+  "productName": "Site Yönetim",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Site Yönetim masaüstü uygulaması (Mac ve Windows)",
+  "author": "Site Yönetim",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/unit.test.js test/app.test.js",
+    "build:mac": "electron-builder --mac --publish never",
+    "build:win": "electron-builder --win --publish never",
+    "smoke": "node test/smoke.js"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0",
+    "playwright-core": "1.66.1"
+  },
+  "build": {
+    "appId": "io.github.nidakd.siteyonetim",
+    "productName": "Site Yönetim",
+    "copyright": "Site Yönetim",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "electronLanguages": [
+      "tr",
+      "en",
+      "en-US"
+    ],
+    "electronFuses": {
+      "runAsNode": false,
+      "enableNodeOptionsEnvironmentVariable": false,
+      "enableNodeCliInspectArguments": false,
+      "enableEmbeddedAsarIntegrityValidation": true,
+      "onlyLoadAppFromAsar": true,
+      "grantFileProtocolExtraPrivileges": false,
+      "resetAdHocDarwinSignature": true
+    },
+    "mac": {
+      "category": "public.app-category.business",
+      "identity": "-",
+      "hardenedRuntime": false,
+      "icon": "build/icon.png",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "extendInfo": {
+        "NSAppTransportSecurity": {
+          "NSAllowsLocalNetworking": true
+        }
+      }
+    },
+    "dmg": {
+      "title": "Site Yönetim",
+      "artifactName": "SiteYonetim-${version}-mac-${arch}.${ext}"
+    },
+    "win": {
+      "executableName": "SiteYonetim",
+      "icon": "build/icon.png",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "installerLanguages": [
+        "tr_TR"
+      ],
+      "language": "1055",
+      "artifactName": "SiteYonetim-${version}-windows-kurulum.${ext}"
+    }
+  }
+}

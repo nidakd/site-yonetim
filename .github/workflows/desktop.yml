@@ -1,0 +1,52 @@
+name: Masaüstü
+
+# Kurulum dosyalarını üretir ve dener. Hiçbir yere yayınlamaz; dosyalar 7 gün sonra silinir.
+on:
+  pull_request:
+    paths: ["desktop/**", ".github/workflows/desktop.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, script: "build:win", files: "desktop/dist/*.exe", name: windows }
+          - { os: macos-latest, script: "build:mac", files: "desktop/dist/*.dmg", name: mac }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+      - run: npm ci
+      - run: node node_modules/electron/install.js
+      - name: Testler (uygulama gerçekten açılır)
+        run: npm test
+      - name: Kurulum dosyası
+        run: npm run ${{ matrix.script }}
+      - name: Windows'ta kur ve aç
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $setup = Get-ChildItem dist/*-kurulum.exe | Select-Object -First 1
+          Start-Process $setup.FullName -ArgumentList "/S" -Wait
+          $app = Get-ChildItem "$env:LOCALAPPDATA/Programs" -Recurse -Filter SiteYonetim.exe | Select-Object -First 1
+          if (-not $app) { throw "Kurulan uygulama bulunamadı" }
+          node test/smoke.js $app.FullName
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kurulum-${{ matrix.name }}
+          path: ${{ matrix.files }}
+          retention-days: 7
+          if-no-files-found: error

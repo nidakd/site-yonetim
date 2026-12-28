@@ -54,6 +54,19 @@ Bağlantıyla şifre belirlenir, ilk girişte iki adımlı doğrulama kurulur (G
 Authenticator vb.), sonra panel açılır. "Bu cihazı 30 gün hatırla" seçilirse o tarayıcıdan
 yalnızca şifre sorulur; hatırlanan cihazlar Güvenlik sayfasından silinebilir.
 
+Yeni bir firma ya da apartman `/yeni-yonetim/` adresinden kendi kaydını açabilir (e-posta koduyla;
+geliştirmede kod `runserver` çıktısına yazılır). Kapatmak için `SIGNUP_OPEN=false`.
+
+Masaüstü uygulaması (Electron, Mac ve Windows) `desktop/` klasöründedir; sunucudaki panele kendi
+penceresinden bağlanır:
+
+```bash
+cd desktop && npm ci && node node_modules/electron/install.js
+npm start            # geliştirme
+npm test             # birim testleri ve gerçek uygulama testi
+npm run build:mac    # dist/ içine kurulum dosyası; Windows için build:win (GitHub Actions üretir)
+```
+
 CSS ya da şablonlarda Tailwind sınıfı değiştiğinde:
 
 ```bash
