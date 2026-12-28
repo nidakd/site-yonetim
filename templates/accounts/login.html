@@ -10,4 +10,4 @@
   <button class="btn-primary w-full">Devam et</button>
 </form>
 {% endblock %}
-{% block below %}<a class="font-medium text-brand-700 hover:underline" href="{% url 'accounts:password_reset' %}">Şifremi unuttum</a>{% endblock %}
+{% block below %}{% if signup_open %}<p class="mb-3">Hesabınız yok mu? <a class="font-medium text-brand-700 hover:underline" href="{% url 'signup' %}">Yeni yönetim oluştur</a></p>{% endif %}<a class="font-medium text-brand-700 hover:underline" href="{% url 'accounts:password_reset' %}">Şifremi unuttum</a>{% endblock %}

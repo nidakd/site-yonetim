@@ -29,3 +29,6 @@ if env("EMAIL_HOST"):
     EMAIL_HOST_USER = env("EMAIL_HOST_USER")
     EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD")
     EMAIL_USE_TLS = True
+else:
+    # Kod gönderilemeden kayıt açılamaz.
+    SIGNUP_OPEN = False

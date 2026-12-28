@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.contrib import messages
 from django.db import transaction
 from django.http import Http404, HttpResponseNotAllowed
@@ -155,4 +156,4 @@ def no_organization(request):
         return redirect("accounts:login")
     if getattr(request, "organization", None) is not None:
         return redirect("tenancy:dashboard")
-    return render(request, "tenancy/no_organization.html")
+    return render(request, "tenancy/no_organization.html", {"signup_open": settings.SIGNUP_OPEN})

@@ -2,5 +2,6 @@
 {% block heading %}Henüz bir kuruluşa bağlı değilsiniz{% endblock %}
 {% block card %}
 <p class="text-sm">Hesabınız açık ama sizi bir site yönetimine ekleyen olmadı. Yöneticinizden davet bağlantısı isteyin; bağlantı elinizdeyse yeniden açın.</p>
-<form method="post" action="{% url 'accounts:logout' %}" class="mt-4">{% csrf_token %}<button class="btn-secondary w-full">Çıkış yap</button></form>
+{% if signup_open %}<a class="btn-primary mt-4 w-full" href="{% url 'signup' %}">Yeni yönetim oluştur</a>{% endif %}
+<form method="post" action="{% url 'accounts:logout' %}" class="mt-2">{% csrf_token %}<button class="btn-secondary w-full">Çıkış yap</button></form>
 {% endblock %}

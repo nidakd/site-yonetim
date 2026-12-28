@@ -1,7 +1,7 @@
 from django import forms
 from django.contrib.auth.forms import SetPasswordForm as DjangoSetPasswordForm
 
-from .models import Role, Site
+from .models import Organization, Role, Site
 
 
 class SiteForm(forms.ModelForm):
@@ -65,3 +65,52 @@ class JoinForm(DjangoSetPasswordForm):
         self.fields["new_password1"].label = "Şifre"
         self.fields["new_password2"].label = "Şifre (tekrar)"
         self.fields["new_password2"].help_text = ""
+
+
+ORG_KINDS = [
+    (Organization.Kind.SINGLE_SITE, "Tek site ya da apartman"),
+    (Organization.Kind.MANAGEMENT_COMPANY, "Birden çok site yöneten firma"),
+]
+
+
+class SignupEmailForm(forms.Form):
+    email = forms.EmailField(
+        label="E-posta",
+        help_text="Bu adresle giriş yapacaksınız.",
+        widget=forms.EmailInput(attrs={"autocomplete": "email", "autofocus": True}),
+    )
+
+    def clean_email(self) -> str:
+        return self.cleaned_data["email"].lower()
+
+
+class SignupCodeForm(forms.Form):
+    code = forms.CharField(
+        label="E-postadaki kod",
+        max_length=12,
+        widget=forms.TextInput(
+            attrs={"autocomplete": "one-time-code", "inputmode": "numeric", "autofocus": True, "placeholder": "123456"}
+        ),
+    )
+
+    def clean_code(self) -> str:
+        return "".join(ch for ch in self.cleaned_data["code"] if ch in "0123456789")
+
+
+class OrganizationForm(forms.Form):
+    """Hesabı olan kullanıcının yeni yönetimi."""
+
+    name = forms.CharField(label="Yönetimin adı", max_length=200, help_text="Örnek: Çınar Apartmanı Yönetimi")
+    kind = forms.ChoiceField(label="Ne yönetiyorsunuz?", choices=ORG_KINDS)
+
+    def clean_name(self) -> str:
+        return " ".join(self.cleaned_data["name"].split())
+
+
+class SignupForm(OrganizationForm, JoinForm):
+    """Yeni yönetim ve ilk kullanıcısı birlikte."""
+
+    field_order = ["name", "kind", "full_name", "new_password1", "new_password2"]
+
+    def clean_full_name(self) -> str:
+        return " ".join(self.cleaned_data["full_name"].split())

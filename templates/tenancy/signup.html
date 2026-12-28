@@ -1,0 +1,17 @@
+{% extends "layouts/auth.html" %}
+{% block title %}Yeni yönetim · Site Yönetim{% endblock %}
+{% block heading %}{% if step == 'closed' %}Yeni kayıt şu an kapalı{% elif step == 'code' %}Kodu girin{% else %}Yeni yönetim oluştur{% endif %}{% endblock %}
+{% block subheading %}{% if step == 'email' %}Siteniz, apartmanınız ya da yönetim firmanız için{% elif step == 'code' %}{{ email }} adresine 6 haneli kod gönderdik. Kod {{ minutes }} dakika geçerli.{% elif step == 'details' %}{{ email }}{% endif %}{% endblock %}
+{% block card %}
+{% if step == 'closed' %}
+<p class="text-sm">Yönetiminiz zaten kayıtlıysa yöneticinizden davet bağlantısı isteyin.</p>
+<a class="btn-secondary mt-4 w-full" href="{% url 'accounts:login' %}">Giriş sayfası</a>
+{% else %}
+<form method="post" class="space-y-4" novalidate>{% csrf_token %}
+  {% include "components/form_errors.html" %}
+  {% for field in form %}{% include "components/field.html" %}{% endfor %}
+  <button class="btn-primary w-full">{% if step == 'email' %}Kod gönder{% elif step == 'code' %}Devam et{% else %}Yönetimi oluştur{% endif %}</button>
+</form>
+{% endif %}
+{% endblock %}
+{% block below %}{% if step == 'code' %}<a class="hover:underline" href="{% url 'signup' %}">Kod gelmedi / adresi değiştir</a>{% elif step == 'email' %}Hesabınız var mı? <a class="font-medium text-brand-700 hover:underline" href="{% url 'accounts:login' %}">Giriş yapın</a>{% endif %}{% endblock %}
