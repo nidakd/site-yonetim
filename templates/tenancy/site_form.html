@@ -1,6 +1,6 @@
 {% extends "layouts/panel.html" %}
 {% block title %}{{ title }}{% endblock %}
-{% block breadcrumb %}<a class="text-sm text-muted hover:underline" href="{% url 'tenancy:dashboard' %}">← Siteler</a>{% endblock %}
+{% block breadcrumb %}<a class="back-link" href="{% url 'tenancy:dashboard' %}">Siteler</a>{% endblock %}
 {% block page_title %}{{ title }}{% endblock %}
 {% block content %}
 <form method="post" class="card max-w-2xl" novalidate>{% csrf_token %}

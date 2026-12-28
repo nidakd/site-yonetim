@@ -1,7 +1,7 @@
 {% extends "layouts/site.html" %}
 {% load ui %}
 {% block title %}{{ name }} ayını kapat · {{ site.name }}{% endblock %}
-{% block crumb_extra %} <span class="text-sm text-muted">/</span> <a class="text-sm text-muted hover:underline" href="{% url 'reports:month_end' site.pk %}?ay={{ month|date:'Y-m' }}">Ay sonu</a>{% endblock %}
+{% block breadcrumb %}<a class="back-link" href="{% url 'reports:month_end' site.pk %}?ay={{ month|date:'Y-m' }}">Ay sonu</a>{% endblock %}
 {% block page_title %}{{ name }} ayını kapat{% endblock %}
 {% block page_subtitle %}Bu işlem geri alınamaz.{% endblock %}
 {% block content %}

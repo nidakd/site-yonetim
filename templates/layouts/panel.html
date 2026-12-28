@@ -1,98 +1,83 @@
 {% extends "base.html" %}
+{% load ui %}
 {% block body %}
 {% url 'tenancy:dashboard' as dashboard_url %}{% url 'audit:list' as audit_url %}{% url 'tenancy:member_list' as members_url %}{% url 'accounts:security' as security_url %}
-<div x-data="{ menu: false }" class="min-h-full">
-  {# Mobil üst çubuk #}
-  <header class="sticky top-0 z-30 flex items-center justify-between border-b border-line bg-side px-4 py-3 lg:hidden">
-    <button type="button" class="btn-ghost px-2" @click="menu = true" aria-label="Menüyü aç">
-      <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
-    </button>
-    <span class="font-semibold truncate">{{ current_org.name }}</span>
-    <span class="w-10"></span>
+{% site_menu as menu %}
+<a class="skip-link" href="#icerik">İçeriğe geç</a>
+<div x-data="{ menu: false }" @keydown.escape.window="menu = false" class="min-h-full">
+  {# Telefonda üst çubuk #}
+  <header class="sticky top-0 z-30 flex items-center gap-2 border-b border-line bg-side px-2 py-1.5 lg:hidden">
+    <button type="button" class="btn-ghost px-2" @click="menu = true; $nextTick(() => $refs.close.focus())" aria-label="Menüyü aç" :aria-expanded="menu">{% include "components/icon.html" with name="menu" cls="size-6" %}</button>
+    <span class="truncate font-semibold">{% if menu %}{{ site.name }}{% else %}{{ current_org.name }}{% endif %}</span>
   </header>
 
-  {# Kenar çubuğu #}
-  <div x-show="menu" x-cloak class="fixed inset-0 z-40 bg-black/30 lg:hidden" @click="menu = false"></div>
-  <aside class="fixed inset-y-0 left-0 z-50 flex w-72 flex-col border-r border-line bg-side transition-transform lg:translate-x-0"
-         :class="menu ? 'translate-x-0' : '-translate-x-full'" x-cloak>
-    <div class="border-b border-line p-4">
-      <div class="flex items-center gap-3">
-        {% include "components/logo.html" with cls="size-9" %}
-        <div class="min-w-0">
-          <p class="truncate text-sm font-semibold">{{ current_org.name }}</p>
-          <p class="text-xs text-side-ink">{{ current_org.get_kind_display }}</p>
-        </div>
+  <div x-show="menu" x-cloak x-transition.opacity.duration.150ms class="fixed inset-0 z-40 bg-ink/40 lg:hidden" @click="menu = false"></div>
+  <aside class="side fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-line bg-side" :class="menu && 'side-open'">
+    <div class="flex items-center gap-3 p-4">
+      {% include "components/logo.html" with cls="size-9" %}
+      <div class="min-w-0 flex-1">
+        {% if menu %}
+        <p class="truncate font-semibold">{{ site.name }}</p>
+        <a href="{{ dashboard_url }}" class="block truncate text-xs text-side-ink hover:text-ink hover:underline">Bütün siteler</a>
+        {% else %}
+        <p class="truncate font-semibold">{{ current_org.name }}</p>
+        <p class="text-xs text-side-ink">{{ current_org.get_kind_display }}</p>
+        {% endif %}
       </div>
-      {% if available_organizations|length > 1 %}
-      <div x-data="{ open: false }" class="relative mt-3">
-        <button type="button" class="btn-secondary w-full justify-between" @click="open = !open">Kuruluş değiştir <span aria-hidden="true">▾</span></button>
-        <div x-show="open" x-cloak @click.outside="open = false" class="absolute z-10 mt-1 w-full card p-1">
-          {% for org in available_organizations %}
-          <form method="post" action="{% url 'tenancy:switch_organization' org.pk %}">{% csrf_token %}
-            <button class="nav-link w-full {% if org.pk == current_org.pk %}nav-link-active{% endif %}">{{ org.name }}</button>
-          </form>
-          {% endfor %}
-        </div>
-      </div>
-      {% endif %}
+      <button type="button" x-ref="close" class="btn-ghost px-2 lg:hidden" @click="menu = false" aria-label="Menüyü kapat">✕</button>
     </div>
-    <nav class="flex-1 overflow-y-auto p-3" aria-label="Ana menü">
-      {% load ui %}{% site_menu as menu_groups %}
-      {% if menu_groups %}
-        <a href="{{ dashboard_url }}" class="mb-2 flex items-center gap-1 px-3 py-1 text-xs text-side-ink hover:text-ink">{% include "components/icon.html" with name="back" cls="h-4 w-4" %} Tüm siteler</a>
-        <p class="truncate px-3 pb-2 text-sm font-semibold">{{ site.name }}</p>
-        {% for group in menu_groups %}
-          {% if group.title %}<p class="mt-4 px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-side-ink">{{ group.title }}</p>{% endif %}
-          <div class="space-y-0.5">
-          {% for item in group.items %}
-            <a href="{{ item.url }}" class="nav-link flex items-center gap-2.5 {% if item.active %}nav-link-active{% endif %}"{% if item.active %} aria-current="page"{% endif %}>{% include "components/icon.html" with name=item.icon cls="h-[18px] w-[18px]" %}{{ item.label }}</a>
-          {% endfor %}
-          </div>
+    <nav class="flex-1 space-y-0.5 overflow-y-auto px-3 pb-3" aria-label="Ana menü">
+      {% if menu %}
+        {% for item in menu %}
+        <a href="{{ item.url }}" class="nav-link{% if item.label == 'Raporlar' %} mt-4{% endif %}"{% if item.active %} aria-current="page"{% endif %}>{% include "components/icon.html" with name=item.icon cls="size-[18px]" %}{{ item.label }}</a>
         {% endfor %}
-        <div class="mt-6 border-t border-line pt-3 space-y-0.5">
-          {% if can.manage_members %}<a href="{{ members_url }}" class="nav-link">Kullanıcılar</a>{% endif %}
-          {% if can.view_audit %}<a href="{{ audit_url }}" class="nav-link">İşlem geçmişi</a>{% endif %}
-          <a href="{{ security_url }}" class="nav-link">Güvenlik</a>
-        </div>
       {% else %}
-      <div class="space-y-1">
-      <a href="{{ dashboard_url }}" class="nav-link {% if request.path == dashboard_url or '/panel/siteler/' in request.path %}nav-link-active{% endif %}">Siteler</a>
-      {% if can.manage_members %}
-      <a href="{{ members_url }}" class="nav-link {% if members_url in request.path %}nav-link-active{% endif %}">Kullanıcılar</a>
-      {% endif %}
-      {% if can.view_audit %}
-      <a href="{{ audit_url }}" class="nav-link {% if request.path == audit_url %}nav-link-active{% endif %}">İşlem geçmişi</a>
-      {% endif %}
-      <a href="{{ security_url }}" class="nav-link {% if request.path == security_url %}nav-link-active{% endif %}">Güvenlik</a>
-      </div>
+        <a href="{{ dashboard_url }}" class="nav-link"{% if request.path == dashboard_url or '/panel/siteler/' in request.path %} aria-current="page"{% endif %}>{% include "components/icon.html" with name="block" cls="size-[18px]" %}Siteler</a>
+        {% if can.manage_members %}<a href="{{ members_url }}" class="nav-link"{% if members_url in request.path %} aria-current="page"{% endif %}>{% include "components/icon.html" with name="people" cls="size-[18px]" %}Kullanıcılar</a>{% endif %}
+        {% if can.view_audit %}<a href="{{ audit_url }}" class="nav-link"{% if request.path == audit_url %} aria-current="page"{% endif %}>{% include "components/icon.html" with name="clock" cls="size-[18px]" %}İşlem geçmişi</a>{% endif %}
+        <a href="{{ security_url }}" class="nav-link"{% if request.path == security_url %} aria-current="page"{% endif %}>{% include "components/icon.html" with name="lock" cls="size-[18px]" %}Güvenlik</a>
       {% endif %}
     </nav>
-    <div class="border-t border-line p-4">
-      <p class="truncate text-sm font-medium">{{ request.user.full_name }}</p>
-      <p class="truncate text-xs text-side-ink">{{ request.user.email }}</p>
-      <form method="post" action="{% url 'accounts:logout' %}" class="mt-3">{% csrf_token %}
-        <button class="btn-secondary w-full">Çıkış yap</button>
-      </form>
-    </div>
+    <details class="account border-t border-line">
+      <summary class="flex cursor-pointer items-center gap-3 px-4 py-3 hover:bg-black/5">
+        <span class="min-w-0 flex-1"><span class="block truncate text-sm font-medium">{{ request.user.full_name }}</span>
+          <span class="block truncate text-xs text-side-ink">{% if menu %}{{ current_org.name }}{% else %}{{ request.user.email }}{% endif %}</span></span>
+        {% include "components/icon.html" with name="up" cls="size-4 text-side-ink" %}
+      </summary>
+      <div class="space-y-0.5 px-3 pb-3">
+        {% if menu %}
+        {% if can.manage_members %}<a href="{{ members_url }}" class="nav-link">Kullanıcılar</a>{% endif %}
+        {% if can.view_audit %}<a href="{{ audit_url }}" class="nav-link">İşlem geçmişi</a>{% endif %}
+        <a href="{{ security_url }}" class="nav-link">Güvenlik</a>
+        {% endif %}
+        {% if available_organizations|length > 1 %}
+        <p class="px-3 pt-2 text-xs text-side-ink">Başka yönetime geç</p>
+        {% for org in available_organizations %}{% if org.pk != current_org.pk %}
+        <form method="post" action="{% url 'tenancy:switch_organization' org.pk %}">{% csrf_token %}<button class="nav-link w-full text-left">{{ org.name }}</button></form>
+        {% endif %}{% endfor %}
+        {% endif %}
+        <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button class="nav-link w-full">Çıkış yap</button></form>
+      </div>
+    </details>
   </aside>
 
-  {% if menu_groups %}
-  {# Telefonda alt çubuk: en sık kullanılan dört sayfa + menü #}
-  <nav class="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-line bg-side lg:hidden" aria-label="Kısa menü">
-    {% for group in menu_groups %}{% for item in group.items %}{% if item.tabbar %}
-    <a href="{{ item.url }}" class="flex flex-col items-center gap-0.5 py-2 text-[11px] {% if item.active %}text-brand-700 font-semibold{% else %}text-muted{% endif %}">{% include "components/icon.html" with name=item.icon %}{{ item.label }}</a>
-    {% endif %}{% endfor %}{% endfor %}
-    <button type="button" class="flex flex-col items-center gap-0.5 py-2 text-[11px] text-muted" @click="menu = true">{% include "components/icon.html" with name="menu" %}Menü</button>
+  {% if menu %}
+  {# Telefonda alt çubuk: en sık kullanılan sayfalar + menü #}
+  <nav class="fixed inset-x-0 bottom-0 z-30 grid auto-cols-fr grid-flow-col border-t border-line bg-side pb-[env(safe-area-inset-bottom)] lg:hidden" aria-label="Kısa menü">
+    {% for item in menu %}{% if item.tabbar %}
+    <a href="{{ item.url }}" class="tabbar-link"{% if item.active %} aria-current="page"{% endif %}>{% include "components/icon.html" with name=item.icon %}{{ item.label }}</a>
+    {% endif %}{% endfor %}
+    <button type="button" class="tabbar-link" @click="menu = true; $nextTick(() => $refs.close.focus())">{% include "components/icon.html" with name="menu" %}Menü</button>
   </nav>
   {% endif %}
-  <main class="lg:pl-72 {% if menu_groups %}pb-20 lg:pb-0{% endif %}">
-    <div class="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-8 lg:py-10">
+  <main id="icerik" tabindex="-1" class="outline-none lg:pl-64 {% if menu %}pb-20 lg:pb-0{% endif %}">
+    <div class="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-10 lg:py-10">
       {% include "components/messages.html" %}
-      <div class="mb-4 flex flex-wrap items-end justify-between gap-4">
-        <div>
+      <div class="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
+        <div class="min-w-0">
           {% block breadcrumb %}{% endblock %}
-          <h1 class="text-2xl font-bold">{% block page_title %}{% endblock %}</h1>
-          <p class="mt-1 text-sm text-muted">{% block page_subtitle %}{% endblock %}</p>
+          <h1 class="page-title">{% block page_title %}{% endblock %}</h1>
+          <p class="page-lead">{% block page_subtitle %}{% endblock %}</p>
         </div>
         <div class="flex flex-wrap gap-2">{% block page_actions %}{% endblock %}</div>
       </div>

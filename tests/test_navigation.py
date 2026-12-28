@@ -26,19 +26,42 @@ def url(name, site, *args):
 
 
 @pytest.mark.django_db
-def test_sidebar_groups_follow_permissions(client, admin_a, org_a, site):
+def test_sidebar_and_tabs_follow_permissions(client, admin_a, org_a, site):
     panel_client(client, admin_a, org_a)
     page = client.get(url("property:block_list", site)).content.decode()
-    for text in ("Yönetim", "Muhasebe", "Ayarlar", "Borçlandırma", "Kasa ve banka", "Excel&#x27;den kurulum"):
+    for text in ("Özet", "Daireler", "Borçlandırma", "Tahsilat", "Giderler", "Kasa ve banka", "Raporlar", "Ayarlar"):
         assert text in page, text
-    assert 'aria-current="page"' in page
+    # Menüde "Daireler", telefon çubuğunda "Daireler", sekmede "Bloklar" seçili
+    assert page.count('aria-current="page"') == 3
+    assert f'<a href="{url("property:block_list", site)}" class="tab" aria-current="page">Bloklar</a>' in page
+    # Seyrek ayarlar yalnızca Ayarlar sayfasında sekme olarak durur
+    assert "Excel&#x27;den kurulum" not in page
+    page = client.get(url("property:structure", site)).content.decode()
+    for text in ("Aidat tutarları", "Site bilgileri", "Sakin ekranı", "Excel&#x27;den kurulum", "Muhasebe"):
+        assert text in page, text
 
     staff = make_user("saha@example.test")
     add_member(staff, org_a, Role.FIELD_STAFF)
     panel_client(client, staff, org_a)
     page = client.get(url("property:block_list", site)).content.decode()
     assert "Daireler" in page and "Kişiler" in page
-    assert "Borçlandırma" not in page and "Muhasebe ayarları" not in page and "Toplam borç" not in page
+    assert "Borçlandırma" not in page and "Toplam borç" not in page
+    assert "Ayarlar" not in page and "Raporlar" not in page
+
+
+@pytest.mark.django_db
+def test_every_site_page_marks_one_menu_item(client, admin_a, org_a, site):
+    """Menüden ve sekmelerden açılan her sayfada tam bir madde seçili kalır."""
+    from apps.core.templatetags.ui import SITE_MENU
+
+    panel_client(client, admin_a, org_a)
+    for label, _icon, tabs in SITE_MENU:
+        for tab, name, _perm, _patterns in tabs:
+            response = client.get(url(name, site))
+            assert response.status_code == 200, name
+            active = [item for item in response.context["menu"] if item["active"]]
+            assert [item["label"] for item in active] == [label], name
+            assert [t["label"] for t in active[0]["tabs"] if t["active"]] == ([tab] if len(tabs) > 1 else []), name
 
 
 @pytest.mark.django_db

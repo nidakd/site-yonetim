@@ -1,7 +1,7 @@
 {% extends "layouts/site.html" %}
 {% load ui %}
 {% block title %}{{ r.name }} kişi bazlı borç · {{ site.name }}{% endblock %}
-{% block crumb_extra %} <span class="text-sm text-muted">/</span> <a class="text-sm text-muted hover:underline" href="{% url 'reports:index' site.pk %}">Raporlar</a>{% endblock %}
+{% block breadcrumb %}<a class="back-link" href="{% url 'reports:index' site.pk %}">Raporlar</a>{% endblock %}
 {% block page_title %}{{ r.name }} kişi bazlı borç{% endblock %}
 {% block page_subtitle %}{{ r.as_of|tr_date }} itibarıyla. Yalnızca yönetim içindir; sakinlerle paylaşılmaz.{% endblock %}
 {% block page_actions %}{% if r.rows %}<a class="btn-secondary" href="{% url 'reports:debts_pdf' site.pk %}?ay={{ r.month|date:'Y-m' }}">PDF indir</a>

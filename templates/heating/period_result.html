@@ -1,7 +1,7 @@
 {% extends "layouts/site.html" %}
 {% load ui %}
 {% block title %}{{ period }}{% endblock %}
-{% block crumb_extra %} <span class="text-sm text-muted">/</span> <a class="text-sm text-muted hover:underline" href="{% url 'heating:season' site.pk %}">Yakıt</a>{% endblock %}
+{% block breadcrumb %}<a class="back-link" href="{% url 'heating:season' site.pk %}">Yakıt</a>{% endblock %}
 {% block page_title %}{{ period }}{% endblock %}
 {% block page_subtitle %}{% include "heating/_status.html" with status=period.status %} {{ period.batch.unit_count }} daire · {{ period.batch.total|tl }} · {{ period.batch.approved_at|date:"d.m.Y H:i" }}{% endblock %}
 {% block page_actions %}<a class="btn-secondary" href="{% url 'billing:batch_detail' site.pk period.batch_id %}">Borçlandırma kaydı</a>

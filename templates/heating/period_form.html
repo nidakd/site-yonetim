@@ -1,6 +1,6 @@
 {% extends "layouts/site.html" %}
 {% block title %}{{ title }}{% endblock %}
-{% block crumb_extra %} <span class="text-sm text-muted">/</span> <a class="text-sm text-muted hover:underline" href="{% url 'heating:season' site.pk %}">Yakıt</a>{% endblock %}
+{% block breadcrumb %}<a class="back-link" href="{% url 'heating:season' site.pk %}">Yakıt</a>{% endblock %}
 {% block page_title %}{{ title }}{% endblock %}
 {% block page_subtitle %}Fatura bilgisini girin. Sonra daireleri doldurup önizleyin; onaylamadan kimse borçlanmaz.{% endblock %}
 {% block content %}

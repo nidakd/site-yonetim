@@ -1,7 +1,7 @@
 {% extends "layouts/site.html" %}
 {% load ui %}
 {% block title %}{{ name }} ay sonu · {{ site.name }}{% endblock %}
-{% block crumb_extra %} <span class="text-sm text-muted">/</span> <a class="text-sm text-muted hover:underline" href="{% url 'reports:index' site.pk %}">Raporlar</a>{% endblock %}
+{% block breadcrumb %}<a class="back-link" href="{% url 'reports:index' site.pk %}">Raporlar</a>{% endblock %}
 {% block page_title %}{{ name }} ay sonu{% endblock %}
 {% block page_subtitle %}{% if close %}{% include "reports/_closed.html" %}{% elif unfinished %}Ay daha bitmedi; rakamlar değişebilir.{% else %}Önce eksikleri tamamlayın, sonra raporları açın.{% endif %}{% endblock %}
 {% block content %}

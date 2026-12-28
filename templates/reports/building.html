@@ -1,7 +1,7 @@
 {% extends "layouts/site.html" %}
 {% load ui %}
 {% block title %}{{ r.name }} bina raporu · {{ site.name }}{% endblock %}
-{% block crumb_extra %} <span class="text-sm text-muted">/</span> <a class="text-sm text-muted hover:underline" href="{% url 'reports:index' site.pk %}">Raporlar</a>{% endblock %}
+{% block breadcrumb %}<a class="back-link" href="{% url 'reports:index' site.pk %}">Raporlar</a>{% endblock %}
 {% block page_title %}{{ r.name }} bina raporu{% endblock %}
 {% block page_subtitle %}{{ r.as_of|tr_date }} itibarıyla. Ad ve daire numarası içermez, sakin grubuna atılabilir.{% if close %} {% include "reports/_closed.html" %}{% endif %}{% endblock %}
 {% block page_actions %}<a class="btn-primary" href="{% url 'reports:building_png' site.pk %}?ay={{ r.month|date:'Y-m' }}">Resim indir</a>

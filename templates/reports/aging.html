@@ -1,7 +1,7 @@
 {% extends "layouts/site.html" %}
 {% load ui %}
 {% block title %}Borç yaşlandırma · {{ site.name }}{% endblock %}
-{% block crumb_extra %} <span class="text-sm text-muted">/</span> <a class="text-sm text-muted hover:underline" href="{% url 'reports:index' site.pk %}">Raporlar</a>{% endblock %}
+{% block breadcrumb %}<a class="back-link" href="{% url 'reports:index' site.pk %}">Raporlar</a>{% endblock %}
 {% block page_title %}Borç yaşlandırma{% endblock %}
 {% block page_subtitle %}Yalnızca yönetim içindir; borçlu listesi sakinlerle paylaşılmaz (KVKK).{% endblock %}
 {% block content %}

@@ -1,7 +1,7 @@
 {% extends "layouts/site.html" %}
 {% load ui %}
 {% block title %}{{ site.name }}{% endblock %}
-{% block breadcrumb %}<a class="text-sm text-muted hover:underline" href="{% url 'tenancy:dashboard' %}">← Siteler</a>{% endblock %}
+{% block breadcrumb %}<a class="back-link" href="{% url 'tenancy:dashboard' %}">Siteler</a>{% endblock %}
 {% block page_title %}{{ site.name }}{% endblock %}
 {% block page_subtitle %}{% if site.district %}{{ site.district }}, {% endif %}{{ site.city }}{% endblock %}
 {% block page_actions %}{% site_can 'payments.manage' as pay %}{% site_can 'billing.manage' as bill %}

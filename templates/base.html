@@ -3,12 +3,17 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex">
+  {% block meta %}<meta name="robots" content="noindex">{% endblock %}
+  <meta name="theme-color" content="#e3e5e0">
   <title>{% block title %}Zilhane{% endblock %}</title>
+  <link rel="icon" href="{% static_v 'img/simge.svg' %}" type="image/svg+xml">
+  <link rel="icon" href="{% static_v 'img/simge-32.png' %}" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="{% static_v 'img/simge-180.png' %}">
   <link rel="stylesheet" href="{% static_v 'css/app.css' %}">
+  {% block scripts %}<script src="{% static_v 'js/app.js' %}" defer></script>
   <script src="{% static_v 'vendor/htmx.min.js' %}" defer></script>
   <script src="{% static_v 'vendor/alpine.min.js' %}" defer></script>
-  <script src="{% static_v 'js/charts.js' %}" defer></script>
+  <script src="{% static_v 'js/charts.js' %}" defer></script>{% endblock %}
 </head>
 <body class="h-full" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
   {% block body %}{% endblock %}

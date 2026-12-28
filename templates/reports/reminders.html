@@ -1,7 +1,7 @@
 {% extends "layouts/site.html" %}
 {% load ui %}
 {% block title %}Borç mesajları · {{ site.name }}{% endblock %}
-{% block crumb_extra %} <span class="text-sm text-muted">/</span> <a class="text-sm text-muted hover:underline" href="{% url 'reports:debts' site.pk %}?ay={{ r.month|date:'Y-m' }}">{{ r.name }} kişi bazlı borç</a>{% endblock %}
+{% block breadcrumb %}<a class="back-link" href="{% url 'reports:debts' site.pk %}?ay={{ r.month|date:'Y-m' }}">{{ r.name }} kişi bazlı borç</a>{% endblock %}
 {% block page_title %}Borç mesajları{% endblock %}
 {% block page_subtitle %}Metni kopyalayıp kişiye siz gönderirsiniz; buradan mesaj gitmez. Her metni yalnızca kendi dairesine gönderin.{% endblock %}
 {% block page_actions %}<a class="btn-secondary" href="{% url 'reports:debts' site.pk %}?ay={{ r.month|date:'Y-m' }}">Listeye dön</a>{% endblock %}

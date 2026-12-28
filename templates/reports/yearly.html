@@ -1,7 +1,7 @@
 {% extends "layouts/site.html" %}
 {% load ui %}
 {% block title %}{{ r.title }} · {{ site.name }}{% endblock %}
-{% block crumb_extra %} <span class="text-sm text-muted">/</span> <a class="text-sm text-muted hover:underline" href="{% url 'reports:index' site.pk %}">Raporlar</a>{% endblock %}
+{% block breadcrumb %}<a class="back-link" href="{% url 'reports:index' site.pk %}">Raporlar</a>{% endblock %}
 {% block page_title %}{{ r.title }}{% endblock %}
 {% block page_subtitle %}{{ r.as_of|tr_date }} itibarıyla. Kişi adı ve daire numarası içermez.{% endblock %}
 {% block page_actions %}<a class="btn-primary" href="{% url 'reports:yearly_pdf' site.pk %}?yil={{ r.year|stringformat:"d" }}">PDF indir</a>

@@ -1,7 +1,7 @@
 {% extends "layouts/site.html" %}
 {% load ui %}
 {% block title %}Sütunları seçin · {{ site.name }}{% endblock %}
-{% block crumb_extra %} <span class="text-sm text-muted">/</span> <a class="text-sm text-muted hover:underline" href="{% url 'bank:home' site.pk %}">Banka ekstresi</a>{% endblock %}
+{% block breadcrumb %}<a class="back-link" href="{% url 'bank:home' site.pk %}">Banka ekstresi</a>{% endblock %}
 {% block page_title %}Sütunları seçin{% endblock %}
 {% block page_subtitle %}Tarih, açıklama ve tutar sütunlarını işaretleyin. Gelen ve giden ayrı sütunlardaysa ikisini de seçin. Bu hesap için hatırlanır.{% endblock %}
 {% block content %}

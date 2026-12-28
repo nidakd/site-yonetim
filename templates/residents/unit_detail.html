@@ -1,7 +1,7 @@
 {% extends "layouts/resident.html" %}
 {% load ui %}
 {% block title %}{{ unit.label }}{% endblock %}
-{% block crumb %}<a class="text-sm text-muted hover:underline" href="{% url 'residents:home' %}">← Dairelerim</a>{% endblock %}
+{% block crumb %}<a class="back-link" href="{% url 'residents:home' %}">Dairelerim</a>{% endblock %}
 {% block page_title %}{{ unit.label }}{% endblock %}
 {% block page_subtitle %}{{ unit.site.name }} · {{ ru.relations|join:", " }} · {{ ru.visible_from|tr_date }} tarihinden beri{% endblock %}
 {% block content %}

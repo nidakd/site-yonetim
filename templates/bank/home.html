@@ -1,7 +1,7 @@
 {% extends "layouts/site.html" %}
 {% load ui %}
 {% block title %}Banka ekstresi · {{ site.name }}{% endblock %}
-{% block crumb_extra %} <span class="text-sm text-muted">/</span> <a class="text-sm text-muted hover:underline" href="{% url 'payments:payment_list' site.pk %}">Tahsilat</a>{% endblock %}
+{% block breadcrumb %}<a class="back-link" href="{% url 'payments:payment_list' site.pk %}">Tahsilat</a>{% endblock %}
 {% block page_title %}Banka ekstresi{% endblock %}
 {% block page_subtitle %}Dosyayı yükleyin, önerileri kontrol edin, onaylayın. Onaylamadan hiçbir kayıt yazılmaz.{% endblock %}
 {% block content %}

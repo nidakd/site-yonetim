@@ -1,7 +1,7 @@
 {% extends "layouts/site.html" %}
 {% load ui %}
 {% block title %}{{ period }} · önizleme{% endblock %}
-{% block crumb_extra %} <span class="text-sm text-muted">/</span> <a class="text-sm text-muted hover:underline" href="{% url 'heating:season' site.pk %}">Yakıt</a>{% endblock %}
+{% block breadcrumb %}<a class="back-link" href="{% url 'heating:season' site.pk %}">Yakıt</a>{% endblock %}
 {% block page_title %}{{ period }} · önizleme{% endblock %}
 {% block page_subtitle %}<span class="badge-amber">Taslak</span> Henüz kimse borçlandırılmadı.{% endblock %}
 {% block page_actions %}{% if has_table %}<a class="btn-secondary" href="{% url 'heating:period_detail' site.pk period.pk %}">Tabloya dön</a>{% endif %}{% include "heating/_draft_actions.html" %}{% endblock %}
