@@ -136,6 +136,11 @@ SIGNUP_CODES_PER_IP = 10  # saatte
 SIGNUP_ORGS_PER_IP = 5  # günde
 SIGNUP_ORGS_PER_USER = 3  # günde
 
+# İndirme sayfasındaki kurulum dosyalarının adresleri. Boşsa düğme yerine "Yakında" yazar.
+DESKTOP_MAC_ARM_URL = env("DESKTOP_MAC_ARM_URL", "")
+DESKTOP_MAC_INTEL_URL = env("DESKTOP_MAC_INTEL_URL", "")
+DESKTOP_WINDOWS_URL = env("DESKTOP_WINDOWS_URL", "")
+
 SESSION_COOKIE_AGE = 8 * 60 * 60
 SESSION_EXPIRE_AT_BROWSER_CLOSE = True
 SESSION_COOKIE_HTTPONLY = True
