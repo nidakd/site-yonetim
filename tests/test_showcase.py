@@ -13,6 +13,7 @@ from apps.billing.management.commands import seed_showcase as showcase
 from apps.billing.models import Charge, ChargeBatch
 from apps.core.context import tenant_context
 from apps.expenses.models import Bill, Expense
+from apps.heating.models import HeatingPeriod
 from apps.ledger.services import account_balances
 from apps.payments.models import Payment
 from apps.reports.services import unit_balances
@@ -51,6 +52,18 @@ def test_showcase_is_balanced_and_repeatable(org_a, org_b):
             assert not Payment.objects.filter(site=site, date__gt=TODAY).exists()
             prints.append(fingerprint(site))
     assert prints[0] == prints[1]
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("method", ["meter", "area", "equal"])
+def test_showcase_fuel_methods(org_a, method):
+    with tenant_context(org_a.pk):
+        spec = replace(SMALL, fuel_method=method, months=4)
+        site = showcase.build_site(spec, None, today=TODAY, seed=7, phone_base=1000)
+        periods = list(HeatingPeriod.objects.filter(site=site).select_related("batch").order_by("period"))
+        assert [p.is_draft for p in periods] == [False, method == "meter"]
+        assert all(p.batch.total == p.amount for p in periods if p.batch)
+        assert sum(account_balances(site).values()) == 0
 
 
 @pytest.mark.django_db

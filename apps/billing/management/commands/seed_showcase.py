@@ -29,12 +29,15 @@ from apps.billing.models import ChargeBatch, ChargeType, DuesAgreement
 from apps.core.context import platform_context, reset_request_actor, set_request_actor, tenant_context
 from apps.expenses import services as expenses
 from apps.expenses.models import Vendor
+from apps.heating import services as heating
+from apps.heating.models import HeatingPeriod
 from apps.ledger.models import Account
 from apps.ledger.services import account_balances
 from apps.payments import services as payments
 from apps.people.models import Occupancy, Person
 from apps.property.models import Block, Unit, UnitType
 from apps.tenancy.models import Membership, Organization, Role, Site
+from domain.distribution import largest_remainder
 
 ORG_NAME = "Pusula Demo Yönetim"
 OTHER_ORG_NAME = "Yelken Demo Yönetim"
@@ -289,38 +292,65 @@ def fuel_total(w: World, month: date) -> tuple[Decimal, int]:
 
 
 def charge_fuel(w: World, day: date, month: date) -> None:
+    """Yakıt dönemi uygulamanın yakıt servisleriyle açılır, doldurulur ve onaylanır."""
     m3, amount = fuel_total(w, month)
     due = day.replace(day=22)
-    expenses.create_bill(
-        w.site,
-        day=day,
-        category=w.accounts["770.03"],
-        amount=amount,
-        description=f"{month_label(month)} doğalgaz faturası",
-        due_date=due,
-        vendor=w.vendors["gaz"],
-        document_number=f"DG-{month:%Y%m}",
+    period = heating.save_period(
+        HeatingPeriod(
+            site=w.site,
+            period=month,
+            due_date=due,
+            method=w.spec.fuel_method,
+            amount=amount,
+            consumption_m3=m3,
+            created_by=w.user,
+        ),
         user=w.user,
+        new_bill={
+            "day": day,
+            "due_date": due,
+            "vendor": w.vendors["gaz"],
+            "document_number": f"DG-{month:%Y%m}",
+        },
     )
-    batch = ChargeBatch.objects.create(
-        site=w.site,
-        charge_type=ChargeType.objects.get(site=w.site, name="Yakıt"),
-        period=month,
-        due_date=due,
-        method=ChargeBatch.Method.EQUAL,
-        amount=amount,
-        description=f"{month_label(month)} yakıt",
-        created_by=w.user,
-    )
-    billing.approve(batch, w.user)
-    after_fuel(w, day, due)
+    w.at(due - timedelta(days=1), pay_bills, "gaz")
+    is_latest = add_months(month, 1) == w.today.replace(day=1)
+    if w.spec.fuel_method == "meter":
+        missing = _read_meters(w, period, leave_open=is_latest)
+        if missing:  # son dönem taslak kalır: iki dairenin okuması bekleniyor
+            return
+    elif w.spec.fuel_method == "manual":
+        weights = {u.pk: int(u.gross_area * 100) * w.rng.randint(80, 120) for u in w.units}
+        amounts = largest_remainder(amount, weights)
+        heating.save_rows(period, {pk: {"amount": value} for pk, value in amounts.items()})
+    result = heating.distribute(period, with_people=False)
+    heating.approve(period, w.user, digest=result.digest)
+    after_fuel(w, day)
 
 
-def after_fuel(w: World, day: date, due: date) -> None:
+def _read_meters(w: World, period: HeatingPeriod, *, leave_open: bool) -> bool:
+    """Dairelerin sayaç okumaları. Son dönemde iki okuma eksik bırakılır; Ocak'ta biri ortalamayla tamamlanır."""
+    cold = COLDNESS[period.period.month]
+    values = {}
+    for i, unit in enumerate(w.units):
+        first = w.meters[unit.pk]
+        habit = 75 + (i * 37) % 55  # dairenin alışkanlığı: %75–%129
+        used = (unit.gross_area * cold * habit * w.rng.randint(92, 108) / Decimal(9_000_000)).quantize(Decimal("0.1"))
+        w.meters[unit.pk] = first + used
+        values[unit.pk] = {"first_value": first, "last_value": first + used}
+    skipped = [w.units[10], w.units[29 % len(w.units)]] if leave_open else []
+    for unit in skipped:
+        values[unit.pk]["last_value"] = None
+    if period.period.month == 1:
+        values[w.units[6].pk] |= {"last_value": None, "resolution": "average"}
+    heating.save_rows(period, values)
+    return bool(skipped)
+
+
+def after_fuel(w: World, day: date) -> None:
     for unit in w.units:
         if w.habits[unit.pk] in ("regular", "advance"):
             w.at(day + timedelta(days=w.rng.randint(2, 15)), pay_open, unit, 100)
-    w.at(due - timedelta(days=1), pay_bills, "gaz")
 
 
 def bill(w: World, day: date, code: str, vendor: str, text: str, amount: int, days: int) -> None:
