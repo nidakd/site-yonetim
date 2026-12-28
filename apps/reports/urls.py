@@ -15,5 +15,8 @@ urlpatterns = [
     path("raporlar/bina/", views.building, name="building"),
     path("raporlar/bina/pdf/", views.building_pdf, name="building_pdf"),
     path("raporlar/bina/resim/", views.building_png, name="building_png"),
+    path("raporlar/borc/", views.debts, name="debts"),
+    path("raporlar/borc/pdf/", views.debts_pdf, name="debts_pdf"),
+    path("raporlar/borc/excel/", views.debts_excel, name="debts_excel"),
     path("bolumler/<int:unit_id>/ekstre/", views.unit_statement, name="unit_statement"),
 ]

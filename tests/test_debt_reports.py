@@ -8,6 +8,7 @@ import pytest
 from django.urls import reverse
 from hypothesis import given
 from hypothesis import strategies as st
+from openpyxl import load_workbook
 from PIL import Image
 
 from apps.billing import opening
@@ -227,3 +228,22 @@ def test_building_image_stays_in_one_piece_with_many_blocks(site_a, org_a):
         dues(site_a, NOV)
         image = Image.open(BytesIO(documents.building_png(site_a, building_report(site_a, NOV))))
     assert image.height > image.width
+
+
+@pytest.mark.django_db
+def test_debt_page_pdf_and_excel_show_the_same_numbers(web, world):
+    site, units = world
+    live(units[0], "=1+1", "Deneme")
+    dues(site, NOV)
+    charge(site, "Yakıt", NOV, 34567, unit=units[0])
+    page = web("reports:debts").content.decode()
+    text = pdf_text(web("reports:debts_pdf").content)
+    for body in (page, text):
+        assert "=1+1 Deneme" in body and "345,67 ₺" in body and "1.345,67 ₺" in body and "7.345,67 ₺" in body
+        assert "Devreden" not in body  # böyle borç yoksa sütunu da yok
+    response = web("reports:debts_excel")
+    assert 'filename="kisi-bazli-borc-2026-11.xlsx"' in response["Content-Disposition"]
+    rows = list(load_workbook(BytesIO(response.content)).active.iter_rows(min_row=5))
+    assert [c.value for c in rows[1]] == ["A Blok · 1", "=1+1 Deneme", 0, 345.67, 0, 1000, 1345.67]
+    assert rows[1][1].data_type == "s"
+    assert rows[-1][-1].value == 7345.67

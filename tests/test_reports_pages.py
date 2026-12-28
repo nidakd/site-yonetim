@@ -39,6 +39,9 @@ REPORTS = [
     "reports:building",
     "reports:building_pdf",
     "reports:building_png",
+    "reports:debts",
+    "reports:debts_pdf",
+    "reports:debts_excel",
 ]
 
 

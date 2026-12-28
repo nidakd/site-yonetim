@@ -24,6 +24,7 @@ from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, Tabl
 from domain.money import format_try
 
 from .debts import BuildingReport, Debt, DebtReport
+from .excel import add_sheet, money
 
 FONTS = Path(__file__).parent / "fonts"
 INK, MUTED, LINE, HEAD = HexColor("#1d2433"), HexColor("#5b6475"), HexColor("#e4e7ec"), HexColor("#f3f4f6")
@@ -219,3 +220,27 @@ def debt_pdf(site, report: DebtReport) -> bytes:
         ),
     ]
     return _pdf(story, page, f"{report.name} kişi bazlı borç raporu")
+
+
+def debt_workbook(site, report: DebtReport) -> bytes:
+    from openpyxl import Workbook
+
+    columns = debt_columns(report)
+
+    def amounts(debt: Debt) -> list:
+        return [money(getattr(debt, k)) for k, _ in columns] + [money(debt.total)]
+
+    rows = [
+        [site.name],
+        [f"{report.name} kişi bazlı borç raporu"],
+        [f"{_day(report.as_of)} itibarıyla. Yalnızca yönetim içindir."],
+        [],
+        ["Daire", "Ad", *(f"{label} (TL)" for _, label in columns), "Toplam (TL)"],
+        *([r.unit.label, r.names, *amounts(r.debt)] for r in report.rows),
+        [f"{len(report.rows)} daire", "", *amounts(report.total)],
+    ]
+    book = Workbook()
+    add_sheet(book, "Borçlar", rows, bold=(1, 2, 5, len(rows)), first=True).freeze_panes = "C6"
+    out = BytesIO()
+    book.save(out)
+    return out.getvalue()

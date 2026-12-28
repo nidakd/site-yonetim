@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from datetime import date, timedelta
-from decimal import Decimal
+from functools import partial
 from io import BytesIO
 
 from django.db.models import F, Q
@@ -13,6 +13,7 @@ from apps.ledger.services import cash_accounts
 from domain.calendar import add_months
 
 from . import analysis, charts
+from .excel import add_sheet, money
 from .figures import total
 
 
@@ -64,34 +65,12 @@ def monthly_report(site, month: date) -> dict:
     }
 
 
-def _money(kurus: int) -> Decimal:
-    return Decimal(kurus) / 100
-
-
 def monthly_workbook(site, report: dict) -> bytes:
     from openpyxl import Workbook
-    from openpyxl.styles import Font
-    from openpyxl.utils import get_column_letter
 
     book = Workbook()
     flow = report["flow"]
-
-    def sheet(title: str, rows: list[list], *, bold: tuple[int, ...] = (1,), first: bool = False):
-        ws = book.active if first else book.create_sheet()
-        ws.title = title
-        for n, row in enumerate(rows, 1):
-            for col, value in enumerate(row, 1):
-                cell = ws.cell(n, col)
-                cell.value = value
-                if isinstance(value, str):
-                    cell.data_type = "s"  # "=" ile başlayan ad formül sayılmasın
-                elif isinstance(value, Decimal):
-                    cell.number_format = "#,##0.00"
-                if n in bold:
-                    cell.font = Font(bold=True)
-        for col in range(1, max(len(r) for r in rows) + 1):
-            width = max((len(str(r[col - 1])) for r in rows if len(r) >= col), default=8)
-            ws.column_dimensions[get_column_letter(col)].width = min(max(width + 3, 12), 48)
+    sheet = partial(add_sheet, book)
 
     sheet(
         "Özet",
@@ -100,31 +79,31 @@ def monthly_workbook(site, report: dict) -> bytes:
             [f"{report['name']} yönetim raporu"],
             [],
             ["Kalem", "Tutar (TL)"],
-            ["Vadesi bu ay gelen borç", _money(flow.due)],
-            ["Bunun ay içinde ödenen kısmı", _money(flow.due_paid)],
+            ["Vadesi bu ay gelen borç", money(flow.due)],
+            ["Bunun ay içinde ödenen kısmı", money(flow.due_paid)],
             ["Tahsilat oranı (%)", flow.rate if flow.rate is not None else "—"],
-            ["Ay içinde gelen toplam ödeme", _money(flow.received)],
-            ["Gelir", _money(flow.income)],
-            ["Gider", _money(flow.expense)],
-            ["Fark", _money(flow.net)],
-            ["Ay sonu kasa ve banka", _money(report["cash_total"]["closing"])],
-            ["Ay sonu açık alacak", _money(report["receivable"])],
+            ["Ay içinde gelen toplam ödeme", money(flow.received)],
+            ["Gelir", money(flow.income)],
+            ["Gider", money(flow.expense)],
+            ["Fark", money(flow.net)],
+            ["Ay sonu kasa ve banka", money(report["cash_total"]["closing"])],
+            ["Ay sonu açık alacak", money(report["receivable"])],
             ["Borçlu daire sayısı", report["debtors"]],
-            ["Ay sonu bekleyen fatura", _money(report["payable"])],
+            ["Ay sonu bekleyen fatura", money(report["payable"])],
         ],
         bold=(1, 2, 4),
         first=True,
     )
     lines = [["Tür", "Kod", "Hesap", "Tutar (TL)"]]
-    lines += [["Gelir", r["code"], r["name"], _money(r["amount"])] for r in report["income"]]
-    lines += [["Gider", r["code"], r["name"], _money(r["amount"])] for r in report["expense"]]
+    lines += [["Gelir", r["code"], r["name"], money(r["amount"])] for r in report["income"]]
+    lines += [["Gider", r["code"], r["name"], money(r["amount"])] for r in report["expense"]]
     sheet("Gelir ve gider", lines)
     cash = [["Hesap", "Ay başı", "Giren", "Çıkan", "Ay sonu"]]
-    cash += [[c["name"], *(_money(c[k]) for k in ("opening", "into", "out", "closing"))] for c in report["cash"]]
-    cash.append(["Toplam", *(_money(report["cash_total"][k]) for k in ("opening", "into", "out", "closing"))])
+    cash += [[c["name"], *(money(c[k]) for k in ("opening", "into", "out", "closing"))] for c in report["cash"]]
+    cash.append(["Toplam", *(money(report["cash_total"][k]) for k in ("opening", "into", "out", "closing"))])
     sheet("Kasa ve banka", cash, bold=(1, len(cash)))
     blocks = [["Blok", "Vadesi gelen", "Ödenen", "Oran (%)"]]
-    blocks += [[b["name"], _money(b["rate"].due), _money(b["rate"].paid), b["rate"].percent] for b in report["blocks"]]
+    blocks += [[b["name"], money(b["rate"].due), money(b["rate"].paid), b["rate"].percent] for b in report["blocks"]]
     sheet("Bloklar", blocks)
     out = BytesIO()
     book.save(out)

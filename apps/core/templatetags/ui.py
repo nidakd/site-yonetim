@@ -122,6 +122,7 @@ SITE_MENU = [
                     "reports:income",
                     "reports:monthly",
                     "reports:building",
+                    "reports:debts",
                     "ledger:trial_balance",
                     "ledger:journal",
                 ),

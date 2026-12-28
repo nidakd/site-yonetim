@@ -12,9 +12,10 @@ from apps.tenancy.permissions import site_view
 from domain.calendar import add_months
 
 from . import analysis, charts, documents, services
-from .debts import building_report
+from .debts import building_report, debt_report
 from .monthly import monthly_report, monthly_workbook
 
+XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 LATE_OPTIONS = [("", "Tümü"), ("30", "30 günden fazla"), ("60", "60 günden fazla"), ("90", "90 günden fazla")]
 
 
@@ -91,9 +92,10 @@ def aging(request, site):
 
 
 def _month(request, default: date) -> date:
-    """`?ay=2026-11`; bozuk ya da akla yatmayan değerde varsayılan."""
+    """`?ay=2026-11` (ya da formdan `ay`); bozuk ya da akla yatmayan değerde varsayılan."""
+    raw = request.POST.get("ay") or request.GET.get("ay", "")
     try:
-        month = date.fromisoformat(f"{request.GET.get('ay', '')}-01")
+        month = date.fromisoformat(f"{raw}-01")
     except ValueError:
         return default
     return month if 2000 <= month.year <= 2100 else default
@@ -158,12 +160,7 @@ def monthly(request, site):
 @site_view("finance.view")
 def monthly_excel(request, site):
     month = _month(request, add_months(timezone.localdate(), -1))
-    response = HttpResponse(
-        monthly_workbook(site, monthly_report(site, month)),
-        content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-    )
-    response["Content-Disposition"] = f'attachment; filename="yonetim-raporu-{month:%Y-%m}.xlsx"'
-    return response
+    return _download(monthly_workbook(site, monthly_report(site, month)), XLSX, f"yonetim-raporu-{month:%Y-%m}.xlsx")
 
 
 def _download(content: bytes, content_type: str, filename: str) -> HttpResponse:
@@ -192,6 +189,39 @@ def building_pdf(request, site):
 def building_png(request, site):
     report = building_report(site, _month(request, _last_month()))
     return _download(documents.building_png(site, report), "image/png", f"bina-raporu-{report.month:%Y-%m}.png")
+
+
+@site_view("finance.view")
+def debts(request, site):
+    report = debt_report(site, _month(request, _last_month()))
+    columns = documents.debt_columns(report)
+    rows = [
+        {"unit": r.unit, "names": r.names, "amounts": [getattr(r.debt, k) for k, _ in columns], "total": r.debt.total}
+        for r in report.rows
+    ]
+    return render(
+        request,
+        "reports/debts.html",
+        {
+            "site": site,
+            "r": report,
+            "labels": [label for _, label in columns],
+            "rows": rows,
+            "totals": [getattr(report.total, k) for k, _ in columns],
+        },
+    )
+
+
+@site_view("finance.view")
+def debts_pdf(request, site):
+    report = debt_report(site, _month(request, _last_month()))
+    return _download(documents.debt_pdf(site, report), "application/pdf", f"kisi-bazli-borc-{report.month:%Y-%m}.pdf")
+
+
+@site_view("finance.view")
+def debts_excel(request, site):
+    report = debt_report(site, _month(request, _last_month()))
+    return _download(documents.debt_workbook(site, report), XLSX, f"kisi-bazli-borc-{report.month:%Y-%m}.xlsx")
 
 
 @site_view("finance.view")
