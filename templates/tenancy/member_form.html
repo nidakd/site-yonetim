@@ -1,0 +1,35 @@
+{% extends "layouts/panel.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block breadcrumb %}<a class="text-sm text-muted hover:underline" href="{% url 'tenancy:member_list' %}">← Kullanıcılar ve yetkiler</a>{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+{% block page_subtitle %}{% if membership %}{{ membership.user.email }}{% else %}Kişiye bir davet bağlantısı gider; şifresini kendisi belirler.{% endif %}{% endblock %}
+{% block content %}
+<form method="post" class="card max-w-2xl" novalidate x-data="{ role: '{{ form.role.value|escapejs }}' }">{% csrf_token %}
+  <div class="card-body space-y-4">
+    {% include "components/form_errors.html" %}
+    {% if invite %}<div class="grid gap-4 sm:grid-cols-2">{% include "components/field.html" with field=form.full_name %}{% include "components/field.html" with field=form.email %}</div>{% endif %}
+    <fieldset>
+      <legend class="label">Yetki</legend>
+      <div class="divide-y divide-line rounded-lg ring-1 ring-line">
+        {% for o in form.role_options %}
+        <label class="flex cursor-pointer items-start gap-3 px-4 py-3"><input type="radio" name="role" value="{{ o.value }}" x-model="role" class="mt-1 accent-brand-600"{% if o.checked %} checked{% endif %}>
+          <span><span class="block text-sm font-medium">{{ o.label }}</span><span class="block text-xs text-muted">{{ o.help }}</span></span></label>
+        {% endfor %}
+      </div>
+      {% for e in form.role.errors %}<p class="error-text">{{ e }}</p>{% endfor %}
+    </fieldset>
+    <div x-show="role !== 'org_admin'">{% include "components/field.html" with field=form.site %}</div>
+  </div>
+  <div class="flex justify-end gap-2 border-t border-line px-5 py-4 sm:px-6">
+    <a class="btn-ghost" href="{% url 'tenancy:member_list' %}">Vazgeç</a>
+    <button class="btn-primary">{% if invite %}Davet bağlantısı oluştur{% else %}Kaydet{% endif %}</button>
+  </div>
+</form>
+{% if membership %}
+<details class="card card-body mt-6 max-w-2xl">
+  <summary class="cursor-pointer font-medium text-red-700">Kullanıcıyı çıkar</summary>
+  <p class="mt-2 text-sm text-muted">Bu kişi {{ current_org.name }} hesabına artık giremez. Yaptığı işlemlerin kaydı silinmez. İsterseniz sonra yeniden ekleyebilirsiniz.</p>
+  <form method="post" action="{% url 'tenancy:member_remove' membership.pk %}" class="mt-4">{% csrf_token %}<button class="btn-danger">Çıkar</button></form>
+</details>
+{% endif %}
+{% endblock %}

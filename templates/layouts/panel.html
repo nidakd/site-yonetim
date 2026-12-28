@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block body %}
-{% url 'tenancy:dashboard' as dashboard_url %}{% url 'audit:list' as audit_url %}{% url 'accounts:security' as security_url %}
+{% url 'tenancy:dashboard' as dashboard_url %}{% url 'audit:list' as audit_url %}{% url 'tenancy:member_list' as members_url %}{% url 'accounts:security' as security_url %}
 <div x-data="{ menu: false }" class="min-h-full">
   {# Mobil üst çubuk #}
   <header class="sticky top-0 z-30 flex items-center justify-between border-b border-line bg-white px-4 py-3 lg:hidden">
@@ -50,12 +50,16 @@
           </div>
         {% endfor %}
         <div class="mt-6 border-t border-line pt-3 space-y-0.5">
+          {% if can.manage_members %}<a href="{{ members_url }}" class="nav-link">Kullanıcılar</a>{% endif %}
           {% if can.view_audit %}<a href="{{ audit_url }}" class="nav-link">İşlem geçmişi</a>{% endif %}
           <a href="{{ security_url }}" class="nav-link">Güvenlik</a>
         </div>
       {% else %}
       <div class="space-y-1">
       <a href="{{ dashboard_url }}" class="nav-link {% if request.path == dashboard_url or '/panel/siteler/' in request.path %}nav-link-active{% endif %}">Siteler</a>
+      {% if can.manage_members %}
+      <a href="{{ members_url }}" class="nav-link {% if members_url in request.path %}nav-link-active{% endif %}">Kullanıcılar</a>
+      {% endif %}
       {% if can.view_audit %}
       <a href="{{ audit_url }}" class="nav-link {% if request.path == audit_url %}nav-link-active{% endif %}">İşlem geçmişi</a>
       {% endif %}

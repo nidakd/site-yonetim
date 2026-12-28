@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import base64
 import hashlib
 import hmac
 import secrets
@@ -38,6 +39,11 @@ def audit_for_user(user, action: str, changes: dict | None = None) -> None:
         return
     with tenant_context(org_id):
         record(action, changes=changes, actor=user, organization_id=org_id)
+
+
+def manual_key(device: TOTPDevice) -> str:
+    """QR okutamayan için elle girilen anahtar. Uygulamalar base32 bekler; `device.key` ise hex'tir."""
+    return base64.b32encode(device.bin_key).decode().rstrip("=")
 
 
 def has_confirmed_totp(user) -> bool:

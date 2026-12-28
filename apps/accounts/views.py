@@ -126,7 +126,7 @@ def two_factor_view(request):
         return render(
             request,
             "accounts/two_factor_setup.html",
-            {"form": form, "qr": services.qr_svg(device), "secret": device.key},
+            {"form": form, "qr": services.qr_svg(device), "secret": services.manual_key(device)},
         )
 
     if request.user.is_authenticated and request.user.is_verified():
