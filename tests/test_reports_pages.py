@@ -225,3 +225,12 @@ def test_query_counts_do_not_grow(client, admin_a, org_a):
             row[name] = len(ctx)
         counts.append(row)
     assert counts[0] == counts[1]
+
+
+@pytest.mark.django_db
+def test_charge_wizard_opens_with_dues_not_carried_debt(panel, world):
+    from apps.billing import opening
+
+    site, _ = world
+    opening.opening_charge_type(site)
+    assert panel("billing:batch_create").context["form"]["charge_type"].initial.name == "Aidat"
