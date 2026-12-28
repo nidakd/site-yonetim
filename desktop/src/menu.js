@@ -1,11 +1,13 @@
 "use strict";
-const { app, clipboard, dialog, Menu } = require("electron");
+const { app, BrowserWindow, clipboard, dialog, Menu } = require("electron");
 
 const mac = process.platform === "darwin";
+// Uygulama arkadayken menüye basılırsa Electron pencereyi vermez.
+const target = (window) => window ?? BrowserWindow.getFocusedWindow() ?? BrowserWindow.getAllWindows()[0];
 const separator = { type: "separator" };
 
 function buildMenu({ openSettings, savePdf, server }) {
-  const contents = (window) => window?.webContents;
+  const contents = (window) => target(window)?.webContents;
   const about = {
     label: "Site Yönetim hakkında",
     click: () =>
@@ -45,7 +47,7 @@ function buildMenu({ openSettings, savePdf, server }) {
       label: "Dosya",
       submenu: [
         { label: "Yazdır…", accelerator: "CmdOrCtrl+P", click: (_i, window) => contents(window)?.print() },
-        { label: "PDF olarak kaydet…", accelerator: "CmdOrCtrl+Shift+P", click: (_i, window) => savePdf(window) },
+        { label: "PDF olarak kaydet…", accelerator: "CmdOrCtrl+Shift+P", click: (_i, window) => savePdf(target(window)) },
         separator,
         { role: "close", label: "Pencereyi kapat" },
         ...(mac ? [] : [{ role: "quit", label: "Çık" }]),

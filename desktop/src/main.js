@@ -174,7 +174,7 @@ async function savePdf(window) {
   });
   if (canceled || !filePath) return;
   try {
-    const pdf = await window.webContents.printToPDF({ preferCSSPageSize: true, printBackground: true });
+    const pdf = await window.webContents.printToPDF({ preferCSSPageSize: true });
     await fs.promises.writeFile(filePath, pdf);
   } catch {
     dialog.showMessageBox(window, { type: "error", message: "PDF kaydedilemedi.", buttons: ["Tamam"] });
