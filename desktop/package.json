@@ -20,7 +20,7 @@
   },
   "build": {
     "appId": "io.github.nidakd.siteyonetim",
-    "productName": "Site Yönetim",
+    "productName": "Site Yonetim",
     "copyright": "Site Yönetim",
     "directories": {
       "output": "dist",
@@ -59,10 +59,21 @@
         }
       ],
       "extendInfo": {
+        "LSHasLocalizedDisplayName": true,
         "NSAppTransportSecurity": {
           "NSAllowsLocalNetworking": true
         }
-      }
+      },
+      "extraResources": [
+        {
+          "from": "build/tr.lproj",
+          "to": "tr.lproj"
+        },
+        {
+          "from": "build/en.lproj",
+          "to": "en.lproj"
+        }
+      ]
     },
     "dmg": {
       "title": "Site Yönetim",
@@ -87,7 +98,10 @@
         "tr_TR"
       ],
       "language": "1055",
-      "artifactName": "SiteYonetim-${version}-windows-kurulum.${ext}"
+      "artifactName": "SiteYonetim-${version}-windows-kurulum.${ext}",
+      "shortcutName": "Site Yönetim",
+      "uninstallDisplayName": "Site Yönetim"
     }
-  }
+  },
+  "comments": "build.productName bilerek Türkçe harfsiz: Mac'te yardımcı süreç adında 'ö' olunca uygulama açılışta çöküyor. Görünen ad build/*.lproj içinden gelir."
 }

@@ -44,6 +44,12 @@ jobs:
           $app = Get-ChildItem "$env:LOCALAPPDATA/Programs" -Recurse -Filter SiteYonetim.exe | Select-Object -First 1
           if (-not $app) { throw "Kurulan uygulama bulunamadı" }
           node test/smoke.js $app.FullName
+      - name: Mac'te diskten kopyala ve aç
+        if: runner.os == 'macOS'
+        run: |
+          hdiutil attach -nobrowse -mountpoint "$RUNNER_TEMP/disk" dist/*-mac-arm64.dmg
+          cp -R "$RUNNER_TEMP/disk/Site Yonetim.app" "$RUNNER_TEMP/"
+          node test/smoke.js "$RUNNER_TEMP/Site Yonetim.app/Contents/MacOS/Site Yonetim"
       - uses: actions/upload-artifact@v4
         with:
           name: kurulum-${{ matrix.name }}
