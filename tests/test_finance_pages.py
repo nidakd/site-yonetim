@@ -233,7 +233,9 @@ def test_payment_flow_with_htmx_panel_and_cancel(client, admin_a, org_a, setup):
     detail = client.get(r.url).content.decode()
     assert "500,00 ₺" in detail  # avansa kalan
     client.post(url("payments:payment_cancel", site, payment.pk), {"reason": "Geri dönen EFT"})
-    assert "İPTAL" in client.get(url("payments:receipt", site, payment.pk)).content.decode()
+    receipt = client.get(url("payments:receipt", site, payment.pk)).content.decode()
+    assert "İPTAL" in receipt
+    assert "<header" not in receipt  # yazdırma stili "header" etiketini gizler; makbuz no ve tarih basılmazdı
     _ = cash
 
 
