@@ -7,6 +7,7 @@ from django.utils import timezone
 
 from apps.audit.services import record
 from apps.core.forms import EndDateForm
+from apps.core.listing import Listing, search_text
 from apps.core.utils import changes, snapshot
 from apps.property.models import Unit
 from apps.tenancy.permissions import site_view
@@ -26,9 +27,9 @@ def site_people(site):
 @site_view("people.view")
 def person_list(request, site):
     people = site_people(site)
-    q = request.GET.get("q", "").strip()
-    if q:
-        people = people.filter(Q(first_name__icontains=q) | Q(last_name__icontains=q) | Q(phone__icontains=q))
+    q = search_text(request)
+    for word in q.split():  # "Ad Soyad" iki alana bölünür
+        people = people.filter(Q(first_name__icontains=word) | Q(last_name__icontains=word) | Q(phone__icontains=word))
     show_all = request.GET.get("tumu") == "1"
     today = timezone.localdate()
     rows = []
@@ -37,7 +38,8 @@ def person_list(request, site):
         current = [o for o in occs if o.is_active_on(today)]
         if current or show_all or not occs:
             rows.append({"person": person, "current": current, "past": len(occs) - len(current)})
-    return render(request, "people/person_list.html", {"site": site, "rows": rows, "q": q, "show_all": show_all})
+    listing = Listing(request, rows)
+    return render(request, "people/person_list.html", {"site": site, "listing": listing, "q": q, "show_all": show_all})
 
 
 @site_view("people.manage")

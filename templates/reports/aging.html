@@ -1,0 +1,20 @@
+{% extends "layouts/site.html" %}
+{% load ui %}
+{% block title %}Borç yaşlandırma · {{ site.name }}{% endblock %}
+{% block crumb_extra %} <span class="text-sm text-muted">/</span> <a class="text-sm text-muted hover:underline" href="{% url 'reports:index' site.pk %}">Raporlar</a>{% endblock %}
+{% block page_title %}Borç yaşlandırma{% endblock %}
+{% block page_subtitle %}Yalnızca yönetim içindir; borçlu listesi sakinlerle paylaşılmaz (KVKK).{% endblock %}
+{% block content %}
+{% include "components/chart.html" %}
+<div class="card mt-6 overflow-x-auto">
+  <table class="data-table">
+    <thead><tr>{% sort_th listing "daire" "Daire" %}{% sort_th listing "gecikme" "En eski" "num" %}<th class="num">Vadesi gelmedi</th>{% for l in labels %}<th class="num">{{ l }}</th>{% endfor %}{% sort_th listing "toplam" "Toplam" "num" %}</tr></thead>
+    <tbody>{% for r in listing.page %}<tr><td class="whitespace-nowrap"><a class="font-medium text-brand-700 hover:underline" href="{% url 'property:unit_detail' site.pk r.unit.pk %}">{{ r.unit.label }}</a></td><td class="num text-muted">{% if r.oldest_days %}{{ r.oldest_days }} gün{% else %}—{% endif %}</td>
+      <td class="num">{% if r.not_due %}{{ r.not_due|tl }}{% else %}<span class="text-muted">—</span>{% endif %}</td>{% for b in r.buckets %}<td class="num">{% if b %}{{ b|tl }}{% else %}<span class="text-muted">—</span>{% endif %}</td>{% endfor %}<td class="num font-semibold">{{ r.total|tl }}</td></tr>
+    {% empty %}<tr><td colspan="8" class="py-10 text-center text-muted">Açık borç yok.</td></tr>{% endfor %}</tbody>
+    {% if aging.rows %}<tfoot><tr class="font-semibold"><td class="border-t border-line px-4 py-3" colspan="2">{{ listing.count }} daire</td><td class="num border-t border-line px-4 py-3">{{ aging.not_due|tl }}</td>{% for b in aging.buckets %}<td class="num border-t border-line px-4 py-3">{{ b|tl }}</td>{% endfor %}<td class="num border-t border-line px-4 py-3">{{ aging.total|tl }}</td></tr></tfoot>{% endif %}
+  </table>
+</div>
+{% include "components/pager.html" %}
+<p class="mt-3 text-xs text-muted">Dairelerin avansı bu tutarlardan düşülmez.</p>
+{% endblock %}

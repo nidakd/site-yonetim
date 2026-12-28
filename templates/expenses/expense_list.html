@@ -24,11 +24,12 @@
   </form>
 </details>
 {% endif %}
+{% include "components/filters.html" with placeholder="Açıklama, tedarikçi ya da belge no" %}
 <div class="card overflow-x-auto">
   <table class="data-table">
-    <thead><tr><th>Tarih</th><th>Açıklama</th><th>Kalem</th><th>Hesap</th><th class="num">Tutar</th>{% if can_manage %}<th></th>{% endif %}</tr></thead>
+    <thead><tr>{% sort_th listing "tarih" "Tarih" %}<th>Açıklama</th>{% sort_th listing "kalem" "Kalem" %}<th>Hesap</th>{% sort_th listing "tutar" "Tutar" "num" %}{% if can_manage %}<th></th>{% endif %}</tr></thead>
     <tbody>
-    {% for e in page %}
+    {% for e in listing.page %}
       <tr class="{% if e.status == 'cancelled' %}text-muted{% endif %}"><td class="whitespace-nowrap">{{ e.date|tr_date }}</td>
         <td>{{ e.description }}{% if e.status == 'cancelled' %} <span class="badge-gray">İptal</span>{% endif %}<span class="block text-xs text-muted">{% if e.vendor %}{{ e.vendor.name }}{% endif %}{% if e.document_number %} · belge {{ e.document_number }}{% endif %}{% if e.cancel_reason %} · {{ e.cancel_reason }}{% endif %}</span></td>
         <td>{{ e.category.name }}</td><td>{{ e.paid_from.name }}</td>
@@ -38,8 +39,9 @@
             <form method="post" action="{% url 'expenses:expense_cancel' site.pk e.pk %}" class="card absolute right-0 z-10 mt-1 flex w-72 gap-2 p-3">{% csrf_token %}
               <input class="input py-1.5" name="reason" placeholder="İptal nedeni" required aria-label="İptal nedeni"><button class="btn-danger px-3 py-1.5">İptal</button></form></details>{% endif %}</td>{% endif %}
       </tr>
-    {% empty %}<tr><td colspan="6" class="py-10 text-center text-muted">Henüz gider yok.</td></tr>{% endfor %}
+    {% empty %}<tr><td colspan="6" class="py-10 text-center text-muted">{% if filtered %}Aramaya uyan gider yok.{% else %}Henüz gider yok.{% endif %}</td></tr>{% endfor %}
     </tbody>
   </table>
 </div>
+{% include "components/pager.html" %}
 {% endblock %}

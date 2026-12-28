@@ -6,5 +6,11 @@ app_name = "reports"
 
 urlpatterns = [
     path("borclular/", views.debtors, name="debtors"),
+    path("raporlar/", views.index, name="index"),
+    path("raporlar/yaslandirma/", views.aging, name="aging"),
+    path("raporlar/tahsilat/", views.collection, name="collection"),
+    path("raporlar/gelir-gider/", views.income, name="income"),
+    path("raporlar/aylik/", views.monthly, name="monthly"),
+    path("raporlar/aylik/excel/", views.monthly_excel, name="monthly_excel"),
     path("bolumler/<int:unit_id>/ekstre/", views.unit_statement, name="unit_statement"),
 ]

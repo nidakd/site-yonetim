@@ -1,0 +1,6 @@
+{# Bağlam: listing (apps.core.listing.Listing) #}
+{% if listing.page.has_other_pages %}<nav class="mt-4 flex items-center justify-between text-sm" aria-label="Sayfalar">
+  {% if listing.page.has_previous %}<a class="btn-secondary" rel="prev" href="{{ listing.previous_url }}">← Önceki</a>{% else %}<span class="w-24"></span>{% endif %}
+  <span class="text-muted">Sayfa {{ listing.page.number }} / {{ listing.page.paginator.num_pages }} · {{ listing.count }} kayıt</span>
+  {% if listing.page.has_next %}<a class="btn-secondary" rel="next" href="{{ listing.next_url }}">Sonraki →</a>{% else %}<span class="w-24"></span>{% endif %}
+</nav>{% endif %}

@@ -1,20 +1,168 @@
 from datetime import date
 
+from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, render
 from django.utils import timezone
 
+from apps.core.listing import Listing, choice, number, search_text
+from apps.ledger.models import Account
 from apps.property.models import Unit
+from apps.property.search import block_filter, matching_units
 from apps.tenancy.permissions import site_view
+from domain.calendar import add_months
 
-from . import services
+from . import analysis, charts, services
+from .monthly import monthly_report, monthly_workbook
+
+LATE_OPTIONS = [("", "Tümü"), ("30", "30 günden fazla"), ("60", "60 günden fazla"), ("90", "90 günden fazla")]
+
+
+@site_view("finance.view")
+def index(request, site):
+    return render(request, "reports/index.html", {"site": site})
 
 
 @site_view("finance.view")
 def debtors(request, site):
     rows = services.debtors(site)
-    return render(
-        request, "reports/debtors.html", {"site": site, "rows": rows, "total": sum(r["balance"] for r in rows)}
+    q, block_id = search_text(request), number(request, "blok")
+    late = choice(request, "gecikme", {"30", "60", "90"})
+    if q:
+        found = matching_units(site, q)
+        rows = [r for r in rows if r["unit"].pk in found]
+    if block_id:
+        rows = [r for r in rows if r["unit"].block_id == block_id]
+    if late:
+        rows = [r for r in rows if r["days_late"] > int(late)]
+    listing = Listing(
+        request,
+        rows,
+        sorts={
+            "daire": _unit_order,
+            "gecikme": lambda r: (r["days_late"], r["balance"]),
+            "bakiye": lambda r: r["balance"],
+        },
+        default="-gecikme",
     )
+    filters = [
+        block_filter(site, block_id),
+        {"name": "gecikme", "label": "Gecikme", "value": late, "options": LATE_OPTIONS},
+    ]
+    return render(
+        request,
+        "reports/debtors.html",
+        {
+            "site": site,
+            "listing": listing,
+            "total": sum(r["balance"] for r in rows),
+            "q": q,
+            "filters": [f for f in filters if f],
+            "filtered": bool(q or block_id or late),
+        },
+    )
+
+
+def _unit_order(row):
+    unit = row["unit"] if isinstance(row, dict) else row.unit
+    return (unit.block.order if unit.block else 0, unit.block.name if unit.block else "", unit.sort_key)
+
+
+@site_view("finance.view")
+def aging(request, site):
+    result = analysis.aging(site, today=timezone.localdate())
+    listing = Listing(
+        request,
+        result.rows,
+        sorts={"daire": _unit_order, "gecikme": lambda r: (r.oldest_days, r.total), "toplam": lambda r: r.total},
+        default="-gecikme",
+    )
+    return render(
+        request,
+        "reports/aging.html",
+        {
+            "site": site,
+            "aging": result,
+            "listing": listing,
+            "labels": [label for label, _, _ in analysis.AGING],
+            "chart": charts.aging_chart(result),
+        },
+    )
+
+
+def _month(request, default: date) -> date:
+    """`?ay=2026-11`; bozuk ya da akla yatmayan değerde varsayılan."""
+    try:
+        month = date.fromisoformat(f"{request.GET.get('ay', '')}-01")
+    except ValueError:
+        return default
+    return month if 2000 <= month.year <= 2100 else default
+
+
+def _year_context(request, site) -> dict:
+    last = _month(request, timezone.localdate().replace(day=1))
+    return {
+        "site": site,
+        "last": last,
+        "first": add_months(last, -11),
+        "flow": analysis.monthly_flow(site, last=last),
+    }
+
+
+@site_view("finance.view")
+def collection(request, site):
+    context = _year_context(request, site)
+    flow = context["flow"]
+    due, paid = sum(f.due for f in flow), sum(f.due_paid for f in flow)
+    context |= {
+        "chart": charts.billed_collected(flow),
+        "totals": {
+            "due": due,
+            "paid": paid,
+            "received": sum(f.received for f in flow),
+            "rate": 100 * paid // due if due else None,
+        },
+    }
+    return render(request, "reports/collection.html", context)
+
+
+@site_view("finance.view")
+def income(request, site):
+    context = _year_context(request, site)
+    start, end = context["first"], add_months(context["last"], 1)
+    earned = analysis.account_totals(site, Account.Kind.INCOME, start, end)
+    spent = analysis.account_totals(site, Account.Kind.EXPENSE, start, end)
+    context |= {
+        "chart": charts.income_expense(context["flow"]),
+        "income": earned,
+        "expense": spent,
+        "income_total": sum(r["amount"] for r in earned),
+        "expense_total": sum(r["amount"] for r in spent),
+    }
+    context["net"] = context["income_total"] - context["expense_total"]
+    return render(request, "reports/income.html", context)
+
+
+@site_view("finance.view")
+def monthly(request, site):
+    today = timezone.localdate()
+    month = _month(request, add_months(today, -1))
+    report = monthly_report(site, month)
+    return render(
+        request,
+        "reports/monthly.html",
+        {"site": site, "r": report, "today": today, "unfinished": report["last_day"] >= today},
+    )
+
+
+@site_view("finance.view")
+def monthly_excel(request, site):
+    month = _month(request, add_months(timezone.localdate(), -1))
+    response = HttpResponse(
+        monthly_workbook(site, monthly_report(site, month)),
+        content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    )
+    response["Content-Disposition"] = f'attachment; filename="yonetim-raporu-{month:%Y-%m}.xlsx"'
+    return response
 
 
 @site_view("finance.view")

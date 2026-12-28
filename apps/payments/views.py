@@ -1,11 +1,15 @@
+import re
+
 from django.contrib import messages
-from django.core.paginator import Paginator
+from django.db.models import Q
 from django.http import HttpResponseNotAllowed
 from django.shortcuts import get_object_or_404, redirect, render
 
 from apps.billing.services import open_charges
 from apps.core.forms import CancelForm
+from apps.core.listing import Listing, choice, number, search_text
 from apps.property.models import Unit
+from apps.property.search import block_filter, matching_units
 from apps.tenancy.permissions import has_perm, site_view
 
 from . import services
@@ -13,13 +17,57 @@ from .forms import PaymentForm
 from .models import Payment
 
 
+def _receipt_match(q: str) -> Q:
+    """ "2026-15", "2026-000015" ya da yalnızca "15"."""
+    m = re.fullmatch(r"(?:(\d{4})-)?0*(\d{1,9})", q, re.ASCII)
+    if m is None:
+        return Q(pk__in=[])
+    match = Q(receipt_number=int(m[2]))
+    return match & Q(receipt_year=int(m[1])) if m[1] else match
+
+
 @site_view("finance.view")
 def payment_list(request, site):
     payments = Payment.objects.filter(site=site).select_related("unit__block", "account")
-    if request.GET.get("bolum", "").isdigit():
-        payments = payments.filter(unit_id=int(request.GET["bolum"]))
-    page = Paginator(payments, 50).get_page(request.GET.get("sayfa"))
-    return render(request, "payments/payment_list.html", {"site": site, "page": page})
+    unit_id, block_id = number(request, "bolum"), number(request, "blok")
+    status = choice(request, "durum", Payment.Status.values)
+    q = search_text(request)
+    if unit_id:
+        payments = payments.filter(unit_id=unit_id)
+    if block_id:
+        payments = payments.filter(unit__block_id=block_id)
+    if status:
+        payments = payments.filter(status=status)
+    if q:
+        payments = payments.filter(
+            _receipt_match(q) | Q(payer_name__icontains=q) | Q(unit_id__in=matching_units(site, q))
+        )
+    listing = Listing(
+        request,
+        payments,
+        sorts={"tarih": ["date"], "tutar": ["amount"], "daire": ["unit__block__order", "unit__sort_key"]},
+        default="-tarih",
+    )
+    filters = [
+        block_filter(site, block_id),
+        {
+            "name": "durum",
+            "label": "Durum",
+            "value": status,
+            "options": [("", "Tümü"), ("valid", "Geçerli"), ("cancelled", "İptal")],
+        },
+    ]
+    return render(
+        request,
+        "payments/payment_list.html",
+        {
+            "site": site,
+            "listing": listing,
+            "q": q,
+            "filters": [f for f in filters if f],
+            "filtered": bool(q or unit_id or block_id or status),
+        },
+    )
 
 
 def _unit_from(request, site):

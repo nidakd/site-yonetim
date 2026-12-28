@@ -1,0 +1,9 @@
+{% comment %}Süzgeç satırı. Bağlam: listing, filters [{"name","label","value","options"}], q, filtered; placeholder verilirse arama kutusu.{% endcomment %}
+<form method="get" class="no-print mb-4 flex flex-wrap items-end gap-2" role="search">
+  {% if placeholder %}<div class="grow sm:w-64 sm:grow-0"><label class="label" for="q">Ara</label><input class="input" type="search" id="q" name="q" value="{{ q }}" placeholder="{{ placeholder }}"></div>{% endif %}
+  {% for f in filters %}<div><label class="label" for="f_{{ f.name }}">{{ f.label }}</label>
+    <select class="input" id="f_{{ f.name }}" name="{{ f.name }}" onchange="this.form.submit()">{% for value, label in f.options %}<option value="{{ value }}" {% if f.value == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>{% endfor %}
+  {% if listing.sort %}<input type="hidden" name="sirala" value="{{ listing.sort }}">{% endif %}
+  <button class="btn-secondary">{% if placeholder %}Ara{% else %}Göster{% endif %}</button>
+  {% if filtered %}<a class="btn-ghost" href="?">Temizle</a>{% endif %}
+</form>

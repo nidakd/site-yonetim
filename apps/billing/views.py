@@ -1,5 +1,4 @@
 from django.contrib import messages
-from django.core.paginator import Paginator
 from django.db import transaction
 from django.http import HttpResponseNotAllowed
 from django.shortcuts import get_object_or_404, redirect, render
@@ -7,6 +6,7 @@ from django.utils import timezone
 
 from apps.audit.services import record
 from apps.core.forms import CancelForm, EndDateForm
+from apps.core.listing import Listing, choice, number, search_text
 from apps.core.utils import changes, snapshot
 from apps.property.models import Unit
 from apps.tenancy.permissions import has_perm, site_view
@@ -20,8 +20,40 @@ from .models import ChargeBatch, ChargeType, DuesAgreement
 def batch_list(request, site):
     services.setup_site(site)
     batches = ChargeBatch.objects.filter(site=site).select_related("charge_type", "block", "unit__block")
-    page = Paginator(batches, 30).get_page(request.GET.get("sayfa"))
-    return render(request, "billing/batch_list.html", {"site": site, "page": page})
+    q, kind = search_text(request), number(request, "tur")
+    status = choice(request, "durum", ChargeBatch.Status.values)
+    if q:
+        batches = batches.filter(description__icontains=q)
+    if kind:
+        batches = batches.filter(charge_type_id=kind)
+    if status:
+        batches = batches.filter(status=status)
+    listing = Listing(request, batches, sorts={"donem": ["period"], "toplam": ["total"]}, default="-donem", size=30)
+    types = ChargeType.objects.filter(site=site)
+    return render(
+        request,
+        "billing/batch_list.html",
+        {
+            "site": site,
+            "listing": listing,
+            "q": q,
+            "filters": [
+                {
+                    "name": "tur",
+                    "label": "Borç türü",
+                    "value": str(kind or ""),
+                    "options": [("", "Tümü"), *((str(t.pk), t.name) for t in types)],
+                },
+                {
+                    "name": "durum",
+                    "label": "Durum",
+                    "value": status,
+                    "options": [("", "Tümü"), *ChargeBatch.Status.choices],
+                },
+            ],
+            "filtered": bool(q or kind or status),
+        },
+    )
 
 
 @site_view("billing.manage")

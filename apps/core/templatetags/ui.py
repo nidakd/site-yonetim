@@ -111,7 +111,21 @@ SITE_MENU = [
                 "bank",
             ),
             ("Borçlular", "reports:debtors", "finance.view", ("reports:debtors",), "alert"),
-            ("Raporlar", "ledger:trial_balance", "finance.view", ("ledger:trial_balance", "ledger:journal"), "chart"),
+            (
+                "Raporlar",
+                "reports:index",
+                "finance.view",
+                (
+                    "reports:index",
+                    "reports:aging",
+                    "reports:collection",
+                    "reports:income",
+                    "reports:monthly",
+                    "ledger:trial_balance",
+                    "ledger:journal",
+                ),
+                "chart",
+            ),
         ],
     ),
     (
@@ -188,3 +202,21 @@ def static_v(path: str) -> str:
     if not found:
         return url
     return f"{url}?v={int(os.stat(found).st_mtime)}"
+
+
+@register.simple_tag
+def sort_th(listing, name: str, label: str, css: str = ""):
+    """Tıklanınca sıralayan tablo başlığı; yön hem okla hem `aria-sort` ile belirtilir."""
+    from django.utils.html import format_html
+
+    url, state = listing.sort_state(name)
+    arrow = {"ascending": "↑", "descending": "↓"}.get(state, "")
+    return format_html(
+        '<th class="{}" aria-sort="{}"><a class="inline-flex gap-1 hover:text-ink" href="{}">{}'
+        '<span aria-hidden="true">{}</span></a></th>',
+        css,
+        state,
+        url,
+        label,
+        arrow,
+    )

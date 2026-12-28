@@ -2,40 +2,34 @@
 {% load ui %}
 {% block title %}Daireler · {{ site.name }}{% endblock %}
 {% block page_title %}Daireler{% endblock %}
-{% block page_subtitle %}{{ units|length }} bağımsız bölüm{% if archived %} (arşiv){% endif %}{% endblock %}
+{% block page_subtitle %}{{ listing.count }} bağımsız bölüm{% if archived %} (arşiv){% endif %}{% endblock %}
 {% block page_actions %}{% site_can 'property.manage' as pm %}{% if pm %}
 <a class="btn-secondary" href="{% url 'property:unit_bulk_create' site.pk %}">Toplu ekle</a>
-<a class="btn-primary" href="{% url 'property:unit_create' site.pk %}{% if block_id %}?blok={{ block_id }}{% endif %}">{% include "components/icon.html" with name="plus" cls="h-4 w-4" %} Yeni daire</a>{% endif %}{% endblock %}
+<a class="btn-primary" href="{% url 'property:unit_create' site.pk %}{% if block_id %}?blok={{ block_id|stringformat:'d' }}{% endif %}">{% include "components/icon.html" with name="plus" cls="h-4 w-4" %} Yeni daire</a>{% endif %}{% endblock %}
 {% block content %}
-<form method="get" class="mb-4 flex flex-wrap items-end gap-2">
-  <div class="grow sm:grow-0"><label class="label" for="q">Ara</label><input class="input" id="q" name="q" value="{{ q }}" placeholder="Bölüm no, ad ya da telefon"></div>
-  {% if blocks %}<div><label class="label" for="blok">Blok</label>
-    <select class="input" id="blok" name="blok" onchange="this.form.submit()"><option value="">Tümü</option>
-      {% for b in blocks %}<option value="{{ b.pk }}" {% if block_id == b.pk|stringformat:'s' %}selected{% endif %}>{{ b.name }}</option>{% endfor %}</select></div>{% endif %}
-  <button class="btn-secondary">Ara</button>
-  <a class="btn-ghost" href="?{% if not archived %}arsiv=1{% endif %}">{% if archived %}Aktif bölümler{% else %}Arşiv{% endif %}</a>
-</form>
-{% if units %}
+{% if listing.count or filtered %}{% include "components/filters.html" with placeholder="Daire, ad ya da telefon" %}{% endif %}
+{% if listing.count %}
 <div class="card overflow-x-auto">
   <table class="data-table">
-    <thead><tr><th>Bölüm</th><th>Tür / tip</th><th>Malik / kiracı</th><th class="num">Arsa payı</th><th class="num">Bakiye</th></tr></thead>
+    <thead><tr><th>Bölüm</th><th>Tür / tip</th><th>Malik / kiracı</th><th class="num">Arsa payı</th>{% if finance %}{% sort_th listing "bakiye" "Bakiye" "num" %}{% endif %}</tr></thead>
     <tbody>
-    {% for u in units %}
+    {% for u in listing.page %}
       <tr class="hover:bg-gray-50">
         <td class="font-medium"><a class="text-brand-700 hover:underline" href="{% url 'property:unit_detail' site.pk u.pk %}">{{ u.label }}</a>{% if u.floor is not None %}<span class="block text-xs text-muted">{{ u.floor }}. kat</span>{% endif %}</td>
         <td>{{ u.get_kind_display }}{% if u.unit_type %}<span class="block text-xs text-muted">{{ u.unit_type.name }}</span>{% endif %}</td>
         <td>{% for o in u.current_occupancies %}<span class="block">{{ o.person.full_name }} <span class="text-xs text-muted">{{ o.get_relation_display }}</span></span>{% empty %}<span class="text-muted">—</span>{% endfor %}</td>
         <td class="num">{% if u.share_numerator %}{{ u.share_numerator }}/{{ u.share_denominator }}{% else %}—{% endif %}</td>
-        <td class="num {% if u.balance > 0 %}font-semibold text-red-700{% elif u.balance < 0 %}text-emerald-700{% endif %}">{% if u.balance < 0 %}Avans {{ u.balance|absval|tl }}{% else %}{{ u.balance|tl }}{% endif %}</td>
+        {% if finance %}<td class="num {% if u.balance > 0 %}font-semibold text-red-700{% elif u.balance < 0 %}text-emerald-700{% endif %}">{% if u.balance < 0 %}Avans {{ u.balance|absval|tl }}{% else %}{{ u.balance|tl }}{% endif %}</td>{% endif %}
       </tr>
     {% endfor %}
     </tbody>
   </table>
 </div>
+{% include "components/pager.html" %}
 {% else %}
 <div class="card card-body py-14 text-center">
-  <h2 class="text-lg font-semibold">{% if q or block_id %}Sonuç yok{% else %}Henüz daire yok{% endif %}</h2>
-  {% if not q and not block_id and not archived %}
+  <h2 class="text-lg font-semibold">{% if filtered %}Sonuç yok{% else %}Henüz daire yok{% endif %}</h2>
+  {% if not filtered %}
   <p class="mx-auto mt-2 max-w-md text-sm text-muted">Blok eklerken daireleri de tek seferde açabilir, daireleri tek tek ekleyebilir ya da Excel'den kurabilirsiniz.</p>
   <div class="mt-6 flex flex-wrap justify-center gap-2"><a class="btn-secondary" href="{% url 'property:block_list' site.pk %}">Blok ekle</a><a class="btn-secondary" href="{% url 'imports:setup_home' site.pk %}">Excel'den kur</a><a class="btn-primary" href="{% url 'property:unit_create' site.pk %}">Yeni daire</a></div>
   {% endif %}

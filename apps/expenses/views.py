@@ -1,19 +1,33 @@
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied
-from django.core.paginator import Paginator
 from django.db import transaction
+from django.db.models import Q
 from django.http import HttpResponseNotAllowed
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
 from apps.audit.services import record
 from apps.core.forms import CancelForm
-from apps.ledger.services import account_balances, cash_accounts
+from apps.core.listing import Listing, choice, number, search_text
+from apps.ledger.services import account_balances, cash_accounts, expense_accounts
 from apps.tenancy.permissions import has_perm, site_view
 
 from . import services
 from .forms import AccountForm, BillForm, BillPaymentForm, ExpenseForm, TransferForm, VendorForm
 from .models import Bill, BillPayment, Expense, Transfer
+
+
+def _text_match(q: str) -> Q:
+    return Q(description__icontains=q) | Q(vendor__name__icontains=q) | Q(document_number__icontains=q)
+
+
+def _category_filter(site, value: int | None) -> dict:
+    return {
+        "name": "kalem",
+        "label": "Gider kalemi",
+        "value": str(value or ""),
+        "options": [("", "Tümü"), *((str(a.pk), a.name) for a in expense_accounts(site))],
+    }
 
 
 @site_view("finance.view")
@@ -56,13 +70,34 @@ def expense_list(request, site):
                     messages.success(request, "Gider kaydedildi.")
                     return redirect("expenses:expense_list", site_id=site.pk)
     expenses = Expense.objects.filter(site=site).select_related("category", "vendor", "paid_from")
-    page = Paginator(expenses, 50).get_page(request.GET.get("sayfa"))
+    q, category = search_text(request), number(request, "kalem")
+    status = choice(request, "durum", Expense.Status.values)
+    if q:
+        expenses = expenses.filter(_text_match(q))
+    if category:
+        expenses = expenses.filter(category_id=category)
+    if status:
+        expenses = expenses.filter(status=status)
+    listing = Listing(
+        request, expenses, sorts={"tarih": ["date"], "tutar": ["amount"], "kalem": ["category__name"]}, default="-tarih"
+    )
     return render(
         request,
         "expenses/expense_list.html",
         {
             "site": site,
-            "page": page,
+            "listing": listing,
+            "q": q,
+            "filters": [
+                _category_filter(site, category),
+                {
+                    "name": "durum",
+                    "label": "Durum",
+                    "value": status,
+                    "options": [("", "Tümü"), ("valid", "Geçerli"), ("cancelled", "İptal")],
+                },
+            ],
+            "filtered": bool(q or category or status),
             "form": form,
             "vendor_form": vendor_form,
             "can_manage": can_manage,
@@ -165,21 +200,43 @@ def bill_list(request, site):
             else:
                 messages.success(request, "Fatura kaydedildi. Ödendiğinde \u201cÖde\u201d ile kapatın.")
                 return redirect("expenses:bill_detail", site_id=site.pk, bill_id=bill.pk)
-    show = request.GET.get("goster", "acik")
-    bills = (
-        services.open_bills(site)
-        if show == "acik"
-        else (Bill.objects.filter(site=site).select_related("category", "vendor"))
-    )
-    page = Paginator(bills, 50).get_page(request.GET.get("sayfa"))
-    open_qs = services.open_bills(site)
     today = timezone.localdate()
+    show = choice(request, "goster", {"tumu", "geciken"}) or "acik"
+    q, category = search_text(request), number(request, "kalem")
+    if show == "tumu":
+        bills = Bill.objects.filter(site=site).select_related("category", "vendor")
+    else:
+        bills = services.open_bills(site)
+        if show == "geciken":
+            bills = bills.filter(due_date__lt=today)
+    if q:
+        bills = bills.filter(_text_match(q))
+    if category:
+        bills = bills.filter(category_id=category)
+    listing = Listing(
+        request,
+        bills,
+        sorts={"tarih": ["date"], "vade": ["due_date"], "tutar": ["amount"]},
+        default="-tarih" if show == "tumu" else "vade",
+    )
+    open_qs = list(services.open_bills(site))
     return render(
         request,
         "expenses/bill_list.html",
         {
             "site": site,
-            "page": page,
+            "listing": listing,
+            "q": q,
+            "filters": [
+                {
+                    "name": "goster",
+                    "label": "Durum",
+                    "value": show,
+                    "options": [("acik", "Ödenmemiş"), ("geciken", "Son ödemesi geçmiş"), ("tumu", "Tümü")],
+                },
+                _category_filter(site, category),
+            ],
+            "filtered": bool(q or category or show != "acik"),
             "form": form,
             "show": show,
             "today": today,
