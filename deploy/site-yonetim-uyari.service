@@ -1,0 +1,10 @@
+[Unit]
+Description=Yedek alinamadi uyarisi
+
+[Service]
+Type=oneshot
+User=siteyonetim
+WorkingDirectory=/srv/site-yonetim
+EnvironmentFile=/etc/site-yonetim/uygulama.env
+Environment=DJANGO_SETTINGS_MODULE=config.settings.prod
+ExecStart=/srv/site-yonetim/.venv/bin/python manage.py ops_alert "Gece yedegi alinamadi"
