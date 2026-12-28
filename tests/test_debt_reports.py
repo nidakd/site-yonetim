@@ -21,10 +21,11 @@ from apps.reports import documents
 from apps.reports.debts import Debt, building_report, debt_report
 from apps.reports.monthly import monthly_report
 from apps.reports.services import debtors, unit_balances
+from apps.tenancy.models import Role
 from domain.allocation import OpenItem
 from domain.debts import split_net
 
-from .conftest import panel_client
+from .conftest import add_member, make_user, panel_client
 from .test_overview import build, dues, pay
 
 TODAY = date(2026, 12, 20)
@@ -247,3 +248,42 @@ def test_debt_page_pdf_and_excel_show_the_same_numbers(web, world):
     assert [c.value for c in rows[1]] == ["A Blok · 1", "=1+1 Deneme", 0, 345.67, 0, 1000, 1345.67]
     assert rows[1][1].data_type == "s"
     assert rows[-1][-1].value == 7345.67
+
+
+@pytest.mark.django_db
+def test_reminder_text_for_chosen_units_only(client, web, world):
+    site, units = world
+    live(units[0], "Ada")
+    live(units[0], "Bora", relation="tenant")
+    dues(site, NOV)
+    charge(site, "Yakıt", NOV, 34567, unit=units[0])
+    url = reverse("reports:reminders", args=[site.pk])
+    response = client.post(url, {"ay": "2026-11", "daire": [units[0].pk, "x", "999999"]})
+    (item,) = response.context["reminders"]
+    assert item["text"] == (
+        "Sayın Ada Örnek ve Bora Örnek,\n\n"
+        "A Blok · 1 için 30.11.2026 itibarıyla ödenmemiş borcunuz:\n\n"
+        "Yakıt (2026–2027 sezonu): 345,67 ₺\n"
+        "Aidat 2026: 1.000,00 ₺\n"
+        "Toplam: 1.345,67 ₺\n\n"
+        "Ödemenizi bu tarihten sonra yaptıysanız bu mesajı dikkate almayınız.\n\n"
+        "A Sitesi Yönetimi"
+    )
+    unnamed = client.post(url, {"ay": "2026-11", "daire": units[1].pk}).context["reminders"][0]["text"]
+    assert unnamed.startswith("Merhaba,") and "345,67" not in unnamed
+    back = reverse("reports:debts", args=[site.pk]) + "?ay=2026-11"
+    assert client.post(url, {"ay": "2026-11"}).url == back  # seçim yok
+    assert client.get(url).status_code == 302
+
+
+@pytest.mark.django_db
+def test_reminders_need_finance_permission(client, org_a, org_b, admin_b, world):
+    site, units = world
+    dues(site, NOV)
+    url, data = reverse("reports:reminders", args=[site.pk]), {"ay": "2026-11", "daire": units[0].pk}
+    staff = make_user("saha-mesaj@example.test")
+    add_member(staff, org_a, Role.FIELD_STAFF)
+    panel_client(client, staff, org_a)
+    assert client.post(url, data).status_code == 403
+    panel_client(client, admin_b, org_b)
+    assert client.post(url, data).status_code == 404

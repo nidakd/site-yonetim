@@ -1,7 +1,9 @@
 from datetime import date
 
+from django.contrib import messages
 from django.http import HttpResponse
-from django.shortcuts import get_object_or_404, render
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils import timezone
 
 from apps.core.listing import Listing, choice, number, search_text
@@ -14,6 +16,7 @@ from domain.calendar import add_months
 from . import analysis, charts, documents, services
 from .debts import building_report, debt_report
 from .monthly import monthly_report, monthly_workbook
+from .reminders import reminder_text
 
 XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 LATE_OPTIONS = [("", "Tümü"), ("30", "30 günden fazla"), ("60", "60 günden fazla"), ("90", "90 günden fazla")]
@@ -222,6 +225,21 @@ def debts_pdf(request, site):
 def debts_excel(request, site):
     report = debt_report(site, _month(request, _last_month()))
     return _download(documents.debt_workbook(site, report), XLSX, f"kisi-bazli-borc-{report.month:%Y-%m}.xlsx")
+
+
+@site_view("finance.view")
+def reminders(request, site):
+    """Seçilen dairelerin hazır metinleri. Seçim formla gelir; adres elle açılırsa listeye döner."""
+    month = _month(request, _last_month())
+    chosen = set(request.POST.getlist("daire"))
+    report = debt_report(site, month)
+    texts = [(row, reminder_text(site, report, row)) for row in report.rows if str(row.unit.pk) in chosen]
+    if not texts:
+        if request.method == "POST":
+            messages.warning(request, "Önce listeden en az bir daire işaretleyin.")
+        return redirect(f"{reverse('reports:debts', args=[site.pk])}?ay={month:%Y-%m}")
+    items = [{"row": row, "text": text, "lines": text.count("\n") + 2} for row, text in texts]
+    return render(request, "reports/reminders.html", {"site": site, "r": report, "reminders": items})
 
 
 @site_view("finance.view")
