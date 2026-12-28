@@ -23,8 +23,10 @@ from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, Tabl
 
 from domain.money import format_try
 
+from . import charts
 from .debts import BuildingReport, Debt, DebtReport
 from .excel import add_sheet, money
+from .yearly import YearReport
 
 FONTS = Path(__file__).parent / "fonts"
 INK, MUTED, LINE, HEAD = HexColor("#1d2433"), HexColor("#5b6475"), HexColor("#e4e7ec"), HexColor("#f3f4f6")
@@ -244,3 +246,86 @@ def debt_workbook(site, report: DebtReport) -> bytes:
     out = BytesIO()
     book.save(out)
     return out.getvalue()
+
+
+# --- yıl sonu ---------------------------------------------------------------------------------
+
+
+def yearly_pdf(site, report: YearReport) -> bytes:
+    width = A4[0] - 2 * MARGIN
+    flow, balances = report.totals, report.balances
+    percent = report.rate.percent
+
+    def section(title: str, table: Table) -> list:
+        return [Spacer(1, 16), _text(title, "cell_bold"), Spacer(1, 5), table]
+
+    def accounts(title: str, rows: list[dict], amount: int) -> list:
+        lines = [[r["name"], format_try(r["amount"])] for r in rows]
+        return section(
+            title, _table(["Hesap", "Tutar"], lines, ["Toplam", format_try(amount)], [width * 0.7, width * 0.3])
+        )
+
+    def months(m) -> list[str]:
+        return [format_try(m.income), format_try(m.expense), format_try(m.net), format_try(m.received)]
+
+    def cash(row: dict) -> list[str]:
+        return [format_try(row[k]) for k in ("opening", "into", "out", "closing")]
+
+    other = bool(report.carried.total.other)
+
+    def debts(debt: Debt) -> list[str]:
+        amounts = [debt.fuel, debt.dues, *([debt.other] if other else []), debt.total]
+        return [format_try(a) for a in amounts]
+
+    head = ["Blok", "Yakıt", "Aidat", *(["Devreden ve diğer"] if other else []), "Toplam borç"]
+    story = [
+        _text(site.name, "sub"),
+        _text(report.title, "title"),
+        Spacer(1, 3),
+        _text(f"{_day(report.as_of)} itibarıyla, hazırlanma {_day(timezone.localdate())}", "sub"),
+        Spacer(1, 14),
+        _text("Yılın tahsilat oranı", "sub"),
+        _text("Vadesi gelen borç yok" if percent is None else f"%{percent}", "cell_bold" if percent is None else "big"),
+    ]
+    if percent is not None:
+        text = f"Vadesi bu yıl gelen {format_try(report.rate.due)} borcun {format_try(report.rate.paid)} kısmı ödendi."
+        story.append(_text(text, "sub"))
+    story += section(
+        "Aylar",
+        _table(
+            ["Ay", "Gelir", "Gider", "Fark", "Gelen ödeme"],
+            [[charts.month_name(m.month), *months(m)] for m in report.flow],
+            ["Toplam", *months(flow)],
+            [width * 0.2, *([width * 0.2] * 4)],
+        ),
+    )
+    story += section(
+        "Kasa ve banka",
+        _table(
+            ["Hesap", "Açılış", "Giren", "Çıkan", "Kapanış"],
+            [[c["name"], *cash(c)] for c in report.cash],
+            ["Toplam", *cash(report.cash_total)],
+            [width * 0.2, *([width * 0.2] * 4)],
+        ),
+    )
+    story += accounts("Gelir", report.income, flow.income)
+    story += accounts("Gider", report.expense, flow.expense)
+    first = 0.22 if other else 0.28
+    story += section(
+        report.carried_title,
+        _table(
+            head,
+            [[b.name, *debts(b.debt)] for b in report.carried.blocks],
+            ["Toplam", *debts(report.carried.total)],
+            [width * first, *([width * (1 - first) / (len(head) - 1)] * (len(head) - 1))],
+        ),
+    )
+    story += [
+        Spacer(1, 10),
+        _text(
+            f"{balances['debtors']} dairenin borcu var. Sakinlerin fazla ödemesi {format_try(balances['advance'])}, "
+            f"ödenmemiş fatura {format_try(balances['payable'])}.",
+            "sub",
+        ),
+    ]
+    return _pdf(story, A4, report.title)

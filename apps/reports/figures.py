@@ -149,6 +149,13 @@ def _paid_until(site_ids, month: date, day: date) -> dict[int, int]:
     return {r["charge__site_id"]: r["s"] for r in rows}
 
 
+def rate_until(site, start: date, end: date) -> Rate:
+    """Vadesi [start, end) döneminde gelen borç ve bunun dönem sonuna kadar ödenen kısmı (geç ödemeler dahil)."""
+    charges = Charge.objects.filter(NOT_OPENING, site=site, is_cancelled=False, due_date__gte=start, due_date__lt=end)
+    paid = Allocation.objects.filter(charge__in=charges, is_active=True, payment__date__lt=end)
+    return Rate(charges.aggregate(s=total("amount"))["s"], paid.aggregate(s=total("amount"))["s"])
+
+
 def open_debts(site_ids: Iterable[int]) -> list[dict]:
     """Kalanı olan borçlar (sözlük); toplama veritabanında yapılır."""
     return list(

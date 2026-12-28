@@ -35,6 +35,9 @@ REPORTS = [
     "reports:collection",
     "reports:income",
     "reports:month_end",
+    "reports:yearly",
+    "reports:yearly_pdf",
+    "reports:yearly_excel",
     "reports:monthly",
     "reports:monthly_excel",
     "reports:building",
@@ -81,8 +84,8 @@ def spend(site, amount, day, text="Boya"):
 def test_pages_open_empty_and_with_broken_parameters(panel, world, name):
     panel(name)
     dues(world[0], NOV)
-    panel(name, "?sayfa=999&sirala=--yok&blok=x&durum=x&gecikme=9&ay=2026-99&kalem=99999999999999&q=%00'%25")
-    panel(name, "?ay=0001-01&sayfa=x&sirala=-")
+    panel(name, "?sayfa=999&sirala=--yok&blok=x&durum=x&gecikme=9&ay=2026-99&yil=20x6&kalem=99999999999999&q=%00'%25")
+    panel(name, "?ay=0001-01&yil=9999&sayfa=x&sirala=-")
 
 
 @pytest.mark.django_db

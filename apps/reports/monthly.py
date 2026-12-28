@@ -17,19 +17,17 @@ from .excel import add_sheet, money
 from .figures import total
 
 
-def monthly_report(site, month: date) -> dict:
-    """`month` ayının kapanış rakamları; devam eden ayda bugüne kadar olan kayıtlar."""
-    end = add_months(month, 1)
-    flow = analysis.monthly_flow(site, last=month, months=1)[0]
-    before, inside = Q(entry__date__lt=month), Q(entry__date__gte=month)
-    net = F("debit") - F("credit")
-    lines = JournalLine.objects.filter(account__site=site, entry__date__lt=end)
+def cash_movement(site, start: date, end: date) -> tuple[list[dict], dict]:
+    """Kasa ve banka hesaplarının [start, end) dönemindeki açılışı, giren, çıkan ve kapanışı; ve toplamları."""
+    before, inside = Q(entry__date__lt=start), Q(entry__date__gte=start)
     sums = {
         r["account_id"]: r
-        for r in lines.filter(account__cash_kind__isnull=False)
+        for r in JournalLine.objects.filter(account__site=site, account__cash_kind__isnull=False, entry__date__lt=end)
         .values("account_id")
         .annotate(
-            opening=total(net, filter=before), into=total("debit", filter=inside), out=total("credit", filter=inside)
+            opening=total(F("debit") - F("credit"), filter=before),
+            into=total("debit", filter=inside),
+            out=total("credit", filter=inside),
         )
         .order_by()
     }
@@ -41,6 +39,13 @@ def monthly_report(site, month: date) -> dict:
             cash.append(
                 {"name": account.name, "opening": r["opening"], "into": r["into"], "out": r["out"], "closing": closing}
             )
+    return cash, {k: sum(c[k] for c in cash) for k in ("opening", "into", "out", "closing")}
+
+
+def open_balances(site, end: date) -> dict:
+    """`end` gününden önceki kayıtlarla açık alacak, avans, borçlu daire sayısı ve bekleyen fatura."""
+    net = F("debit") - F("credit")
+    lines = JournalLine.objects.filter(account__site=site, entry__date__lt=end)
     units = [
         r["s"]
         for r in lines.filter(account__role__in=[Account.Role.RECEIVABLES, Account.Role.ADVANCES], unit__isnull=False)
@@ -49,18 +54,27 @@ def monthly_report(site, month: date) -> dict:
         .order_by()
     ]
     return {
-        "month": month,
-        "name": charts.month_name(month),
-        "last_day": end - timedelta(days=1),
-        "flow": flow,
-        "income": analysis.account_totals(site, Account.Kind.INCOME, month, end),
-        "expense": analysis.account_totals(site, Account.Kind.EXPENSE, month, end),
-        "cash": cash,
-        "cash_total": {k: sum(c[k] for c in cash) for k in ("opening", "into", "out", "closing")},
         "receivable": sum(s for s in units if s > 0),
         "advance": -sum(s for s in units if s < 0),
         "debtors": sum(s > 0 for s in units),
         "payable": -(lines.filter(account__role=Account.Role.PAYABLES).aggregate(s=total(net))["s"]),
+    }
+
+
+def monthly_report(site, month: date) -> dict:
+    """`month` ayının kapanış rakamları; devam eden ayda bugüne kadar olan kayıtlar."""
+    end = add_months(month, 1)
+    cash, cash_total = cash_movement(site, month, end)
+    return {
+        "month": month,
+        "name": charts.month_name(month),
+        "last_day": end - timedelta(days=1),
+        "flow": analysis.monthly_flow(site, last=month, months=1)[0],
+        "income": analysis.account_totals(site, Account.Kind.INCOME, month, end),
+        "expense": analysis.account_totals(site, Account.Kind.EXPENSE, month, end),
+        "cash": cash,
+        "cash_total": cash_total,
+        **open_balances(site, end),
         "blocks": analysis.block_rates(site, month),
     }
 

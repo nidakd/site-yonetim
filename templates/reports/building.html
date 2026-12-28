@@ -11,11 +11,7 @@
 <dl class="card p-5"><dt class="stat-label">Ayın tahsilat oranı</dt><dd class="stat-value">{% if r.rate.percent is None %}—{% else %}%{{ r.rate.percent }}{% endif %}</dd>
   <dd class="mt-1 text-xs text-muted">{% if r.rate.percent is None %}Bu ay vadesi gelen borç yok.{% else %}Vadesi bu ay gelen {{ r.rate.due|tl }} borcun {{ r.rate.paid|tl }} kısmı ödendi.{% endif %}</dd></dl>
 <section class="card mt-6 overflow-x-auto">
-  <table class="data-table max-sm:text-xs max-sm:[&_td]:px-2 max-sm:[&_th]:px-2">
-    <thead><tr><th>Blok</th><th class="num">Yakıt</th><th class="num">Aidat</th>{% if r.total.other %}<th class="num">Devreden ve diğer</th>{% endif %}<th class="num">Toplam borç</th></tr></thead>
-    <tbody>{% for b in r.blocks %}<tr><td class="whitespace-nowrap font-medium">{{ b.name }}</td><td class="num">{{ b.debt.fuel|tl }}</td><td class="num">{{ b.debt.dues|tl }}</td>{% if r.total.other %}<td class="num">{{ b.debt.other|tl }}</td>{% endif %}<td class="num font-semibold">{{ b.debt.total|tl }}</td></tr>{% endfor %}</tbody>
-    <tfoot><tr class="font-semibold"><td class="border-t border-line px-4 py-3 max-sm:px-2">Toplam</td><td class="num border-t border-line px-4 py-3 max-sm:px-2">{{ r.total.fuel|tl }}</td><td class="num border-t border-line px-4 py-3 max-sm:px-2">{{ r.total.dues|tl }}</td>{% if r.total.other %}<td class="num border-t border-line px-4 py-3 max-sm:px-2">{{ r.total.other|tl }}</td>{% endif %}<td class="num border-t border-line px-4 py-3 max-sm:px-2">{{ r.total.total|tl }}</td></tr></tfoot>
-  </table>
+  {% include "reports/_block_debts.html" with d=r %}
 </section>
 <p class="mt-3 text-xs text-muted">Tutarlar ödenmemiş borçlardır; fazla ödemeler düşülmüştür. Üçten az daireli bloklar, kimin borcu olduğu anlaşılmasın diye ayrı gösterilmez.</p>
 {% endblock %}

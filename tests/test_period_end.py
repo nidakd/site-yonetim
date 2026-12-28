@@ -3,6 +3,7 @@
 from datetime import date
 from io import BytesIO
 
+import pypdfium2
 import pytest
 from django.db import connection, transaction
 from django.urls import reverse
@@ -18,12 +19,15 @@ from apps.heating.models import HeatingPeriod
 from apps.ledger import services as ledger
 from apps.ledger.models import Account
 from apps.payments import services as payments
+from apps.people.models import Occupancy, Person
 from apps.reports.closing import ClosingError, building_for, close_month, monthly_for
 from apps.reports.debts import building_report
+from apps.reports.figures import Rate
 from apps.reports.models import MonthClose
 from apps.reports.month_end import month_gaps
 from apps.reports.monthly import monthly_report
 from apps.reports.overview import site_overview
+from apps.reports.yearly import yearly_report
 from apps.tenancy.models import Role
 
 from .conftest import add_member, make_user, panel_client
@@ -177,3 +181,54 @@ def test_overview_reminds_until_closed_or_mid_month(world, admin_a):
     assert reminder(date(2026, 12, 3)) == "Kasım 2026 için 1 eksik iş var"
     close_month(site, NOV, admin_a)
     assert reminder(date(2026, 12, 3)) is None
+
+
+@pytest.mark.django_db
+def test_year_adds_up_to_months_and_ledger(world):
+    site, units = world
+    dues(site, date(2025, 12, 1))
+    pay(site, units[0], 100000, date(2025, 12, 5))
+    for month in (OCT, NOV, DEC):
+        dues(site, month)
+    pay(site, units[1], 400000, date(2026, 12, 20))  # geç ödeme: ayların değil, yılın oranına girer
+    pay(site, units[2], 500000, date(2026, 12, 21))  # 100.000 avans kalır
+    pay(site, units[3], 100000, date(2027, 1, 4))  # yeni yılın ödemesi
+    dues(site, JAN)
+    bill(site, 30000, NOV, JAN)
+    r = yearly_report(site, 2026, today=date(2027, 1, 10))
+    assert r.finished and len(r.flow) == 12 and r.as_of == date(2026, 12, 31)
+    months = [monthly_report(site, date(2026, n, 1)) for n in range(1, 13)]
+    for key in ("income", "expense", "received", "net"):
+        assert getattr(r.totals, key) == sum(getattr(m["flow"], key) for m in months)
+    assert r.cash_total["opening"] == months[0]["cash_total"]["opening"] == 100000
+    assert r.cash_total["closing"] == months[-1]["cash_total"]["closing"] == 1000000
+    bank = Account.objects.get(site=site, code="102.01")
+    assert r.cash_total["closing"] == ledger.balance(bank, until=date(2026, 12, 31))
+    assert sum(x["amount"] for x in r.income) == r.totals.income == 2100000
+    assert r.rate == Rate(2100000, 600000)
+    assert sum(m["flow"].due_paid for m in months) < r.rate.paid
+    assert r.carried.total.total == r.balances["receivable"] == months[-1]["receivable"]
+    assert r.balances["advance"] == 100000 and r.balances["payable"] == 30000
+    following = yearly_report(site, 2027, today=date(2027, 1, 10))
+    assert following.cash_total["opening"] == r.cash_total["closing"]
+    assert not following.finished and len(following.flow) == 1 and following.as_of == date(2027, 1, 10)
+
+
+@pytest.mark.django_db
+def test_year_files_hold_the_same_numbers_without_names(world, client, admin_a, org_a):
+    site, units = world
+    person = Person.objects.create(first_name="Gizlenen", last_name="Kişi", phone="05550000041")
+    Occupancy.objects.create(unit=units[0], person=person, relation="owner", start_date=date(2020, 1, 1))
+    dues(site, date(2025, 11, 1))
+    panel_client(client, admin_a, org_a)
+    page = month_page(client, site, "reports:yearly", "?yil=2025").content.decode()
+    excel = load_workbook(BytesIO(month_page(client, site, "reports:yearly_excel", "?yil=2025").content))
+    pdf = pypdfium2.PdfDocument(month_page(client, site, "reports:yearly_pdf", "?yil=2025").content)
+    text = "\n".join(p.get_textpage().get_text_range() for p in pdf)
+    cells = " ".join(str(c) for s in excel for row in s.values for c in row)
+    for content in (page, text):
+        assert "2025 yıl sonu raporu" in content and "2026 yılına devreden borçlar" in content
+        assert "7.000,00 ₺" in content
+    assert excel["Borçlar"]["E4"].value == 7000 and excel["Aylar"]["B12"].value == 7000
+    for content in (page, text, cells):
+        assert "Gizlenen" not in content and "A Blok · 1" not in content

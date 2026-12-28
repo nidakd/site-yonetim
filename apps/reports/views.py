@@ -7,7 +7,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from apps.core.listing import Listing, choice, number, search_text
-from apps.ledger.models import Account
+from apps.ledger.models import Account, JournalEntry
 from apps.ledger.services import LedgerError
 from apps.property.models import Unit
 from apps.property.search import block_filter, matching_units
@@ -21,6 +21,7 @@ from .models import MonthClose
 from .month_end import month_gaps
 from .monthly import monthly_workbook
 from .reminders import reminder_text
+from .yearly import YearReport, yearly_report, yearly_workbook
 
 XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 LATE_OPTIONS = [("", "Tümü"), ("30", "30 günden fazla"), ("60", "60 günden fazla"), ("90", "90 günden fazla")]
@@ -215,6 +216,44 @@ def monthly(request, site):
 def monthly_excel(request, site):
     month = _month(request, add_months(timezone.localdate(), -1))
     return _download(monthly_workbook(site, monthly_for(site, month)[0]), XLSX, f"yonetim-raporu-{month:%Y-%m}.xlsx")
+
+
+def _year_report(request, site) -> YearReport:
+    """`?yil=2026`; bozuk ya da gelecek yılda geçen ayın yılı."""
+    raw = request.GET.get("yil", "")
+    year = int(raw) if raw.isascii() and raw.isdigit() and len(raw) == 4 else 0
+    if not 2000 <= year <= timezone.localdate().year:
+        year = _last_month().year
+    return yearly_report(site, year)
+
+
+@site_view("finance.view")
+def yearly(request, site):
+    report, today = _year_report(request, site), timezone.localdate()
+    first = JournalEntry.objects.filter(site=site).order_by("date").values_list("date", flat=True).first()
+    oldest = min(first.year if first else today.year, report.year)
+    return render(
+        request,
+        "reports/yearly.html",
+        {
+            "site": site,
+            "r": report,
+            "years": range(today.year, max(oldest, 2000) - 1, -1),
+            "chart": charts.income_expense(report.flow),
+        },
+    )
+
+
+@site_view("finance.view")
+def yearly_pdf(request, site):
+    report = _year_report(request, site)
+    return _download(documents.yearly_pdf(site, report), "application/pdf", f"yil-sonu-raporu-{report.year}.pdf")
+
+
+@site_view("finance.view")
+def yearly_excel(request, site):
+    report = _year_report(request, site)
+    return _download(yearly_workbook(site, report), XLSX, f"yil-sonu-raporu-{report.year}.xlsx")
 
 
 def _download(content: bytes, content_type: str, filename: str) -> HttpResponse:
