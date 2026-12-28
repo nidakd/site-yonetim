@@ -1,7 +1,9 @@
 from datetime import date
 
+from django.contrib import messages
 from django.http import HttpResponse
-from django.shortcuts import get_object_or_404, render
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils import timezone
 
 from apps.core.listing import Listing, choice, number, search_text
@@ -11,9 +13,12 @@ from apps.property.search import block_filter, matching_units
 from apps.tenancy.permissions import site_view
 from domain.calendar import add_months
 
-from . import analysis, charts, services
+from . import analysis, charts, documents, services
+from .debts import building_report, debt_report
 from .monthly import monthly_report, monthly_workbook
+from .reminders import reminder_text
 
+XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 LATE_OPTIONS = [("", "Tümü"), ("30", "30 günden fazla"), ("60", "60 günden fazla"), ("90", "90 günden fazla")]
 
 
@@ -90,9 +95,10 @@ def aging(request, site):
 
 
 def _month(request, default: date) -> date:
-    """`?ay=2026-11`; bozuk ya da akla yatmayan değerde varsayılan."""
+    """`?ay=2026-11` (ya da formdan `ay`); bozuk ya da akla yatmayan değerde varsayılan."""
+    raw = request.POST.get("ay") or request.GET.get("ay", "")
     try:
-        month = date.fromisoformat(f"{request.GET.get('ay', '')}-01")
+        month = date.fromisoformat(f"{raw}-01")
     except ValueError:
         return default
     return month if 2000 <= month.year <= 2100 else default
@@ -157,12 +163,83 @@ def monthly(request, site):
 @site_view("finance.view")
 def monthly_excel(request, site):
     month = _month(request, add_months(timezone.localdate(), -1))
-    response = HttpResponse(
-        monthly_workbook(site, monthly_report(site, month)),
-        content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-    )
-    response["Content-Disposition"] = f'attachment; filename="yonetim-raporu-{month:%Y-%m}.xlsx"'
+    return _download(monthly_workbook(site, monthly_report(site, month)), XLSX, f"yonetim-raporu-{month:%Y-%m}.xlsx")
+
+
+def _download(content: bytes, content_type: str, filename: str) -> HttpResponse:
+    response = HttpResponse(content, content_type=content_type)
+    response["Content-Disposition"] = f'attachment; filename="{filename}"'
     return response
+
+
+def _last_month() -> date:
+    return add_months(timezone.localdate(), -1)
+
+
+@site_view("finance.view")
+def building(request, site):
+    report = building_report(site, _month(request, _last_month()))
+    return render(request, "reports/building.html", {"site": site, "r": report})
+
+
+@site_view("finance.view")
+def building_pdf(request, site):
+    report = building_report(site, _month(request, _last_month()))
+    return _download(documents.building_pdf(site, report), "application/pdf", f"bina-raporu-{report.month:%Y-%m}.pdf")
+
+
+@site_view("finance.view")
+def building_png(request, site):
+    report = building_report(site, _month(request, _last_month()))
+    return _download(documents.building_png(site, report), "image/png", f"bina-raporu-{report.month:%Y-%m}.png")
+
+
+@site_view("finance.view")
+def debts(request, site):
+    report = debt_report(site, _month(request, _last_month()))
+    columns = documents.debt_columns(report)
+    rows = [
+        {"unit": r.unit, "names": r.names, "amounts": [getattr(r.debt, k) for k, _ in columns], "total": r.debt.total}
+        for r in report.rows
+    ]
+    return render(
+        request,
+        "reports/debts.html",
+        {
+            "site": site,
+            "r": report,
+            "labels": [label for _, label in columns],
+            "rows": rows,
+            "totals": [getattr(report.total, k) for k, _ in columns],
+        },
+    )
+
+
+@site_view("finance.view")
+def debts_pdf(request, site):
+    report = debt_report(site, _month(request, _last_month()))
+    return _download(documents.debt_pdf(site, report), "application/pdf", f"kisi-bazli-borc-{report.month:%Y-%m}.pdf")
+
+
+@site_view("finance.view")
+def debts_excel(request, site):
+    report = debt_report(site, _month(request, _last_month()))
+    return _download(documents.debt_workbook(site, report), XLSX, f"kisi-bazli-borc-{report.month:%Y-%m}.xlsx")
+
+
+@site_view("finance.view")
+def reminders(request, site):
+    """Seçilen dairelerin hazır metinleri. Seçim formla gelir; adres elle açılırsa listeye döner."""
+    month = _month(request, _last_month())
+    chosen = set(request.POST.getlist("daire"))
+    report = debt_report(site, month)
+    texts = [(row, reminder_text(site, report, row)) for row in report.rows if str(row.unit.pk) in chosen]
+    if not texts:
+        if request.method == "POST":
+            messages.warning(request, "Önce listeden en az bir daire işaretleyin.")
+        return redirect(f"{reverse('reports:debts', args=[site.pk])}?ay={month:%Y-%m}")
+    items = [{"row": row, "text": text, "lines": text.count("\n") + 2} for row, text in texts]
+    return render(request, "reports/reminders.html", {"site": site, "r": report, "reminders": items})
 
 
 @site_view("finance.view")

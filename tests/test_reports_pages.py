@@ -30,7 +30,19 @@ LISTS = [
     "reports:debtors",
     "reports:aging",
 ]
-REPORTS = ["reports:index", "reports:collection", "reports:income", "reports:monthly", "reports:monthly_excel"]
+REPORTS = [
+    "reports:index",
+    "reports:collection",
+    "reports:income",
+    "reports:monthly",
+    "reports:monthly_excel",
+    "reports:building",
+    "reports:building_pdf",
+    "reports:building_png",
+    "reports:debts",
+    "reports:debts_pdf",
+    "reports:debts_excel",
+]
 
 
 @pytest.fixture
