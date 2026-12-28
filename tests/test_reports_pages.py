@@ -34,6 +34,7 @@ REPORTS = [
     "reports:index",
     "reports:collection",
     "reports:income",
+    "reports:month_end",
     "reports:monthly",
     "reports:monthly_excel",
     "reports:building",

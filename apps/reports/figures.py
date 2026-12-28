@@ -161,6 +161,27 @@ def open_debts(site_ids: Iterable[int]) -> list[dict]:
     )
 
 
+def dues_missing(site_ids: Iterable[int], month: date) -> set[int]:
+    """Son üç ayda aidat kesen ama `month` ayında kesmemiş siteler."""
+    rows = (
+        Charge.objects.filter(
+            NOT_OPENING,
+            site__in=site_ids,
+            is_cancelled=False,
+            charge_type__apply_agreements=True,
+            period__gte=add_months(month, -3),
+            period__lt=add_months(month, 1),
+        )
+        .values_list("site_id", "period")
+        .distinct()
+        .order_by()
+    )
+    periods = defaultdict(set)
+    for pk, period in rows:
+        periods[pk].add(period.replace(day=1))
+    return {pk for pk, months in periods.items() if month not in months}
+
+
 def site_figures(sites: Iterable, *, today: date) -> dict[int, SiteFigures]:
     ids = [s.pk for s in sites]
     month = today.replace(day=1)
@@ -231,22 +252,7 @@ def site_figures(sites: Iterable, *, today: date) -> dict[int, SiteFigures]:
     for r in drafts.values("site_id").annotate(n=Count("id")).order_by():
         out[r["site_id"]].fuel_drafts = r["n"]
 
-    dues = (
-        Charge.objects.filter(
-            NOT_OPENING,
-            site__in=ids,
-            is_cancelled=False,
-            charge_type__apply_agreements=True,
-            period__gte=add_months(month, -3),
-            period__lte=month,
-        )
-        .values_list("site_id", "period")
-        .distinct()
-        .order_by()
-    )
-    periods = defaultdict(set)
-    for pk, period in dues:
-        periods[pk].add(period.replace(day=1))
+    missing = dues_missing(ids, month)
     for pk, f in out.items():
-        f.uncharged = bool(periods[pk]) and month not in periods[pk]
+        f.uncharged = pk in missing
     return out

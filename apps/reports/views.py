@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, timedelta
 
 from django.contrib import messages
 from django.http import HttpResponse
@@ -10,11 +10,12 @@ from apps.core.listing import Listing, choice, number, search_text
 from apps.ledger.models import Account
 from apps.property.models import Unit
 from apps.property.search import block_filter, matching_units
-from apps.tenancy.permissions import site_view
+from apps.tenancy.permissions import has_perm, site_view
 from domain.calendar import add_months
 
 from . import analysis, charts, documents, services
 from .debts import building_report, debt_report
+from .month_end import month_gaps
 from .monthly import monthly_report, monthly_workbook
 from .reminders import reminder_text
 
@@ -146,6 +147,25 @@ def income(request, site):
     }
     context["net"] = context["income_total"] - context["expense_total"]
     return render(request, "reports/income.html", context)
+
+
+@site_view("finance.view")
+def month_end(request, site):
+    today = timezone.localdate()
+    month = _month(request, _last_month())
+    last_day = add_months(month, 1) - timedelta(days=1)
+    return render(
+        request,
+        "reports/month_end.html",
+        {
+            "site": site,
+            "month": month,
+            "name": charts.month_name(month),
+            "last_day": last_day,
+            "unfinished": last_day >= today,
+            "gaps": month_gaps(site, month, can_bill=has_perm(request, "billing.manage", site.pk)),
+        },
+    )
 
 
 @site_view("finance.view")

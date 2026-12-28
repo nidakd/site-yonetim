@@ -12,6 +12,7 @@ urlpatterns = [
     path("raporlar/gelir-gider/", views.income, name="income"),
     path("raporlar/aylik/", views.monthly, name="monthly"),
     path("raporlar/aylik/excel/", views.monthly_excel, name="monthly_excel"),
+    path("raporlar/ay-sonu/", views.month_end, name="month_end"),
     path("raporlar/bina/", views.building, name="building"),
     path("raporlar/bina/pdf/", views.building_pdf, name="building_pdf"),
     path("raporlar/bina/resim/", views.building_png, name="building_png"),

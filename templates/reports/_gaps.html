@@ -1,0 +1,10 @@
+{% if gaps %}
+<ul class="divide-y divide-line border-t border-line">
+  {% for g in gaps %}
+  <li class="flex flex-wrap items-center gap-x-4 gap-y-1 px-5 py-3">
+    <div class="min-w-0 flex-1 basis-60"><p class="font-medium">{{ g.title }}</p><p class="text-sm text-muted">{{ g.detail }}</p></div>
+    <a class="text-sm font-semibold text-brand-700 hover:underline" href="{{ g.url }}">{{ g.action }}</a>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}<p class="border-t border-line px-5 py-4 text-sm text-muted">Eksik iş yok.</p>{% endif %}
