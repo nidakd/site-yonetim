@@ -8,15 +8,18 @@ from django.utils import timezone
 
 from apps.core.listing import Listing, choice, number, search_text
 from apps.ledger.models import Account
+from apps.ledger.services import LedgerError
 from apps.property.models import Unit
 from apps.property.search import block_filter, matching_units
 from apps.tenancy.permissions import has_perm, site_view
 from domain.calendar import add_months
 
 from . import analysis, charts, documents, services
-from .debts import building_report, debt_report
+from .closing import ClosingError, building_for, close_month, find_close, monthly_for
+from .debts import debt_report
+from .models import MonthClose
 from .month_end import month_gaps
-from .monthly import monthly_report, monthly_workbook
+from .monthly import monthly_workbook
 from .reminders import reminder_text
 
 XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
@@ -151,39 +154,67 @@ def income(request, site):
 
 @site_view("finance.view")
 def month_end(request, site):
-    today = timezone.localdate()
+    return render(request, "reports/month_end.html", _month_end_context(request, site))
+
+
+def _month_end_context(request, site) -> dict:
     month = _month(request, _last_month())
     last_day = add_months(month, 1) - timedelta(days=1)
-    return render(
-        request,
-        "reports/month_end.html",
-        {
-            "site": site,
-            "month": month,
-            "name": charts.month_name(month),
-            "last_day": last_day,
-            "unfinished": last_day >= today,
-            "gaps": month_gaps(site, month, can_bill=has_perm(request, "billing.manage", site.pk)),
-        },
-    )
+    close = find_close(site, month)
+    return {
+        "site": site,
+        "month": month,
+        "name": charts.month_name(month),
+        "last_day": last_day,
+        "unfinished": last_day >= timezone.localdate(),
+        "close": close,
+        "gaps": [] if close else month_gaps(site, month, can_bill=has_perm(request, "billing.manage", site.pk)),
+        "can_close": has_perm(request, "ledger.lock", site.pk),
+        "closed_months": MonthClose.objects.filter(site=site).values_list("month", flat=True),
+    }
+
+
+@site_view("ledger.lock")
+def month_close(request, site):
+    """Onay ekranı; kapatma yalnızca POST ile yapılır."""
+    context = _month_end_context(request, site)
+    month = context["month"]
+    back = f"{reverse('reports:month_end', args=[site.pk])}?ay={month:%Y-%m}"
+    if request.method == "POST":
+        try:
+            close_month(site, month, request.user)
+        except (ClosingError, LedgerError) as exc:
+            messages.error(request, str(exc))
+        else:
+            messages.success(request, f"{context['name']} kapatıldı, raporları saklandı.")
+        return redirect(back)
+    if context["close"] or context["unfinished"]:
+        return redirect(back)
+    return render(request, "reports/month_close.html", context)
 
 
 @site_view("finance.view")
 def monthly(request, site):
     today = timezone.localdate()
     month = _month(request, add_months(today, -1))
-    report = monthly_report(site, month)
+    report, close = monthly_for(site, month)
     return render(
         request,
         "reports/monthly.html",
-        {"site": site, "r": report, "today": today, "unfinished": report["last_day"] >= today},
+        {
+            "site": site,
+            "r": report,
+            "close": close,
+            "prepared": timezone.localdate(close.created_at) if close else today,
+            "unfinished": report["last_day"] >= today,
+        },
     )
 
 
 @site_view("finance.view")
 def monthly_excel(request, site):
     month = _month(request, add_months(timezone.localdate(), -1))
-    return _download(monthly_workbook(site, monthly_report(site, month)), XLSX, f"yonetim-raporu-{month:%Y-%m}.xlsx")
+    return _download(monthly_workbook(site, monthly_for(site, month)[0]), XLSX, f"yonetim-raporu-{month:%Y-%m}.xlsx")
 
 
 def _download(content: bytes, content_type: str, filename: str) -> HttpResponse:
@@ -198,19 +229,19 @@ def _last_month() -> date:
 
 @site_view("finance.view")
 def building(request, site):
-    report = building_report(site, _month(request, _last_month()))
-    return render(request, "reports/building.html", {"site": site, "r": report})
+    report, close = building_for(site, _month(request, _last_month()))
+    return render(request, "reports/building.html", {"site": site, "r": report, "close": close})
 
 
 @site_view("finance.view")
 def building_pdf(request, site):
-    report = building_report(site, _month(request, _last_month()))
+    report, _ = building_for(site, _month(request, _last_month()))
     return _download(documents.building_pdf(site, report), "application/pdf", f"bina-raporu-{report.month:%Y-%m}.pdf")
 
 
 @site_view("finance.view")
 def building_png(request, site):
-    report = building_report(site, _month(request, _last_month()))
+    report, _ = building_for(site, _month(request, _last_month()))
     return _download(documents.building_png(site, report), "image/png", f"bina-raporu-{report.month:%Y-%m}.png")
 
 

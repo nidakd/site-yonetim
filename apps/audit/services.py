@@ -45,6 +45,7 @@ ACTIONS: dict[str, str] = {
     "account.created": "Hesap eklendi",
     "account.updated": "Hesap güncellendi",
     "period.locked": "Dönem kilitlendi",
+    "month.closed": "Ay kapatıldı",
     "agreement.created": "Özel aidat anlaşması eklendi",
     "agreement.ended": "Özel aidat anlaşması sonlandırıldı",
     "charge_type.created": "Borç türü eklendi",
