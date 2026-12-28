@@ -241,6 +241,8 @@ def test_password_reset_revokes_remembered_devices(client, admin_a):
 def test_device_label_is_readable():
     ua = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Safari/604.1"
     assert device_label(ua) == "Safari · iPhone"
+    app = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) SiteYonetim/0.1.0 Chrome/156.0 Electron/45.8.2 Safari/537.36"
+    assert device_label(app) == "Masaüstü uygulaması · Windows"
     assert device_label("") == "Tarayıcı · bilinmeyen sistem"
 
 

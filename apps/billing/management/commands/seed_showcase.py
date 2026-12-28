@@ -553,7 +553,7 @@ class Command(BaseCommand):
 
     def handle(self, *args, **opts):
         name = connection.settings_dict["NAME"]
-        if not (name.endswith("_demo") or name.startswith("test_")):
+        if not (name.endswith("_demo") or name == "site_yonetim_demo_masaustu" or name.startswith("test_")):
             raise CommandError(f"'{name}' demo veritabanı değil. Komutu scripts/demo.sh ile çalıştırın.")
         target = (Path(settings.BASE_DIR) / opts["credentials"]).resolve()
         if not target.is_relative_to(Path(settings.BASE_DIR) / "docs"):

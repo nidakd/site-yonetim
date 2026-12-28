@@ -4,15 +4,52 @@
 
 @theme {
   --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --color-brand-50: #eef4ff;
-  --color-brand-100: #dce7fe;
-  --color-brand-500: #2f6fed;
-  --color-brand-600: #1f5bd8;
-  --color-brand-700: #1a49ad;
-  --color-ink: #1d2433;
-  --color-muted: #5b6475;
-  --color-line: #e4e7ec;
-  --color-canvas: #f7f8fa;
+  /* Taş ve duman mavisi. Renk yalnızca burada değişir; şablonlar bu adları kullanır. */
+  --color-brand-50: #e6edf0;
+  --color-brand-100: #cfdce2;
+  --color-brand-500: #5e8195;
+  --color-brand-600: #4a6a7b;
+  --color-brand-700: #3a5565;
+  --color-ink: #1f2b31;
+  --color-muted: #5b666b;
+  --color-line: #cfd4d0;
+  --color-canvas: #f2f2ec;
+  --color-surface: #fefefb;
+  --color-gray-50: #f0f2ef;
+  --color-gray-100: #e6e9e6;
+  --color-side: #e3e5e0;
+  --color-side-ink: #48545a;
+  /* Zil panosu */
+  --color-board: #8da5af;
+  --color-board-ink: #0c161b;
+  --color-bell: #fafaf6;
+  --color-bell-ink: #2f434d;
+  --color-debt: #e0b566;
+  --color-debt-ink: #33240a;
+  --color-late: #a5432f;
+  /* Grafikler: borçlandırma ana renk, para girişi ve gider */
+  --color-chart-in: #5f8f73;
+  --color-chart-out: #b9822c;
+  /* Durum renkleri: Tailwind'in parlak tonları yerine takıma uyan, okunaklı karşılıkları */
+  --color-emerald-50: #e8f0ea;
+  --color-emerald-100: #d3e3d8;
+  --color-emerald-200: #b5cfbe;
+  --color-emerald-700: #35694d;
+  --color-emerald-800: #2b553f;
+  --color-green-700: #35694d;
+  --color-amber-50: #f8f0dd;
+  --color-amber-100: #efdfba;
+  --color-amber-700: #8a5d14;
+  --color-amber-800: #734c0f;
+  --color-amber-900: #5c3d0d;
+  --color-red-50: #f8eae6;
+  --color-red-100: #f0d3cb;
+  --color-red-400: #cf7a68;
+  --color-red-500: #bb5844;
+  --color-red-600: #a5432f;
+  --color-red-700: #8f3826;
+  --color-red-800: #752d1f;
+  --color-gray-400: #8b9599;
 }
 
 @layer base {
@@ -26,7 +63,7 @@
 @utility btn-secondary { @apply btn bg-white text-ink ring-1 ring-line hover:bg-gray-50; }
 @utility btn-danger { @apply btn bg-red-600 text-white hover:bg-red-700; }
 @utility btn-ghost { @apply btn text-muted hover:bg-gray-100 hover:text-ink; }
-@utility card { @apply rounded-xl bg-white ring-1 ring-line shadow-sm; }
+@utility card { @apply rounded-xl bg-surface ring-1 ring-line shadow-sm; }
 @utility card-body { @apply p-5 sm:p-6; }
 @utility label { @apply block text-sm font-medium text-ink mb-1.5; }
 @utility input { @apply block w-full rounded-lg border-0 bg-white px-3 py-2.5 text-base sm:text-sm text-ink ring-1 ring-line placeholder:text-gray-400 focus:ring-2 focus:ring-brand-500 focus:outline-none; }
@@ -44,8 +81,17 @@
 @utility alert-warning { @apply alert bg-amber-50 text-amber-900 ring-amber-100; }
 @utility alert-error { @apply alert bg-red-50 text-red-800 ring-red-100; }
 @utility data-table { @apply w-full text-sm; }
-@utility nav-link { @apply flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-muted hover:bg-gray-100 hover:text-ink; }
-@utility nav-link-active { @apply bg-brand-50 text-brand-700 hover:bg-brand-50 hover:text-brand-700; }
+@utility nav-link { @apply flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-side-ink hover:bg-black/5 hover:text-ink; }
+@utility nav-link-active { @apply bg-brand-600 text-white hover:bg-brand-600 hover:text-white; }
+
+/* Zil panosu: her daire bir zil */
+@utility board { @apply rounded-xl bg-board p-4 text-board-ink sm:p-5; }
+/* Durum renkleri zeminden sonra gelmeli; @utility sırayı kendisi değiştirdiği için bileşen katmanında. */
+@layer components {
+  .bell { @apply grid min-h-10 min-w-0 place-items-center truncate rounded-lg bg-bell px-1 text-sm font-semibold text-bell-ink tabular-nums; }
+  .bell-debt { @apply bg-debt text-debt-ink; }
+  .bell-late { @apply bg-late text-white; }
+}
 
 @layer components {
   .data-table th { @apply bg-gray-50 px-4 py-2.5 text-left text-xs font-semibold uppercase tracking-wide text-muted; }
@@ -55,11 +101,16 @@
 @layer components {
   .viz { @apply block h-auto max-w-2xl; font-family: inherit; font-variant-numeric: tabular-nums; }
   .viz-band { outline: none; }
-  .viz-band:hover .viz-hit, .viz-band:focus-visible .viz-hit { fill: #1f5bd80f; }
+  .viz-band:hover .viz-hit, .viz-band:focus-visible .viz-hit { fill: color-mix(in srgb, var(--color-brand-600) 6%, transparent); }
   .viz-band:focus-visible .viz-hit { stroke: var(--color-brand-500); }
   .viz-tip { @apply pointer-events-none fixed z-50 rounded-lg bg-ink px-3 py-2 text-xs text-white shadow-lg tabular-nums; }
   .viz-tip > :first-child { @apply mb-0.5 font-semibold; }
   .viz-tip[hidden] { display: none; }
+  /* Grafik renkleri core/charts.py içinde sabit; ekranda uygulamanın renklerine çevrilir. */
+  svg [fill="#1f5bd8"] { fill: var(--color-brand-600); }
+  svg [fill="#dce7fe"] { fill: var(--color-brand-100); }
+  svg [fill="#0d9488"] { fill: var(--color-chart-in); }
+  svg [fill="#d97706"] { fill: var(--color-chart-out); }
 }
 
 @utility site-tab { @apply whitespace-nowrap border-b-2 border-transparent px-3 py-2.5 font-medium text-muted hover:text-ink; }

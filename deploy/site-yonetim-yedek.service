@@ -1,0 +1,11 @@
+[Unit]
+Description=Zilhane gece yedegi
+OnFailure=site-yonetim-uyari.service
+
+[Service]
+Type=oneshot
+User=siteyedek
+WorkingDirectory=/srv/site-yonetim
+# Yalnizca BACKUP_DATABASE_URL (BYPASSRLS, salt okuma rolu) burada durur.
+EnvironmentFile=/etc/site-yonetim/yedek.env
+ExecStart=/srv/site-yonetim/.venv/bin/python scripts/backup.py create --dir /var/backups/site-yonetim --cert /etc/site-yonetim/yedek.crt

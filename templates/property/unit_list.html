@@ -15,7 +15,8 @@
     <tbody>
     {% for u in listing.page %}
       <tr class="hover:bg-gray-50">
-        <td class="font-medium"><a class="text-brand-700 hover:underline" href="{% url 'property:unit_detail' site.pk u.pk %}">{{ u.label }}</a>{% if u.floor is not None %}<span class="block text-xs text-muted">{{ u.floor }}. kat</span>{% endif %}</td>
+        <td class="font-medium"><div class="flex items-center gap-3"><span aria-hidden="true" class="bell w-10 shrink-0 ring-1 ring-black/10 {% if u.bell %}bell-{{ u.bell }}{% endif %}">{{ u.number }}</span>
+          <div class="whitespace-nowrap"><a class="text-brand-700 hover:underline" href="{% url 'property:unit_detail' site.pk u.pk %}">{{ u.label }}</a>{% if u.floor is not None %}<span class="block text-xs text-muted">{{ u.floor }}. kat</span>{% endif %}</div></div></td>
         <td>{{ u.get_kind_display }}{% if u.unit_type %}<span class="block text-xs text-muted">{{ u.unit_type.name }}</span>{% endif %}</td>
         <td>{% for o in u.current_occupancies %}<span class="block">{{ o.person.full_name }} <span class="text-xs text-muted">{{ o.get_relation_display }}</span></span>{% empty %}<span class="text-muted">—</span>{% endfor %}</td>
         <td class="num">{% if u.share_numerator %}{{ u.share_numerator }}/{{ u.share_denominator }}{% else %}—{% endif %}</td>
@@ -25,6 +26,7 @@
     </tbody>
   </table>
 </div>
+{% if finance %}{% include "property/_legend.html" with cls="mt-4 text-muted" %}{% endif %}
 {% include "components/pager.html" %}
 {% else %}
 <div class="card card-body py-14 text-center">

@@ -32,6 +32,9 @@ if _env_file.exists():
 SECRET_KEY = env("SECRET_KEY")
 DEBUG = False
 ALLOWED_HOSTS = env_list("ALLOWED_HOSTS")
+# Önümüzdeki ters vekilin (Caddy, nginx) adresleri; bkz. apps/core/middleware.py client_ip
+TRUSTED_PROXIES = env_list("TRUSTED_PROXIES")
+OPS_ALERT_EMAIL = env_list("OPS_ALERT_EMAIL")  # yedek alınamazsa kime haber verilsin
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -122,10 +125,25 @@ LOGOUT_REDIRECT_URL = "accounts:login"
 
 # Panel kullanıcıları için iki adımlı doğrulama zorunlu
 REQUIRE_2FA = True
-OTP_TOTP_ISSUER = "Site Yönetim"
+OTP_TOTP_ISSUER = "Zilhane"
 LOGIN_MAX_FAILURES = 5
 LOGIN_LOCK_SECONDS = 15 * 60
 LOGIN_MAX_FAILURES_PER_IP = 30
+
+# "Yeni yönetim oluştur": kendi kaydını açma. E-posta koduyla doğrulanır.
+SIGNUP_OPEN = env_bool("SIGNUP_OPEN", True)
+SIGNUP_CODE_SECONDS = 10 * 60
+SIGNUP_CODE_MAX_TRIES = 5
+SIGNUP_CODES_PER_EMAIL = 3  # 15 dakikada
+SIGNUP_CODES_PER_EMAIL_DAILY = 10
+SIGNUP_CODES_PER_IP = 10  # saatte
+SIGNUP_ORGS_PER_IP = 5  # günde
+SIGNUP_ORGS_PER_USER = 3  # günde
+
+# İndirme sayfasındaki kurulum dosyalarının adresleri. Boşsa düğme yerine "Yakında" yazar.
+DESKTOP_MAC_ARM_URL = env("DESKTOP_MAC_ARM_URL", "")
+DESKTOP_MAC_INTEL_URL = env("DESKTOP_MAC_INTEL_URL", "")
+DESKTOP_WINDOWS_URL = env("DESKTOP_WINDOWS_URL", "")
 
 SESSION_COOKIE_AGE = 8 * 60 * 60
 SESSION_EXPIRE_AT_BROWSER_CLOSE = True
@@ -149,7 +167,7 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 STATICFILES_DIRS = [BASE_DIR / "static"]
 
 EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
-DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", "Site Yönetim <bildirim@localhost>")
+DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", "Zilhane <bildirim@localhost>")
 
 # SMS: geliştirmede konsola yazılır; canlıda sağlayıcı ayarlanana kadar gönderim kapalı.
 SMS_BACKEND = env("SMS_BACKEND", "apps.comms.sms.ConsoleBackend")

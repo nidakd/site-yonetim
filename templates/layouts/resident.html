@@ -1,9 +1,9 @@
 {% extends "base.html" %}
 {% block body %}
 <div class="min-h-full bg-canvas">
-  <header class="border-b border-line bg-white">
+  <header class="border-b border-line bg-side">
     <div class="mx-auto flex max-w-3xl items-center justify-between gap-3 px-4 py-3">
-      <a href="{% url 'residents:home' %}" class="flex items-center gap-2 font-semibold"><span class="grid size-8 place-items-center rounded-lg bg-brand-600 text-sm font-bold text-white">S</span><span>Sakin portalı</span></a>
+      <a href="{% url 'residents:home' %}" class="flex items-center gap-2 font-semibold">{% include "components/logo.html" with cls="size-8" %}<span>Sakin portalı</span></a>
       {% if resident %}
       <div class="flex items-center gap-2 text-sm">
         <span class="hidden text-muted sm:inline">{{ resident.masked_phone }}</span>

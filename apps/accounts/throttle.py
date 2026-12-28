@@ -32,5 +32,16 @@ def register_failure(email: str, ip: str | None) -> None:
             cache.set(key, 1, settings.LOGIN_LOCK_SECONDS)
 
 
+def hit(kind: str, value: str, seconds: int) -> int:
+    """Genel sayaç: bu değer için süre içindeki kaçıncı istek olduğunu döndürür."""
+    key = f"limit:{kind}:{hashlib.sha256(value.lower().encode()).hexdigest()[:32]}"
+    cache.add(key, 0, seconds)
+    try:
+        return cache.incr(key)
+    except ValueError:  # iki komut arasında süresi doldu
+        cache.set(key, 1, seconds)
+        return 1
+
+
 def clear(email: str) -> None:
     cache.delete(_key("email", email))

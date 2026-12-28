@@ -12,7 +12,7 @@ from .context import platform_context
 
 
 class PlatformAdminSite(OTPAdminSite):
-    site_header = "Site Yönetim · Platform"
+    site_header = "Zilhane · Platform"
     site_title = "Platform"
     index_title = "Platform yönetimi"
 

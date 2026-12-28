@@ -1,0 +1,20 @@
+{% load ui %}
+<section class="board" aria-labelledby="zil-panosu">
+  <div class="mb-3 flex flex-wrap items-baseline justify-between gap-x-4">
+    <h2 class="font-semibold" id="zil-panosu">Daireler</h2>
+    <p class="text-sm">{{ board.units }} daire, {% if board.debtors %}{{ board.debtors }} borçlu{% else %}borçlu yok{% endif %}</p>
+  </div>
+  <div class="space-y-4">
+    {% for block in board.blocks %}
+    <div>
+      {% if board.blocks|length > 1 %}<h3 class="mb-1.5 text-sm font-medium">{{ block.name }}</h3>{% endif %}
+      <ul class="grid grid-cols-[repeat(auto-fill,minmax(3.25rem,1fr))] gap-2">
+        {% for b in block.bells %}
+        {% include "property/_bell.html" with money=board.money %}
+        {% endfor %}
+      </ul>
+    </div>
+    {% endfor %}
+  </div>
+  {% include "property/_legend.html" with cls="mt-4" late=board.late %}
+</section>

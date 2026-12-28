@@ -50,12 +50,12 @@ def _send_invite(invitation: Invitation, link: str) -> bool:
         return False
     body = (
         f"Merhaba {invitation.full_name},\n\n"
-        f"{invitation.organization.name} sizi Site Yönetim'e ekledi. Yetkiniz: {invitation.get_role_display()}.\n\n"
+        f"{invitation.organization.name} sizi Zilhane'ye ekledi. Yetkiniz: {invitation.get_role_display()}.\n\n"
         f"Başlamak için bağlantıyı açın ({members.INVITE_DAYS} gün geçerli):\n{link}\n\n"
         "Bu daveti beklemiyorsanız bu e-postayı silebilirsiniz.\n"
     )
     try:
-        send_mail("Site Yönetim daveti", body, settings.DEFAULT_FROM_EMAIL, [invitation.email])
+        send_mail("Zilhane daveti", body, settings.DEFAULT_FROM_EMAIL, [invitation.email])
     except (OSError, smtplib.SMTPException):
         logger.exception("Davet e-postası gönderilemedi")
         return False

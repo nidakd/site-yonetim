@@ -82,7 +82,7 @@ def login_view(request):
                 login(request, user)
                 services.audit_for_user(user, "auth.login", {"2fa": "kurulum bekliyor"})
                 return redirect("accounts:two_factor" if settings.REQUIRE_2FA else request.session.pop(NEXT_KEY))
-    return render(request, "accounts/login.html", {"form": form})
+    return render(request, "accounts/login.html", {"form": form, "signup_open": settings.SIGNUP_OPEN})
 
 
 def _throttle_message(user) -> str | None:

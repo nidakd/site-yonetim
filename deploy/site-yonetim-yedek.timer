@@ -1,0 +1,9 @@
+[Unit]
+Description=Her gece 03.30 yedek
+
+[Timer]
+OnCalendar=*-*-* 03:30:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target

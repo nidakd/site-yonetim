@@ -20,6 +20,11 @@ jobs:
         ports: ["5432:5432"]
         options: >-
           --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+      redis:
+        image: redis:7
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 5s --health-retries 10
     env:
       # Uygulama süper kullanıcı OLMAYAN rolle bağlanır; RLS testleri bunu denetler.
       DATABASE_URL: postgres://site_yonetim_app:ci@localhost:5432/site_yonetim
@@ -46,4 +51,40 @@ jobs:
           DJANGO_SETTINGS_MODULE: config.settings.prod
           SECRET_KEY: ci-icin-uzun-ve-rastgele-gorunen-bir-anahtar-0123456789-abcdefghij
           ALLOWED_HOSTS: panel.example.com
+          REDIS_URL: redis://localhost:6379/0
         run: python manage.py check --deploy --fail-level WARNING
+      - name: Canlı ayarlarla sunucu açılıyor
+        env:
+          DJANGO_SETTINGS_MODULE: config.settings.prod
+          SECRET_KEY: ci-icin-uzun-ve-rastgele-gorunen-bir-anahtar-0123456789-abcdefghij
+          ALLOWED_HOSTS: panel.example.com
+          REDIS_URL: redis://localhost:6379/0
+        run: |
+          python manage.py collectstatic --noinput
+          gunicorn -c deploy/gunicorn.conf.py config.wsgi --daemon --pid gunicorn.pid
+          test "$(curl -s --retry 10 --retry-connrefused --retry-delay 1 -H 'Host: panel.example.com' http://127.0.0.1:8000/saglik/)" = tamam
+          curl -sf -o /dev/null -H 'Host: panel.example.com' -H 'X-Forwarded-Proto: https' http://127.0.0.1:8000/giris/
+          kill "$(cat gunicorn.pid)"
+      - name: Yedek alınıp geri yüklenebiliyor (sentetik veri)
+        env:
+          PGPASSWORD: postgres
+          DJANGO_SETTINGS_MODULE: config.settings.dev
+          DATABASE_URL: postgres://site_yonetim_app:ci@localhost:5432/site_yonetim_demo
+          BACKUP_DATABASE_URL: postgres://site_yonetim_yedek:ci@localhost:5432/site_yonetim_demo
+          RESTORE_DATABASE_URL: postgres://site_yonetim_app:ci@localhost:5432/geri_yukleme
+          RESTORE_CHECK_DATABASE_URL: postgres://site_yonetim_yedek:ci@localhost:5432/geri_yukleme
+        run: |
+          # Araçlar sunucuyla aynı ana sürüm olmalı; makinede hazır gelen daha yeni.
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y > /dev/null
+          sudo apt-get install -y -q postgresql-client-16 > /dev/null
+          export PATH="/usr/lib/postgresql/16/bin:$PATH"
+          pg_restore --version
+          psql -h localhost -U postgres -c "CREATE ROLE site_yonetim_yedek LOGIN PASSWORD 'ci' BYPASSRLS" \
+            -c "GRANT pg_read_all_data TO site_yonetim_yedek" \
+            -c "CREATE DATABASE site_yonetim_demo OWNER site_yonetim_app" \
+            -c "CREATE DATABASE geri_yukleme OWNER site_yonetim_app"
+          python manage.py migrate -v 0
+          python manage.py seed_showcase > /dev/null
+          openssl req -x509 -newkey rsa:3072 -nodes -keyout yedek.key -out yedek.crt -days 1 -subj /CN=ci
+          python scripts/backup.py create --dir yedekler --cert yedek.crt
+          python scripts/backup.py restore --file yedekler/*.cms --key yedek.key

@@ -26,6 +26,44 @@
 </section>
 {% endif %}
 {% if finance %}
+{% if board.units %}
+<div class="grid items-start gap-6 {% if not setup_steps %}xl:grid-cols-[1.3fr_1fr]{% endif %}">
+  {% include "property/_board.html" %}
+{% if not setup_steps %}
+<section class="card" aria-labelledby="yapilacaklar">
+  <h2 class="px-5 pt-4 pb-3 font-semibold" id="yapilacaklar">Bugün yapılacaklar</h2>
+  {% if todos %}
+  <ul class="divide-y divide-line border-t border-line">
+    {% for t in todos %}
+    <li class="flex flex-wrap items-center gap-x-4 gap-y-1 px-5 py-3">
+      <span class="{% if t.urgent %}badge-amber{% else %}badge-gray{% endif %} w-20 justify-center">{% if t.urgent %}Öncelikli{% else %}Sırada{% endif %}</span>
+      <div class="min-w-0 flex-1 basis-60"><p class="font-medium">{{ t.title }}</p><p class="text-sm text-muted">{{ t.detail }}</p></div>
+      <a class="ml-24 text-sm font-semibold sm:ml-0 xl:ml-24 text-brand-700 hover:underline" href="{{ t.url }}">{{ t.action }}</a>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}<p class="border-t border-line px-5 py-4 text-sm text-muted">Bugün bekleyen iş yok.</p>{% endif %}
+</section>
+{% endif %}
+</div>
+<dl class="mt-6 grid grid-cols-2 gap-3 *:card lg:grid-cols-4">
+  <div class="p-4"><dt class="stat-label">{{ month_name }} tahsilat oranı</dt>
+    <dd class="stat-value"><a class="hover:underline" href="{% url 'payments:payment_list' site.pk %}">{% if f.rate.percent is None %}—{% else %}%{{ f.rate.percent }}{% endif %}</a></dd>
+    <dd class="mt-1 text-xs text-muted">{% if f.rate.percent is None %}Bu ay vadesi gelen borç yok{% else %}Vadesi gelen {{ f.rate.due|tl }}, ödenen {{ f.rate.paid|tl }}{% endif %}</dd>
+    {% if f.rate_change is not None %}<dd class="text-xs text-muted">Geçen ay bugüne göre {% if f.rate_change > 0 %}{{ f.rate_change }} puan yüksek{% elif f.rate_change < 0 %}{{ f.rate_change|absval }} puan düşük{% else %}aynı{% endif %}</dd>{% endif %}</div>
+  <div class="p-4"><dt class="stat-label">Açık alacak</dt>
+    <dd class="stat-value"><a class="hover:underline" href="{% url 'reports:debtors' site.pk %}">{{ f.receivable|tl }}</a></dd>
+    <dd class="mt-1 text-xs text-muted">{{ f.debtors }} borçlu daire{% if f.advance %}, avans {{ f.advance|tl }}{% endif %}</dd>
+    <dd class="text-xs text-muted">{% include "tenancy/_change.html" with v=f.receivable_change %}</dd></div>
+  <div class="p-4"><dt class="stat-label">Kasa ve banka</dt>
+    <dd class="stat-value {% if f.cash < 0 %}text-red-700{% endif %}"><a class="hover:underline" href="{% url 'expenses:cash_bank' site.pk %}">{{ f.cash|tl }}</a></dd>
+    <dd class="mt-1 text-xs text-muted">{% include "tenancy/_change.html" with v=f.cash_change %}</dd></div>
+  <div class="p-4"><dt class="stat-label">Bekleyen fatura</dt>
+    <dd class="stat-value"><a class="hover:underline" href="{% url 'expenses:bill_list' site.pk %}">{{ f.payable|tl }}</a></dd>
+    <dd class="mt-1 text-xs text-muted">{{ f.open_bill_count }} fatura</dd>
+    <dd class="text-xs text-muted">{% include "tenancy/_change.html" with v=f.payable_change %}</dd></div>
+</dl>
+{% else %}
 {% if not setup_steps %}
 <section class="card mb-6" aria-labelledby="yapilacaklar">
   <h2 class="px-5 pt-4 pb-3 font-semibold" id="yapilacaklar">Bugün yapılacaklar</h2>
@@ -43,22 +81,23 @@
 </section>
 {% endif %}
 <dl class="card grid grid-cols-2 divide-line lg:grid-cols-4 lg:divide-x">
-  <div class="p-5"><dt class="stat-label">{{ month_name }} tahsilat oranı</dt>
+  <div class="p-4"><dt class="stat-label">{{ month_name }} tahsilat oranı</dt>
     <dd class="stat-value"><a class="hover:underline" href="{% url 'payments:payment_list' site.pk %}">{% if f.rate.percent is None %}—{% else %}%{{ f.rate.percent }}{% endif %}</a></dd>
     <dd class="mt-1 text-xs text-muted">{% if f.rate.percent is None %}Bu ay vadesi gelen borç yok{% else %}Vadesi gelen {{ f.rate.due|tl }}, ödenen {{ f.rate.paid|tl }}{% endif %}</dd>
     {% if f.rate_change is not None %}<dd class="text-xs text-muted">Geçen ay bugüne göre {% if f.rate_change > 0 %}{{ f.rate_change }} puan yüksek{% elif f.rate_change < 0 %}{{ f.rate_change|absval }} puan düşük{% else %}aynı{% endif %}</dd>{% endif %}</div>
-  <div class="p-5"><dt class="stat-label">Açık alacak</dt>
+  <div class="p-4"><dt class="stat-label">Açık alacak</dt>
     <dd class="stat-value"><a class="hover:underline" href="{% url 'reports:debtors' site.pk %}">{{ f.receivable|tl }}</a></dd>
     <dd class="mt-1 text-xs text-muted">{{ f.debtors }} borçlu daire{% if f.advance %}, avans {{ f.advance|tl }}{% endif %}</dd>
     <dd class="text-xs text-muted">{% include "tenancy/_change.html" with v=f.receivable_change %}</dd></div>
-  <div class="p-5"><dt class="stat-label">Kasa ve banka</dt>
+  <div class="p-4"><dt class="stat-label">Kasa ve banka</dt>
     <dd class="stat-value {% if f.cash < 0 %}text-red-700{% endif %}"><a class="hover:underline" href="{% url 'expenses:cash_bank' site.pk %}">{{ f.cash|tl }}</a></dd>
     <dd class="mt-1 text-xs text-muted">{% include "tenancy/_change.html" with v=f.cash_change %}</dd></div>
-  <div class="p-5"><dt class="stat-label">Bekleyen fatura</dt>
+  <div class="p-4"><dt class="stat-label">Bekleyen fatura</dt>
     <dd class="stat-value"><a class="hover:underline" href="{% url 'expenses:bill_list' site.pk %}">{{ f.payable|tl }}</a></dd>
     <dd class="mt-1 text-xs text-muted">{{ f.open_bill_count }} fatura</dd>
     <dd class="text-xs text-muted">{% include "tenancy/_change.html" with v=f.payable_change %}</dd></div>
 </dl>
+{% endif %}
 {% if flow_chart %}
 <div class="mt-6 grid gap-6 xl:grid-cols-2">
   {% include "components/chart.html" with chart=flow_chart %}

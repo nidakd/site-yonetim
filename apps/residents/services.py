@@ -96,7 +96,7 @@ def request_code(phone: str, ip: str | None) -> bool:
             expires_at=timezone.now() + timedelta(seconds=settings.RESIDENT_OTP_SECONDS),
             ip=ip,
         )
-    send_sms(phone, f"Site Yönetim giriş kodunuz: {code}. Kodu kimseyle paylaşmayın; yönetim sizden kod istemez.")
+    send_sms(phone, f"Zilhane giriş kodunuz: {code}. Kodu kimseyle paylaşmayın; yönetim sizden kod istemez.")
     return True
 
 

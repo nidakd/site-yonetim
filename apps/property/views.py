@@ -12,6 +12,7 @@ from apps.core.utils import changes, snapshot
 from apps.people.models import Occupancy, active_on
 from apps.tenancy.permissions import site_view
 
+from .board import BoardBlock, bell_status, door_board, is_late, late_unit_ids
 from .forms import BlockCreateForm, BlockForm, BulkUnitForm, UnitForm, UnitTypeForm, UnitWithPeopleForm
 from .models import Block, Unit, UnitType
 from .search import block_filter, matching_units
@@ -44,8 +45,10 @@ def unit_list(request, site):
     status = choice(request, "bakiye", {"borclu", "avansli"}) if finance else ""
     units = list(units)
     balances = unit_balances(site) if finance else {}
+    late = late_unit_ids(site, timezone.localdate()) if finance else set()
     for u in units:
         u.balance = balances.get(u.pk, 0)
+        u.bell = bell_status(u.balance, u.pk in late)
     if status:
         units = [u for u in units if (u.balance > 0 if status == "borclu" else u.balance < 0)]
     listing = Listing(request, units, sorts={"bakiye": lambda u: u.balance} if finance else {}, size=100)
@@ -156,8 +159,11 @@ def unit_detail(request, site, unit_id: int):
     today = timezone.localdate()
     from apps.billing.models import DuesAgreement
     from apps.heating.services import unit_history
-    from apps.reports.services import unit_open_charges, unit_statement
+    from apps.reports.services import unit_balances, unit_open_charges, unit_statement
     from apps.tenancy.permissions import has_perm
+
+    open_charges = unit_open_charges(unit)
+    balance = unit_balances(site, [unit.pk]).get(unit.pk, 0)
 
     return render(
         request,
@@ -168,7 +174,9 @@ def unit_detail(request, site, unit_id: int):
             "current": [o for o in occupancies if o.is_active_on(today)],
             "past": [o for o in occupancies if not o.is_active_on(today)],
             "agreements": DuesAgreement.objects.filter(unit=unit).order_by("-valid_from"),
-            "open_charges": unit_open_charges(unit),
+            "open_charges": open_charges,
+            "balance": balance,
+            "bell": bell_status(balance, any(is_late(c.due_date, today) for c in open_charges)),
             "statement": unit_statement(unit, limit=12),
             "today": today,
             "fuel": unit_history(unit, limit=14) if has_perm(request, "finance.view", site.pk) else [],
@@ -214,7 +222,6 @@ def unit_archive(request, site, unit_id: int):
 @site_view()
 def block_list(request, site):
     """Bloklar: her blok bir kart (daire sayısı, borçlu daire, toplam borç). Blokla birlikte daireler açılabilir."""
-    from apps.reports.services import unit_balances
     from apps.tenancy.permissions import has_perm
 
     can_manage = has_perm(request, "property.manage", site.pk)
@@ -239,19 +246,12 @@ def block_list(request, site):
             note = f" ve {len(numbers)} daire" if numbers else ""
             messages.success(request, f"{block.name}{note} eklendi.")
             return redirect("property:block_list", site_id=site.pk)
-    units = list(Unit.objects.filter(site=site, is_archived=False).values("pk", "block_id"))
-    balances = unit_balances(site, [u["pk"] for u in units]) if has_perm(request, "finance.view", site.pk) else None
-    cards = {}
-    for block in Block.objects.filter(site=site):
-        cards[block.pk] = {"block": block, "units": 0, "debtors": 0, "debt": 0}
-    loose = {"block": None, "units": 0, "debtors": 0, "debt": 0}
-    for u in units:
-        card = cards.get(u["block_id"], loose)
-        card["units"] += 1
-        if balances is not None and balances.get(u["pk"], 0) > 0:
-            card["debtors"] += 1
-            card["debt"] += balances[u["pk"]]
-    blocks = list(cards.values()) + ([loose] if loose["units"] else [])
+    show_money = has_perm(request, "finance.view", site.pk)
+    board = door_board(site, today=timezone.localdate(), money=show_money)
+    filled = {b.block.pk: b for b in board.blocks if b.block}
+    blocks = [filled.get(b.pk) or BoardBlock(b.name, b) for b in Block.objects.filter(site=site)]
+    open_form = request.method == "POST" or not blocks
+    blocks += [b for b in board.blocks if b.block is None]
     return render(
         request,
         "property/block_list.html",
@@ -260,8 +260,9 @@ def block_list(request, site):
             "blocks": blocks,
             "form": form,
             "can_manage": can_manage,
-            "show_money": balances is not None,
-            "open_form": request.method == "POST" or not cards,
+            "show_money": show_money,
+            "late": board.late,
+            "open_form": open_form,
         },
     )
 
