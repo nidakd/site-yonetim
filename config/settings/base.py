@@ -54,6 +54,7 @@ INSTALLED_APPS = [
     "apps.billing",
     "apps.payments",
     "apps.expenses",
+    "apps.heating",
     "apps.reports",
     "apps.imports",
     "apps.comms",

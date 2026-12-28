@@ -16,6 +16,7 @@ from apps.billing.services import open_charges
 from apps.comms.sms import SmsError
 from apps.core.context import tenant_context
 from apps.core.middleware import client_ip
+from apps.heating.services import unit_history
 from apps.payments.models import Payment
 from apps.reports.services import unit_balances, unit_statement
 from apps.tenancy.models import Organization, Site
@@ -237,6 +238,7 @@ def unit_detail(request, unit_id: int):
         .order_by("-date", "-id")[:50]
     )
     statement = unit_statement(unit, start=ru.visible_from)
+    fuel = unit_history(unit, start=ru.visible_from, limit=12)
     return render(
         request,
         "residents/unit_detail.html",
@@ -248,6 +250,8 @@ def unit_detail(request, unit_id: int):
             "debt": sum(c.remaining for c in charges),
             "balance": unit_balances(unit.site, [unit.pk]).get(unit.pk, 0),
             "payments": payments,
+            "fuel": fuel,
+            "fuel_debt": sum(f["remaining"] for f in fuel),
             "statement": list(reversed(statement))[:60],
         },
     )

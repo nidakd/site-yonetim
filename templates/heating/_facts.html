@@ -1,0 +1,9 @@
+{% load ui %}
+<dl class="card mb-6 grid grid-cols-2 gap-x-6 gap-y-4 p-5 text-sm sm:grid-cols-3 lg:grid-cols-6">
+  <div><dt class="text-muted">Fatura tutarı</dt><dd class="mt-0.5 font-semibold">{{ period.amount|tl }}</dd></div>
+  <div><dt class="text-muted">Tüketim</dt><dd class="mt-0.5 font-semibold">{% if period.consumption_m3 %}{{ period.consumption_m3|quantity }} m³{% else %}—{% endif %}</dd></div>
+  <div><dt class="text-muted">m³ fiyatı</dt><dd class="mt-0.5 font-semibold">{{ period.unit_price|tl }}</dd></div>
+  <div><dt class="text-muted">Son ödeme</dt><dd class="mt-0.5 font-semibold">{{ period.due_date|tr_date }}</dd></div>
+  <div><dt class="text-muted">Dağıtım</dt><dd class="mt-0.5 font-semibold">{{ period.get_method_display }}{% if period.method == 'meter' %}<span class="block text-xs font-normal text-muted">%{{ period.fixed_percent }} m², kalanı tüketim</span>{% endif %}</dd></div>
+  <div><dt class="text-muted">Gider kaydı</dt><dd class="mt-0.5 font-semibold">{% if period.bill %}<a class="text-brand-700 hover:underline" href="{% url 'expenses:bill_detail' site.pk period.bill_id %}">Faturayı aç</a>{% else %}<span class="font-normal text-muted">Bağlı fatura yok</span>{% endif %}</dd></div>
+</dl>

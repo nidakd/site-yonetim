@@ -141,6 +141,8 @@ def target_units(batch: ChargeBatch):
         units = units.filter(pk=batch.unit_id)
     elif batch.block_id:
         units = units.filter(block_id=batch.block_id)
+    if batch.method == ChargeBatch.Method.LIST:
+        units = units.filter(pk__in=batch.lines.values("unit_id"))
     return list(units)
 
 
@@ -166,6 +168,9 @@ def compute_preview(batch: ChargeBatch) -> Preview:
     try:
         if method == ChargeBatch.Method.PER_UNIT:
             shares = per_unit({u.pk: batch.amount for u in eligible}, domain_agreements)
+        elif method == ChargeBatch.Method.LIST:
+            listed = dict(batch.lines.values_list("unit_id", "amount"))
+            shares = per_unit({u.pk: listed[u.pk] for u in eligible}, domain_agreements)
         elif method == ChargeBatch.Method.UNIT_TYPE:
             missing = [u.label for u in eligible if not u.unit_type or u.unit_type.default_amount is None]
             if missing:

@@ -23,6 +23,21 @@
   </ul>
 </section>
 
+{% if fuel %}
+<section class="card mt-5">
+  <div class="flex items-baseline justify-between gap-3 border-b border-line px-4 py-3"><h2 class="font-semibold">Yakıt</h2>
+    <p class="text-sm text-muted">{% if fuel_debt %}Kalan <span class="font-semibold text-ink">{{ fuel_debt|tl }}</span>{% else %}Yakıt borcunuz yok{% endif %}</p></div>
+  <ul class="divide-y divide-line">
+  {% for f in fuel %}
+    <li class="flex items-baseline justify-between gap-3 px-4 py-3 text-sm">
+      <div><p class="font-medium">{{ f.charge.period|period }}</p><p class="text-xs text-muted">{% if f.consumption is not None %}Tüketim {{ f.consumption|quantity }}{% if f.row.is_estimated %} (tahmini){% endif %} · {% endif %}{% if f.remaining %}kalan {{ f.remaining|tl }}{% else %}ödendi{% endif %}</p></div>
+      <span class="num font-semibold">{{ f.charge.amount|tl }}</span>
+    </li>
+  {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
 <section class="card mt-5">
   <h2 class="border-b border-line px-4 py-3 font-semibold">Ödemeler</h2>
   <ul class="divide-y divide-line">

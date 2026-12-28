@@ -1,0 +1,38 @@
+{% extends "layouts/site.html" %}
+{% load ui %}
+{% block title %}{{ period }} · önizleme{% endblock %}
+{% block crumb_extra %} <span class="text-sm text-muted">/</span> <a class="text-sm text-muted hover:underline" href="{% url 'heating:season' site.pk %}">Yakıt</a>{% endblock %}
+{% block page_title %}{{ period }} · önizleme{% endblock %}
+{% block page_subtitle %}<span class="badge-amber">Taslak</span> Henüz kimse borçlandırılmadı.{% endblock %}
+{% block page_actions %}{% if has_table %}<a class="btn-secondary" href="{% url 'heating:period_detail' site.pk period.pk %}">Tabloya dön</a>{% endif %}{% include "heating/_draft_actions.html" %}{% endblock %}
+{% block content %}
+{% include "heating/_facts.html" %}
+{% for e in result.errors %}<div class="alert-error mb-3" role="alert">{{ e }}</div>{% endfor %}
+{% for w in result.warnings %}<div class="alert-warning mb-3">{{ w }}</div>{% endfor %}
+<div class="card overflow-x-auto">
+  <table class="data-table">
+    <thead><tr><th>Daire</th><th>Sorumlu (ay başı)</th>{% if metered %}<th class="num">Tüketim</th><th class="num">m² payı</th><th class="num">Tüketim payı</th>{% elif period.method == 'area' %}<th class="num">m²</th>{% endif %}<th class="num">Borç</th></tr></thead>
+    <tbody>
+    {% for r in result.rows %}
+      <tr><td class="whitespace-nowrap font-medium">{{ r.unit.label }}</td>
+        <td>{% for p in r.responsible %}<span class="block">{{ p.name }} <span class="text-xs text-muted">{{ p.relation }}</span></span>{% empty %}<span class="text-amber-800">Sorumlu kişi yok</span>{% endfor %}</td>
+        {% if metered %}<td class="num">{{ r.consumption|quantity }}{% if r.basis %}<span class="block text-xs text-muted">{{ r.basis_label }}</span>{% elif r.issue == 'unusual' %}<span class="block text-xs text-amber-800">Geçen dönem {{ r.previous|quantity }}</span>{% endif %}</td>
+        <td class="num">{% if not result.errors %}{{ r.fixed|tl }}{% endif %}</td><td class="num">{% if not result.errors %}{{ r.variable|tl }}{% endif %}</td>
+        {% elif period.method == 'area' %}<td class="num">{{ r.unit.gross_area|quantity }}</td>{% endif %}
+        <td class="num font-semibold">{% if r.amount %}{{ r.amount|tl }}{% else %}<span class="font-normal text-muted">—</span>{% endif %}</td></tr>
+    {% endfor %}
+    </tbody>
+    <tfoot><tr class="font-semibold"><td class="border-t border-line px-4 py-3" colspan="2">{{ result.charged|length }} daire</td>
+      {% if metered %}<td class="num border-t border-line px-4 py-3">{{ result.total_consumption|quantity }}</td><td class="border-t border-line" colspan="2"></td>{% elif period.method == 'area' %}<td class="border-t border-line"></td>{% endif %}
+      <td class="num border-t border-line px-4 py-3">{{ result.total|tl }}</td></tr></tfoot>
+  </table>
+</div>
+{% if can_manage and not result.errors %}
+<form method="post" action="{% url 'heating:period_approve' site.pk period.pk %}" class="mt-4 flex flex-wrap items-center justify-end gap-4">{% csrf_token %}
+  <input type="hidden" name="ozet" value="{{ result.digest }}">
+  {% if result.difference %}<label class="flex items-center gap-2 text-sm"><input type="checkbox" name="fark_kabul" value="1" required> Fatura ile {{ result.difference|absval|tl }} farkı kabul ediyorum</label>
+  {% else %}<p class="text-sm text-muted">Dağıtılan toplam faturaya eşit.</p>{% endif %}
+  <button class="btn-primary">Onayla ve borçlandır</button>
+</form>
+{% endif %}
+{% endblock %}

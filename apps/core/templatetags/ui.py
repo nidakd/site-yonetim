@@ -32,6 +32,14 @@ def tl_plain(kurus):
 
 
 @register.filter
+def quantity(value):
+    """Decimal('1234.500') → '1.234,5'; boş değer için tire."""
+    from domain.heating import format_quantity
+
+    return format_quantity(value) if value is not None else "—"
+
+
+@register.filter
 def tr_date(value):
     return value.strftime("%d.%m.%Y") if value else "—"
 
@@ -94,6 +102,7 @@ SITE_MENU = [
             ("Tahsilat", "payments:payment_list", "finance.view", ("payments:",), "cash"),
             ("Giderler", "expenses:expense_list", "finance.view", ("expenses:expense_",), "out"),
             ("Ödenecek faturalar", "expenses:bill_list", "finance.view", ("expenses:bill_",), "invoice"),
+            ("Yakıt", "heating:season", "finance.view", ("heating:",), "flame"),
             (
                 "Kasa ve banka",
                 "expenses:cash_bank",

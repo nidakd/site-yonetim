@@ -1,0 +1,41 @@
+{% extends "layouts/site.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block crumb_extra %} <span class="text-sm text-muted">/</span> <a class="text-sm text-muted hover:underline" href="{% url 'heating:season' site.pk %}">Yakıt</a>{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+{% block page_subtitle %}Fatura bilgisini girin. Sonra daireleri doldurup önizleyin; onaylamadan kimse borçlanmaz.{% endblock %}
+{% block content %}
+<form method="post" class="card max-w-3xl" novalidate x-data="{ method: '{{ form.method.value|default:'manual'|escapejs }}', bill: '{{ form.bill_mode.value|default:'new'|escapejs }}' }">{% csrf_token %}
+  <div class="card-body space-y-5">
+    {% include "components/form_errors.html" %}
+    <div class="grid gap-4 sm:grid-cols-3">
+      {% include "components/field.html" with field=form.period %}
+      {% include "components/field.html" with field=form.block %}
+      {% include "components/field.html" with field=form.due_date %}
+    </div>
+    <div class="grid gap-4 sm:grid-cols-2">
+      {% include "components/field.html" with field=form.bill_mode %}
+      <div x-show="bill === 'existing'" x-cloak>{% include "components/field.html" with field=form.bill %}</div>
+    </div>
+    <div class="grid gap-4 sm:grid-cols-2" x-show="bill === 'new'" x-cloak>
+      {% include "components/field.html" with field=form.bill_date %}
+      {% include "components/field.html" with field=form.bill_due %}
+      {% include "components/field.html" with field=form.vendor %}
+      {% include "components/field.html" with field=form.document_number %}
+    </div>
+    <p class="help" x-show="bill === 'none'" x-cloak>Gider yazılmaz. Faturayı daha önce Giderler sayfasına kaydettiyseniz bunu seçin.</p>
+    <div class="grid gap-4 sm:grid-cols-2">
+      <div>{% include "components/field.html" with field=form.amount %}<p class="help" x-show="bill === 'existing'" x-cloak>Boş bırakırsanız faturanın dağıtılmamış tutarının tamamı alınır.</p></div>
+      {% include "components/field.html" with field=form.consumption_m3 %}
+    </div>
+    <div class="grid gap-4 sm:grid-cols-2">
+      {% include "components/field.html" with field=form.method %}
+      <div x-show="method === 'meter'" x-cloak>{% include "components/field.html" with field=form.fixed_percent %}</div>
+    </div>
+    {% include "components/field.html" with field=form.note %}
+  </div>
+  <div class="flex justify-end gap-2 border-t border-line px-5 py-4 sm:px-6">
+    <a class="btn-ghost" href="{% if period %}{% url 'heating:period_detail' site.pk period.pk %}{% else %}{% url 'heating:season' site.pk %}{% endif %}">Vazgeç</a>
+    <button class="btn-primary">{% if period %}Kaydet{% else %}Taslağı aç{% endif %}</button>
+  </div>
+</form>
+{% endblock %}

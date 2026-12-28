@@ -1,0 +1,19 @@
+{# Kullanım: {% include "components/chart.html" with chart=nesne %} #}
+<figure class="card @container flex flex-col p-5">
+  <figcaption class="mb-3 flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
+    <div><h2 class="font-semibold">{{ chart.title }}</h2>{% if chart.subtitle %}<p class="text-xs text-muted">{{ chart.subtitle }}</p>{% endif %}</div>
+    {% if chart.legend and not chart.is_empty %}<ul class="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
+      {% for s in chart.legend %}<li class="flex items-center gap-1.5"><svg width="10" height="10" aria-hidden="true"><rect width="10" height="10" rx="2" fill="{{ s.color }}"/></svg>{{ s.name }}</li>{% endfor %}
+    </ul>{% endif %}
+  </figcaption>
+  {% if chart.is_empty %}<p class="py-10 text-center text-sm text-muted">{{ chart.empty_text }}</p>
+  {% else %}
+  <div class="hidden @md:block">{{ chart.wide }}</div>
+  <div class="@md:hidden">{{ chart.narrow }}</div>
+  <details class="no-print mt-3 text-xs"><summary class="cursor-pointer text-muted hover:underline">Tablo olarak göster</summary>
+    <div class="mt-2 overflow-x-auto"><table class="data-table"><caption class="sr-only">{{ chart.title }}</caption>
+      <thead><tr>{% for h in chart.headers %}<th scope="col"{% if not forloop.first %} class="num"{% endif %}>{{ h }}</th>{% endfor %}</tr></thead>
+      <tbody>{% for r in chart.rows %}<tr>{% for c in r %}{% if forloop.first %}<th scope="row">{{ c }}</th>{% else %}<td class="num">{{ c }}</td>{% endif %}{% endfor %}</tr>{% endfor %}</tbody>
+    </table></div></details>
+  {% endif %}
+</figure>

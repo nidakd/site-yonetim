@@ -79,12 +79,14 @@ class ChargeBatch(TenantModel):
         AREA = "area", "Toplamı m²'ye göre böl"
         OPENING = "opening", "Açılış bakiyesi"  # kurulumda devreden borçlar; sihirbazda seçilmez
         IMPORT = "import", "Excel'den aktarım"  # geçmiş ayların borçları; sihirbazda seçilmez
+        LIST = "list", "Daire daire tutar"  # tutarları BatchLine'da; ör. yakıt dağıtımı, sihirbazda seçilmez
 
     class Status(models.TextChoices):
         DRAFT = "draft", "Taslak"
         APPROVED = "approved", "Onaylı"
         CANCELLED = "cancelled", "İptal"
 
+    INTERNAL_METHODS = {Method.OPENING, Method.IMPORT, Method.LIST}
     TOTAL_METHODS = {Method.EQUAL, Method.SHARE, Method.AREA}
 
     site = models.ForeignKey(Site, on_delete=models.PROTECT, related_name="charge_batches")
@@ -131,6 +133,22 @@ class ChargeBatch(TenantModel):
 
     def __str__(self) -> str:
         return self.description
+
+
+class BatchLine(TenantModel):
+    """LIST yöntemindeki tahakkukun daire başına tutarı (yakıt dağıtımının sonucu)."""
+
+    batch = models.ForeignKey(ChargeBatch, on_delete=models.CASCADE, related_name="lines")
+    unit = models.ForeignKey(Unit, on_delete=models.PROTECT, related_name="+")
+    amount = models.BigIntegerField("tutar")
+
+    class Meta:
+        verbose_name = "tahakkuk satırı"
+        verbose_name_plural = "tahakkuk satırları"
+        constraints = [
+            models.UniqueConstraint(fields=["batch", "unit"], name="batchline_unique_unit"),
+            models.CheckConstraint(condition=Q(amount__gt=0), name="batchline_amount_positive"),
+        ]
 
 
 class Charge(TenantModel):

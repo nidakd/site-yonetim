@@ -132,7 +132,9 @@ def unit_detail(request, site, unit_id: int):
     occupancies = unit.occupancies.select_related("person").order_by("end_date", "-start_date")
     today = timezone.localdate()
     from apps.billing.models import DuesAgreement
+    from apps.heating.services import unit_history
     from apps.reports.services import unit_open_charges, unit_statement
+    from apps.tenancy.permissions import has_perm
 
     return render(
         request,
@@ -146,6 +148,7 @@ def unit_detail(request, site, unit_id: int):
             "open_charges": unit_open_charges(unit),
             "statement": unit_statement(unit, limit=12),
             "today": today,
+            "fuel": unit_history(unit, limit=14) if has_perm(request, "finance.view", site.pk) else [],
             "notifications": unit.notifications.select_related("created_by")[:5],
         },
     )
