@@ -16,6 +16,7 @@ urlpatterns = [
     path("yeni-yonetim/", signup_views.start, name="signup"),
     path("yeni-yonetim/kod/", signup_views.code, name="signup_code"),
     path("yeni-yonetim/bilgiler/", signup_views.details, name="signup_details"),
+    path("saglik/", core_views.health, name="health"),
     path("indir/", core_views.download, name="download"),
     path("panel/", include("apps.tenancy.urls")),
     path("panel/islem-gecmisi/", include("apps.audit.urls")),

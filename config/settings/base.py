@@ -32,6 +32,9 @@ if _env_file.exists():
 SECRET_KEY = env("SECRET_KEY")
 DEBUG = False
 ALLOWED_HOSTS = env_list("ALLOWED_HOSTS")
+# Önümüzdeki ters vekilin (Caddy, nginx) adresleri; bkz. apps/core/middleware.py client_ip
+TRUSTED_PROXIES = env_list("TRUSTED_PROXIES")
+OPS_ALERT_EMAIL = env_list("OPS_ALERT_EMAIL")  # yedek alınamazsa kime haber verilsin
 
 INSTALLED_APPS = [
     "django.contrib.admin",

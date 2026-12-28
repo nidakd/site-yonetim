@@ -1,0 +1,9 @@
+# Caddy https sertifikasını kendisi alır ve yeniler. Adresi kendi alan adınızla değiştirin.
+panel.example.com {
+	encode zstd gzip
+	request_body {
+		max_size 25MB
+	}
+	# X-Forwarded-For ve X-Forwarded-Proto başlıklarını Caddy kendisi yazar; dışarıdan gelen değere güvenmez.
+	reverse_proxy 127.0.0.1:8000
+}
