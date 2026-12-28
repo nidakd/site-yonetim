@@ -4,36 +4,7 @@
 
 @theme {
   --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  /* Adaçayı ve erik (varsayılan). Renk yalnızca burada değişir; şablonlar bu adları kullanır. */
-  --color-brand-50: #f1e8ee;
-  --color-brand-100: #e2d0dc;
-  --color-brand-500: #8a5a7b;
-  --color-brand-600: #6a3f5c;
-  --color-brand-700: #55314a;
-  --color-ink: #252c21;
-  --color-muted: #5d6756;
-  --color-line: #cdd5c2;
-  --color-canvas: #f3f4ec;
-  --color-surface: #fefffb;
-  --color-gray-50: #f1f4ea;
-  --color-gray-100: #e6ebdc;
-  --color-side: #e2e7d8;
-  --color-side-ink: #4b5644;
-  /* Zil panosu */
-  --color-board: #9daf92;
-  --color-board-ink: #10180c;
-  --color-bell: #fbfcf7;
-  --color-bell-ink: #36432f;
-  --color-debt: #6a3f5c;
-  --color-debt-ink: #ffffff;
-  --color-late: #b4532e;
-  /* Grafikler: borçlandırma ana renk, para girişi ve gider */
-  --color-chart-in: #6b8b5a;
-  --color-chart-out: #c0762e;
-}
-
-/* Taş ve duman mavisi */
-:root[data-theme="duman"] {
+  /* Taş ve duman mavisi. Renk yalnızca burada değişir; şablonlar bu adları kullanır. */
   --color-brand-50: #e6edf0;
   --color-brand-100: #cfdce2;
   --color-brand-500: #5e8195;
@@ -48,6 +19,7 @@
   --color-gray-100: #e6e9e6;
   --color-side: #e3e5e0;
   --color-side-ink: #48545a;
+  /* Zil panosu */
   --color-board: #8da5af;
   --color-board-ink: #0c161b;
   --color-bell: #fafaf6;
@@ -55,6 +27,7 @@
   --color-debt: #e0b566;
   --color-debt-ink: #33240a;
   --color-late: #a5432f;
+  /* Grafikler: borçlandırma ana renk, para girişi ve gider */
   --color-chart-in: #5f8f73;
   --color-chart-out: #b9822c;
 }
@@ -113,7 +86,7 @@
   .viz-tip { @apply pointer-events-none fixed z-50 rounded-lg bg-ink px-3 py-2 text-xs text-white shadow-lg tabular-nums; }
   .viz-tip > :first-child { @apply mb-0.5 font-semibold; }
   .viz-tip[hidden] { display: none; }
-  /* Grafik renkleri core/charts.py içinde sabit; ekranda seçili renk takımına çevrilir. */
+  /* Grafik renkleri core/charts.py içinde sabit; ekranda uygulamanın renklerine çevrilir. */
   svg [fill="#1f5bd8"] { fill: var(--color-brand-600); }
   svg [fill="#dce7fe"] { fill: var(--color-brand-100); }
   svg [fill="#0d9488"] { fill: var(--color-chart-in); }

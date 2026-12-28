@@ -195,14 +195,6 @@ def site_menu(context):
 
 
 @register.simple_tag
-def theme_trial() -> bool:
-    """Renk denemesi düğmeleri yalnızca geliştirme sunucusunda görünür (seçim yapılınca kaldırılacak)."""
-    from django.conf import settings
-
-    return settings.DEBUG
-
-
-@register.simple_tag
 def static_v(path: str) -> str:
     """Statik dosya adresi + değişince değişen sürüm (?v=…); tarayıcı eski CSS'i önbellekten kullanmasın."""
     import os

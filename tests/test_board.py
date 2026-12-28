@@ -82,4 +82,3 @@ def test_board_is_hidden_without_finance_permission(client, org_a, site_a):
         pages[role] = panel_client(client, user, org_a).get(url).content.decode()
     assert "zil-panosu" in pages[Role.ORG_ADMIN]
     assert "zil-panosu" not in pages[Role.FIELD_STAFF]
-    assert "theme-trial" not in pages[Role.ORG_ADMIN]  # renk denemesi yalnızca geliştirme sunucusunda
