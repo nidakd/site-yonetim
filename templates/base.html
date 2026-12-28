@@ -6,6 +6,7 @@
   <meta name="robots" content="noindex">
   <title>{% block title %}Zilhane{% endblock %}</title>
   <link rel="stylesheet" href="{% static_v 'css/app.css' %}">
+  {% theme_trial as trial %}{% if trial %}<script src="{% static_v 'js/theme-trial.js' %}"></script>{% endif %}
   <script src="{% static_v 'vendor/htmx.min.js' %}" defer></script>
   <script src="{% static_v 'vendor/alpine.min.js' %}" defer></script>
   <script src="{% static_v 'js/charts.js' %}" defer></script>

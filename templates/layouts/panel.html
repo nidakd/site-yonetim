@@ -3,7 +3,7 @@
 {% url 'tenancy:dashboard' as dashboard_url %}{% url 'audit:list' as audit_url %}{% url 'tenancy:member_list' as members_url %}{% url 'accounts:security' as security_url %}
 <div x-data="{ menu: false }" class="min-h-full">
   {# Mobil üst çubuk #}
-  <header class="sticky top-0 z-30 flex items-center justify-between border-b border-line bg-white px-4 py-3 lg:hidden">
+  <header class="sticky top-0 z-30 flex items-center justify-between border-b border-line bg-side px-4 py-3 lg:hidden">
     <button type="button" class="btn-ghost px-2" @click="menu = true" aria-label="Menüyü aç">
       <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
     </button>
@@ -13,14 +13,14 @@
 
   {# Kenar çubuğu #}
   <div x-show="menu" x-cloak class="fixed inset-0 z-40 bg-black/30 lg:hidden" @click="menu = false"></div>
-  <aside class="fixed inset-y-0 left-0 z-50 flex w-72 flex-col border-r border-line bg-white transition-transform lg:translate-x-0"
+  <aside class="fixed inset-y-0 left-0 z-50 flex w-72 flex-col border-r border-line bg-side transition-transform lg:translate-x-0"
          :class="menu ? 'translate-x-0' : '-translate-x-full'" x-cloak>
     <div class="border-b border-line p-4">
       <div class="flex items-center gap-3">
-        <div class="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-brand-600 font-bold text-white">Z</div>
+        {% include "components/logo.html" with cls="size-9" %}
         <div class="min-w-0">
           <p class="truncate text-sm font-semibold">{{ current_org.name }}</p>
-          <p class="text-xs text-muted">{{ current_org.get_kind_display }}</p>
+          <p class="text-xs text-side-ink">{{ current_org.get_kind_display }}</p>
         </div>
       </div>
       {% if available_organizations|length > 1 %}
@@ -39,10 +39,10 @@
     <nav class="flex-1 overflow-y-auto p-3" aria-label="Ana menü">
       {% load ui %}{% site_menu as menu_groups %}
       {% if menu_groups %}
-        <a href="{{ dashboard_url }}" class="mb-2 flex items-center gap-1 px-3 py-1 text-xs text-muted hover:text-ink">{% include "components/icon.html" with name="back" cls="h-4 w-4" %} Tüm siteler</a>
+        <a href="{{ dashboard_url }}" class="mb-2 flex items-center gap-1 px-3 py-1 text-xs text-side-ink hover:text-ink">{% include "components/icon.html" with name="back" cls="h-4 w-4" %} Tüm siteler</a>
         <p class="truncate px-3 pb-2 text-sm font-semibold">{{ site.name }}</p>
         {% for group in menu_groups %}
-          {% if group.title %}<p class="mt-4 px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted">{{ group.title }}</p>{% endif %}
+          {% if group.title %}<p class="mt-4 px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-side-ink">{{ group.title }}</p>{% endif %}
           <div class="space-y-0.5">
           {% for item in group.items %}
             <a href="{{ item.url }}" class="nav-link flex items-center gap-2.5 {% if item.active %}nav-link-active{% endif %}"{% if item.active %} aria-current="page"{% endif %}>{% include "components/icon.html" with name=item.icon cls="h-[18px] w-[18px]" %}{{ item.label }}</a>
@@ -69,7 +69,7 @@
     </nav>
     <div class="border-t border-line p-4">
       <p class="truncate text-sm font-medium">{{ request.user.full_name }}</p>
-      <p class="truncate text-xs text-muted">{{ request.user.email }}</p>
+      <p class="truncate text-xs text-side-ink">{{ request.user.email }}</p>
       <form method="post" action="{% url 'accounts:logout' %}" class="mt-3">{% csrf_token %}
         <button class="btn-secondary w-full">Çıkış yap</button>
       </form>
@@ -78,7 +78,7 @@
 
   {% if menu_groups %}
   {# Telefonda alt çubuk: en sık kullanılan dört sayfa + menü #}
-  <nav class="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-line bg-white lg:hidden" aria-label="Kısa menü">
+  <nav class="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-line bg-side lg:hidden" aria-label="Kısa menü">
     {% for group in menu_groups %}{% for item in group.items %}{% if item.tabbar %}
     <a href="{{ item.url }}" class="flex flex-col items-center gap-0.5 py-2 text-[11px] {% if item.active %}text-brand-700 font-semibold{% else %}text-muted{% endif %}">{% include "components/icon.html" with name=item.icon %}{{ item.label }}</a>
     {% endif %}{% endfor %}{% endfor %}

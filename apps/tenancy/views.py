@@ -50,6 +50,7 @@ def site_detail(request, site_id: int):
         raise Http404
     request.session["active_site_id"] = site.pk
     from apps.billing.services import setup_site
+    from apps.property.board import door_board
     from apps.reports.overview import site_overview
 
     with transaction.atomic():
@@ -63,6 +64,7 @@ def site_detail(request, site_id: int):
             "can_edit": has_perm(request, "site.update", site.pk),
             "finance": finance,
             "setup_steps": _setup_steps(request, site),
+            "board": door_board(site, today=timezone.localdate()) if finance else None,
             **(
                 site_overview(site, today=timezone.localdate(), can_bill=has_perm(request, "billing.manage", site.pk))
                 if finance
