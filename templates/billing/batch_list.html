@@ -8,7 +8,7 @@
 {% include "components/filters.html" with placeholder="Açıklama" %}
 <div class="card overflow-x-auto">
   <table class="data-table">
-    <thead><tr>{% sort_th listing "donem" "Dönem" %}<th>Açıklama</th><th>Kapsam</th><th>Durum</th><th class="num">Bölüm</th>{% sort_th listing "toplam" "Toplam" "num" %}</tr></thead>
+    <thead><tr>{% sort_th listing "donem" "Dönem" %}<th>Açıklama</th><th>Kapsam</th><th>Durum</th><th class="num">Daire</th>{% sort_th listing "toplam" "Toplam" "num" %}</tr></thead>
     <tbody>
     {% for b in listing.page %}
       <tr class="hover:bg-gray-50"><td class="whitespace-nowrap">{{ b.period|period }}</td>

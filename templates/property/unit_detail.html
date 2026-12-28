@@ -15,7 +15,7 @@
     <section class="card">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-line px-5 py-3">
         <h2 class="font-semibold">Açık borçlar</h2>
-        {% if bill and not unit.is_archived %}<a class="text-sm text-brand-700 hover:underline" href="{% url 'billing:batch_create' site.pk %}?bolum={{ unit.pk }}">Bu bölümü borçlandır</a>{% endif %}
+        {% if bill and not unit.is_archived %}<a class="text-sm text-brand-700 hover:underline" href="{% url 'billing:batch_create' site.pk %}?bolum={{ unit.pk }}">Bu daireyi borçlandır</a>{% endif %}
       </div>
       <div class="overflow-x-auto"><table class="data-table">
         <thead><tr><th>Borç</th><th>Son ödeme</th><th class="num">Tutar</th><th class="num">Ödenen</th><th class="num">Kalan</th></tr></thead>
@@ -98,7 +98,7 @@
     {% endif %}
     {% if pm %}
     <form method="post" action="{% url 'property:unit_archive' site.pk unit.pk %}" class="text-right">{% csrf_token %}
-      <button class="btn-ghost text-xs">{% if unit.is_archived %}Arşivden çıkar{% else %}Bölümü arşivle{% endif %}</button></form>
+      <button class="btn-ghost text-xs">{% if unit.is_archived %}Arşivden çıkar{% else %}Daireyi arşivle{% endif %}</button></form>
     {% endif %}
   </div>
 </div>

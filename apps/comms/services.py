@@ -1,8 +1,8 @@
 """E-posta bildirimleri: makbuz ve hesap ekstresi.
 
-Alıcılar: bölümün bugün geçerli malik/kiracılarından e-postası olan ve "bildirim alır" işaretli
+Alıcılar: dairenin bugün geçerli malik/kiracılarından e-postası olan ve "bildirim alır" işaretli
 olanlar. Makbuzda ödeyen kişi belliyse yalnızca ona gider. Gönderim hatası tahsilatı bozmaz;
-sonuç `Notification` olarak kaydedilir ve bölüm sayfasında görünür.
+sonuç `Notification` olarak kaydedilir ve daire sayfasında görünür.
 """
 
 from __future__ import annotations

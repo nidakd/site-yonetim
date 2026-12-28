@@ -29,8 +29,9 @@ npm run build:css   # şablonlarda yeni Tailwind sınıfı kullanınca
 Geliştirmede sakin SMS kodu sunucu çıktısına yazılır (`SMS_BACKEND` konsol).
 
 ## Yapı
-`apps/` modülleri: tenancy (kuruluş/site/üyelik/yetki), accounts (giriş, 2FA), audit, property
+`apps/` modülleri: tenancy (kuruluş/site/üyelik/yetki, davet: `members.py`), accounts (giriş, 2FA), audit, property
 (blok/daire), people (kişi, tarihli ilişki), ledger (defter, mizan, kilit), billing (tahakkuk, açılış,
 geçmiş aktarım), heating (yakıt dönemi, okuma, dağıtım, sezon), payments (tahsilat, eşleşme, avans, makbuz), expenses, reports, imports (Excel:
 şablon, aylık çizelge, tarihli aidat/yakıt çizelgesi), residents (sakin portalı), comms (SMS, e-posta).
-Uzun listeler `apps/core/listing.py` (sıralama, sayfa, süzgeç) kullanır. Görünümler yalnızca servis çağırır; site menüsü `apps/core/templatetags/ui.py` (`SITE_MENU`).
+Ekranda "bölüm" değil "daire" denir (yasal metinlerdeki "bağımsız bölüm" hariç). Borç ve ödeme eşleşmesini değiştiren
+her işlem önce `ledger.lock_site` alır. Uzun listeler `apps/core/listing.py` (sıralama, sayfa, süzgeç) kullanır. Görünümler yalnızca servis çağırır; site menüsü `apps/core/templatetags/ui.py` (`SITE_MENU`).

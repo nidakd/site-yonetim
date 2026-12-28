@@ -1,4 +1,4 @@
-"""Sakin portalı: telefon + SMS kodu ile giriş, bölümlerim, ekstre, makbuzlar, anonim site özeti."""
+"""Sakin portalı: telefon + SMS kodu ile giriş, dairelerim, ekstre, makbuzlar, anonim site özeti."""
 
 from __future__ import annotations
 
@@ -18,6 +18,7 @@ from apps.core.context import tenant_context
 from apps.core.middleware import client_ip
 from apps.heating.services import unit_history
 from apps.payments.models import Payment
+from apps.payments.services import receipt_allocations
 from apps.reports.services import unit_balances, unit_statement
 from apps.tenancy.models import Organization, Site
 from domain.phone import mask_phone
@@ -58,7 +59,7 @@ def resident_view(view=None, *, consent=True):
             orgs = services.orgs_for_phone(account.phone) if account else []
             if not orgs:
                 services.end_session(request)
-                messages.info(request, "Bu numarayla kayıtlı güncel bir bölüm yok. Yönetiminizle görüşün.")
+                messages.info(request, "Bu numarayla kayıtlı güncel bir daire yok. Yönetiminizle görüşün.")
                 return redirect("residents:login")
             org_id = data.get("org")
             if org_id not in orgs:
@@ -193,7 +194,7 @@ def home(request):
     resident = request.resident
     units = [ru.unit for ru in resident.units]
     balances = unit_balances(units[0].site, [u.pk for u in units]) if units else {}
-    if len(resident.sites) > 1:  # bir kuruluşta birden çok sitede bölümü olabilir
+    if len(resident.sites) > 1:  # bir kuruluşta birden çok sitede dairesi olabilir
         balances = {}
         for site in resident.sites:
             balances.update(unit_balances(site, [u.pk for u in units if u.site_id == site.pk]))
@@ -266,7 +267,7 @@ def receipt(request, payment_id: int):
     ru = _resident_unit(request, payment.unit_id)
     if payment.date < ru.visible_from:
         raise Http404
-    allocations = payment.allocations.filter(from_advance=False).select_related("charge").order_by("charge__due_date")
+    allocations = receipt_allocations(payment)
     return render(
         request,
         "payments/receipt.html",

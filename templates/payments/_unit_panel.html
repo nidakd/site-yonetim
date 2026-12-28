@@ -14,7 +14,7 @@
       <label class="flex items-center gap-3 px-3 py-2 text-sm">
         <input type="checkbox" name="preferred" value="{{ c.pk }}" aria-label="{{ c.description }}, kalan {{ c.remaining|tl }}" {% if c.pk|stringformat:'s' in form.preferred.value %}checked{% endif %}>
         <span class="grow">{{ c.description }} <span class="text-xs text-muted">son ödeme {{ c.due_date|tr_date }}</span></span>
-        <span class="tabular-nums">{{ c.remaining|tl }}</span>
+        <span class="whitespace-nowrap tabular-nums">{{ c.remaining|tl }}</span>
       </label>
       {% endfor %}
     </div>
@@ -23,5 +23,5 @@
   {% include "components/field.html" with field=form.payer %}
 </div>
 {% else %}
-<p class="text-sm text-muted">Bölüm seçince açık borçları burada görünür.</p>
+<p class="text-sm text-muted">Daire seçince açık borçları burada görünür.</p>
 {% endif %}

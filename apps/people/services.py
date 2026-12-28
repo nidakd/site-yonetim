@@ -35,7 +35,7 @@ def anonymize(person: Person, *, site_id: int | None = None) -> Person:
     from apps.residents.models import OtpChallenge, ResidentAccount
 
     if not can_anonymize(person):
-        raise AnonymizeError("Yalnızca tüm bölüm ilişkileri bitmiş kişi anonimleştirilebilir.")
+        raise AnonymizeError("Yalnızca tüm daire ilişkileri bitmiş kişi anonimleştirilebilir.")
     phone = person.phone
     with transaction.atomic():
         person.first_name, person.last_name = "Anonim", f"kişi #{person.pk}"

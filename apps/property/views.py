@@ -143,7 +143,7 @@ def unit_bulk_create(request, site):
                 site_id=site.pk,
             )
         messages.success(
-            request, f"{count} bölüm eklendi. Arsa payı ve m² bilgilerini bölüm sayfasından girebilirsiniz."
+            request, f"{count} daire eklendi. Arsa payı ve m² bilgilerini daire sayfasından girebilirsiniz."
         )
         return redirect("property:unit_list", site_id=site.pk)
     return render(request, "property/unit_bulk_form.html", {"site": site, "form": form})
@@ -187,7 +187,7 @@ def unit_update(request, site, unit_id: int):
         with transaction.atomic():
             unit = form.save()
             record("unit.updated", unit, changes(before, snapshot(unit, fields)), site_id=site.pk)
-        messages.success(request, "Bölüm güncellendi.")
+        messages.success(request, "Daire güncellendi.")
         return redirect("property:unit_detail", site_id=site.pk, unit_id=unit.pk)
     return render(request, "property/unit_form.html", {"site": site, "form": form, "title": f"{unit.label} · düzenle"})
 
@@ -197,11 +197,17 @@ def unit_archive(request, site, unit_id: int):
     if request.method != "POST":
         return HttpResponseNotAllowed(["POST"])
     unit = get_object_or_404(Unit, pk=unit_id, site=site)
+    from apps.reports.services import unit_balances
+
+    if not unit.is_archived and unit_balances(site, [unit.pk]).get(unit.pk):
+        # Arşivli daireye tahsilat girilemez; borcu ya da avansı arşivde sıkışıp kalırdı.
+        messages.error(request, "Dairenin borcu ya da avansı var. Önce hesabı kapatın, sonra arşivleyin.")
+        return redirect("property:unit_detail", site_id=site.pk, unit_id=unit.pk)
     with transaction.atomic():
         unit.is_archived = not unit.is_archived
         unit.save(update_fields=["is_archived", "updated_at"])
         record("unit.archived" if unit.is_archived else "unit.restored", unit, site_id=site.pk)
-    messages.success(request, "Bölüm arşivlendi." if unit.is_archived else "Bölüm arşivden çıkarıldı.")
+    messages.success(request, "Daire arşivlendi." if unit.is_archived else "Daire arşivden çıkarıldı.")
     return redirect("property:unit_detail", site_id=site.pk, unit_id=unit.pk)
 
 
@@ -262,7 +268,7 @@ def block_list(request, site):
 
 @site_view()
 def structure(request, site):
-    """Daire (bölüm) tipleri ve tipe göre aylık aidat."""
+    """Daire tipleri ve tipe göre aylık aidat."""
     from apps.tenancy.permissions import has_perm
 
     can_manage = has_perm(request, "property.manage", site.pk)

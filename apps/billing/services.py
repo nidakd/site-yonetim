@@ -93,7 +93,7 @@ def end_agreement(agreement: DuesAgreement, end: date) -> None:
 
 
 def responsible_on(units, day: date) -> dict[int, list[dict]]:
-    """Dönem başında borç sorumlusu olan kişiler (malik/kiracı), bölüm başına."""
+    """Dönem başında borç sorumlusu olan kişiler (malik/kiracı), daire başına."""
     out: dict[int, list[dict]] = {}
     qs = (
         Occupancy.objects.filter(unit__in=units, is_liable=True)
@@ -150,7 +150,7 @@ def compute_preview(batch: ChargeBatch) -> Preview:
     units = target_units(batch)
     errors: list[str] = []
     if not units:
-        return Preview([], ["Kapsamda borçlandırılacak aktif bölüm yok."])
+        return Preview([], ["Kapsamda borçlandırılacak aktif daire yok."])
 
     already: set[int] = set()
     if batch.charge_type.once_per_period:
@@ -174,7 +174,7 @@ def compute_preview(batch: ChargeBatch) -> Preview:
         elif method == ChargeBatch.Method.UNIT_TYPE:
             missing = [u.label for u in eligible if not u.unit_type or u.unit_type.default_amount is None]
             if missing:
-                errors.append(f"Bölüm tipi ya da tipin aidatı girilmemiş: {', '.join(missing[:15])}")
+                errors.append(f"Daire tipi ya da tipin aidatı girilmemiş: {', '.join(missing[:15])}")
             else:
                 shares = per_unit({u.pk: u.unit_type.default_amount for u in eligible}, domain_agreements)
         else:
@@ -188,7 +188,7 @@ def compute_preview(batch: ChargeBatch) -> Preview:
                 weights[u.pk] = w
             if missing:
                 label = "Arsa payı" if method == ChargeBatch.Method.SHARE else "Brüt m²"
-                errors.append(f"{label} girilmemiş bölümler: {', '.join(missing[:15])}")
+                errors.append(f"{label} girilmemiş daireler: {', '.join(missing[:15])}")
             elif eligible:
                 shares = distribute_total(batch.amount, weights, domain_agreements)
     except DistributionError as exc:
@@ -204,13 +204,13 @@ def compute_preview(batch: ChargeBatch) -> Preview:
             row.base, row.amount = shares[u.pk].base, shares[u.pk].amount
         rows.append(row)
     if not errors and not any(r.amount > 0 for r in rows if not r.skipped):
-        errors.append("Borçlandırılacak tutar yok (tüm bölümler muaf ya da zaten borçlandırılmış).")
+        errors.append("Borçlandırılacak tutar yok (tüm daireler muaf ya da zaten borçlandırılmış).")
     return Preview(rows, errors)
 
 
 def approve(batch: ChargeBatch, user) -> ChargeBatch:
     with transaction.atomic():
-        Site.objects.select_for_update().get(pk=batch.site_id)  # aynı sitede eşzamanlı onayları sıraya koy
+        ledger.lock_site(batch.site)
         batch = ChargeBatch.objects.select_for_update().select_related("charge_type", "site").get(pk=batch.pk)
         if batch.status != ChargeBatch.Status.DRAFT:
             raise BillingError("Yalnızca taslak tahakkuk onaylanabilir.")
@@ -271,6 +271,7 @@ def cancel(batch: ChargeBatch, user, reason: str, day: date | None = None) -> Ch
 
     day = day or timezone.localdate()
     with transaction.atomic():
+        ledger.lock_site(batch.site)
         batch = ChargeBatch.objects.select_for_update().select_related("site").get(pk=batch.pk)
         if batch.status != ChargeBatch.Status.APPROVED:
             raise BillingError("Yalnızca onaylı tahakkuk iptal edilebilir.")

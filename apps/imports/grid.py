@@ -1,12 +1,12 @@
-"""Aylık aidat çizelgesi (eski `aidat_takip` biçimi): her satır bir bölüm, her sütun bir ay,
+"""Aylık aidat çizelgesi (eski `aidat_takip` biçimi): her satır bir daire, her sütun bir ay,
 hücrelerde o ay ödenen tutar. Çizelgeden açılış bakiyesi çıkarılır:
 
-    borç (ay başına)  = bölüm tipinin aidatı (ya da girilen aylık aidat), özel aidat anlaşması uygulanmış
+    borç (ay başına)  = daire tipinin aidatı (ya da girilen aylık aidat), özel aidat anlaşması uygulanmış
     ödenen            = satırdaki tüm hücrelerin toplamı (iade eksi)
     yaşlandırma       = ödemeler en eski aydan başlayarak kapatır; kalan aylar açılış borcu olur
     fazla ödeme       = açılış avansı
 
-Bölümler sistemde önceden kayıtlı olmalı (kurulum şablonuyla ya da elle). Çizelgedeki isimler
+Daireler sistemde önceden kayıtlı olmalı (kurulum şablonuyla ya da elle). Çizelgedeki isimler
 okunmaz; kişiler kurulum şablonundan gelir.
 """
 
@@ -74,7 +74,7 @@ def parse(data: bytes, options: dict) -> tuple[dict, Issues]:
     if header_no is None:
         raise SheetError(
             f"'{options.get('unit_column') or DEFAULT_UNIT_COLUMN}' başlıklı sütun ilk 30 satırda bulunamadı "
-            f"(ilk sayfa: {ws.title}). Bölüm numarası sütununun başlığını seçeneklerde yazın."
+            f"(ilk sayfa: {ws.title}). Daire numarası sütununun başlığını seçeneklerde yazın."
         )
     header = grid[header_no]
     unit_col = [norm(label(v)) for v in header].index(unit_title)
@@ -117,7 +117,7 @@ def parse(data: bytes, options: dict) -> tuple[dict, Issues]:
             issues.info(f"satır {excel_row}", "Toplam satırı hesaba katılmadı.")
             continue
         if not unit_label:
-            issues.warning(f"satır {excel_row}", "Satırda veri var ama bölüm numarası boş; atlandı.")
+            issues.warning(f"satır {excel_row}", "Satırda veri var ama daire numarası boş; atlandı.")
             continue
         paid_total = 0
         for idx, _period in month_cols:
@@ -138,7 +138,7 @@ def parse(data: bytes, options: dict) -> tuple[dict, Issues]:
             paid_total += kurus
         rows.append({"row": excel_row, "label": unit_label, "paid": paid_total})
     if not rows:
-        raise SheetError("Çizelgede bölüm satırı bulunamadı.")
+        raise SheetError("Çizelgede daire satırı bulunamadı.")
     return {"months": [p.isoformat() for _, p in month_cols], "rows": rows, "sheet": ws.title}, issues
 
 
@@ -192,8 +192,8 @@ def plan(site, payload: dict, options: dict) -> setup.Plan:
         key = compact(row["label"])
         candidates = full.get(key) or by_number.get(key) or []
         if len(candidates) != 1:
-            reason = "birden çok bölümle eşleşti" if candidates else "sistemde bulunamadı"
-            issues.error(where, f"'{row['label']}' {reason}. Bölüm numarasını 'A Blok 5' gibi yazın.")
+            reason = "birden çok daireyle eşleşti" if candidates else "sistemde bulunamadı"
+            issues.error(where, f"'{row['label']}' {reason}. Daire numarasını 'A Blok 5' gibi yazın.")
             p.grid_rows.append(GridRow(row["row"], row["label"], None, 0, 0, row["paid"], 0, 0))
             continue
         unit = candidates[0]
@@ -203,7 +203,7 @@ def plan(site, payload: dict, options: dict) -> setup.Plan:
         used[unit.pk] = row["row"]
         base = unit.unit_type.default_amount if unit.unit_type_id and unit.unit_type.default_amount else fallback_fee
         if not base:
-            issues.error(where, f"{unit.label}: bölüm tipinin aidatı yok; seçeneklerde aylık aidatı girin.")
+            issues.error(where, f"{unit.label}: daire tipinin aidatı yok; seçeneklerde aylık aidatı girin.")
             continue
         fees = []
         for period in months:
@@ -230,7 +230,7 @@ def plan(site, payload: dict, options: dict) -> setup.Plan:
 
     missing = [u.label for units in by_number.values() for u in units if u.pk not in used]
     if missing:
-        issues.info("Çizelge", f"Çizelgede olmayan {len(missing)} bölüm: {', '.join(missing[:10])}")
+        issues.info("Çizelge", f"Çizelgede olmayan {len(missing)} daire: {', '.join(missing[:10])}")
     if opening_day is None:
         issues.error("Seçenekler", "Açılış tarihini girin.")
     else:
@@ -240,7 +240,7 @@ def plan(site, payload: dict, options: dict) -> setup.Plan:
         if until and opening_day <= until:
             issues.error("Seçenekler", f"Açılış tarihi kilitli dönemde ({until:%d.%m.%Y} ve öncesi kilitli).")
     if not p.debts and not p.advances and not issues.has_errors:
-        issues.warning("Çizelge", "Açılış bakiyesi çıkmadı: tüm bölümlerin ödemesi tam.")
+        issues.warning("Çizelge", "Açılış bakiyesi çıkmadı: tüm dairelerin ödemesi tam.")
     return p
 
 

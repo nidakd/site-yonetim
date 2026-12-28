@@ -2,8 +2,8 @@
 
 `ResidentAccount` ve `OtpChallenge` bilinçli olarak RLS dışında: sakin giriş yaparken hangi
 kuruluşa ait olduğu henüz bilinmez (yönetici `User`/`Membership` tablolarıyla aynı gerekçe).
-Bu tablolara her zaman telefon filtresiyle erişilir; kişi adı ya da bölüm bilgisi içermezler.
-Sakinin hangi bölümleri göreceği her istekte kiracı bağlamında, yöneticinin kaydından hesaplanır.
+Bu tablolara her zaman telefon filtresiyle erişilir; kişi adı ya da daire bilgisi içermezler.
+Sakinin hangi daireleri göreceği her istekte kiracı bağlamında, yöneticinin kaydından hesaplanır.
 """
 
 from django.contrib.auth.hashers import check_password, make_password
@@ -71,11 +71,11 @@ class ResidentConsent(TenantModel):
 
 class PortalSettings(TenantModel):
     """Sakin portalında ne gösterileceği (site başına). Anonim özet seçenekleri varsayılan kapalı;
-    hiçbir seçenek başka bir bölümün borcunu ya da kişinin adını göstermez (Plan §3.2)."""
+    hiçbir seçenek başka bir dairenin borcunu ya da kişinin adını göstermez (Plan §3.2)."""
 
     site = models.OneToOneField(Site, on_delete=models.CASCADE, related_name="portal_settings")
     portal_enabled = models.BooleanField(
-        "sakin portalı açık", default=True, help_text="Kapalıysa sakinler bu sitenin bölümlerini göremez."
+        "sakin portalı açık", default=True, help_text="Kapalıysa sakinler bu sitenin dairelerini göremez."
     )
     show_collection_rate = models.BooleanField(
         "bu ayın tahsilat oranı", default=False, help_text="Tahakkuk edilenin yüzde kaçının ödendiği."

@@ -134,6 +134,7 @@ def payment_detail(request, site, payment_id: int):
         site=site,
     )
     allocations = payment.allocations.select_related("charge__charge_type").order_by("charge__due_date")
+    can_manage = has_perm(request, "payments.manage", site.pk)
     return render(
         request,
         "payments/payment_detail.html",
@@ -143,9 +144,30 @@ def payment_detail(request, site, payment_id: int):
             "allocations": allocations,
             "cancel_form": CancelForm(),
             "unallocated": services.unallocated(payment) if payment.status == "valid" else 0,
-            "can_manage": has_perm(request, "payments.manage", site.pk),
+            "can_manage": can_manage,
+            "choices": services.reallocation_choices(payment) if can_manage else [],
         },
     )
+
+
+@site_view("payments.manage")
+def payment_reallocate(request, site, payment_id: int):
+    """Ödeme doğru ama yanlış borca sayılmış: makbuz ve defter değişmeden kapattığı borçlar yeniden seçilir."""
+    if request.method != "POST":
+        return HttpResponseNotAllowed(["POST"])
+    payment = get_object_or_404(Payment, pk=payment_id, site=site)
+    allowed = {c.pk for c in services.reallocation_choices(payment)}
+    chosen = {int(x) for x in request.POST.getlist("preferred") if x.isdecimal()} & allowed
+    if not chosen:
+        messages.error(request, "Ödemenin sayılacağı en az bir borç seçin.")
+    else:
+        try:
+            services.reallocate(payment, preferred=chosen)
+        except services.PaymentError as exc:
+            messages.error(request, str(exc))
+        else:
+            messages.success(request, "Ödeme seçtiğiniz borçlara sayıldı.")
+    return redirect("payments:payment_detail", site_id=site.pk, payment_id=payment.pk)
 
 
 @site_view("finance.view")
@@ -155,7 +177,7 @@ def receipt(request, site, payment_id: int):
         pk=payment_id,
         site=site,
     )
-    allocations = payment.allocations.filter(from_advance=False).select_related("charge").order_by("charge__due_date")
+    allocations = services.receipt_allocations(payment)
     return render(
         request,
         "payments/receipt.html",

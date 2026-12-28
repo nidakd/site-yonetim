@@ -1,14 +1,14 @@
 from django import forms
 from django.utils import timezone
 
-from apps.core.forms import DateInput, MoneyField
+from apps.core.forms import DateInput, MoneyField, PastDateField
 from apps.ledger.services import cash_accounts, expense_accounts
 
 from .models import Vendor
 
 
 class ExpenseForm(forms.Form):
-    date = forms.DateField(label="Tarih", widget=DateInput())
+    date = PastDateField(label="Tarih")
     category = forms.ModelChoiceField(None, label="Gider kalemi", empty_label=None)
     description = forms.CharField(label="Açıklama", max_length=200)
     amount = MoneyField(label="Tutar")
@@ -25,7 +25,7 @@ class ExpenseForm(forms.Form):
 
 
 class BillForm(forms.Form):
-    date = forms.DateField(label="Fatura tarihi", widget=DateInput())
+    date = PastDateField(label="Fatura tarihi")
     due_date = forms.DateField(label="Son ödeme tarihi", widget=DateInput(), required=False)
     category = forms.ModelChoiceField(None, label="Gider kalemi", empty_label=None)
     amount = MoneyField(label="Tutar")
@@ -47,7 +47,7 @@ class BillForm(forms.Form):
 
 
 class BillPaymentForm(forms.Form):
-    date = forms.DateField(label="Ödeme tarihi", widget=DateInput())
+    date = PastDateField(label="Ödeme tarihi")
     paid_from = forms.ModelChoiceField(None, label="Ödendiği hesap", empty_label=None)
     amount = MoneyField(label="Tutar")
 
@@ -80,7 +80,7 @@ class VendorForm(forms.ModelForm):
 
 
 class TransferForm(forms.Form):
-    date = forms.DateField(label="Tarih", widget=DateInput())
+    date = PastDateField(label="Tarih")
     from_account = forms.ModelChoiceField(None, label="Çıkan hesap", empty_label=None)
     to_account = forms.ModelChoiceField(None, label="Giren hesap", empty_label=None)
     amount = MoneyField(label="Tutar")

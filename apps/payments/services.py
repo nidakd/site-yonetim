@@ -6,10 +6,11 @@ from collections.abc import Collection
 from datetime import date
 
 from django.db import transaction
-from django.db.models import Q, Sum
+from django.db.models import Max, Q, Sum
 from django.utils import timezone
 
 from apps.audit.services import record
+from apps.billing.models import Charge
 from apps.billing.services import open_charges
 from apps.core.utils import reserve_id
 from apps.ledger import services as ledger
@@ -51,7 +52,7 @@ def create_payment(
     preferred: Collection[int] = (),
 ) -> Payment:
     if unit.site_id != site.pk:
-        raise PaymentError("Bölüm bu siteye ait değil.")
+        raise PaymentError("Daire bu siteye ait değil.")
     if account.site_id != site.pk or not account.cash_kind:
         raise PaymentError("Tahsilat yalnızca bu sitenin kasa ya da banka hesabına alınabilir.")
     if amount <= 0:
@@ -62,6 +63,7 @@ def create_payment(
         raise PaymentError(str(exc)) from exc
 
     with transaction.atomic():
+        ledger.lock_site(site)
         charges, items = _open_items(unit)
         result = allocate(amount, items, preferred=set(preferred))
         payment_id = reserve_id(Payment)
@@ -106,13 +108,18 @@ def create_payment(
     return payment
 
 
+def similar_payments(unit, *, amount: int, day: date):
+    """Aynı daireden aynı gün aynı tutarda geçerli tahsilat: büyük olasılıkla aynı ödeme ikinci kez giriliyor."""
+    return Payment.objects.filter(unit=unit, amount=amount, date=day, status=Payment.Status.VALID)
+
+
 def unallocated(payment: Payment) -> int:
     used = payment.allocations.filter(is_active=True).aggregate(s=Sum("amount"))["s"] or 0
     return payment.amount - used
 
 
 def advance_balance(unit) -> int:
-    """Bölümün borçlarla eşleşmemiş geçerli ödemeleri (avans)."""
+    """Dairenin borçlarla eşleşmemiş geçerli ödemeleri (avans)."""
     payments = Payment.objects.filter(unit=unit, status=Payment.Status.VALID).annotate(
         used=Sum("allocations__amount", filter=Q(allocations__is_active=True))
     )
@@ -120,7 +127,7 @@ def advance_balance(unit) -> int:
 
 
 def apply_advances(site, units, *, day: date) -> int:
-    """Avansı olan bölümlerde açık borçları avanstan kapatır. Mahsup edilen toplamı döndürür."""
+    """Avansı olan dairelerde açık borçları avanstan kapatır. Mahsup edilen toplamı döndürür."""
     receivables = ledger.system_account(site, Account.Role.RECEIVABLES)
     advances = ledger.system_account(site, Account.Role.ADVANCES)
     applied_total = 0
@@ -175,6 +182,7 @@ def cancel_payment(payment: Payment, user, reason: str, day: date | None = None)
     Makbuz numarası boşluk bırakmamak için kalır; makbuz "İPTAL" olarak görünür."""
     day = day or timezone.localdate()
     with transaction.atomic():
+        ledger.lock_site(payment.site)
         payment = Payment.objects.select_for_update().select_related("site", "unit", "account").get(pk=payment.pk)
         if payment.status != Payment.Status.VALID:
             raise PaymentError("Bu tahsilat zaten iptal edilmiş.")
@@ -207,12 +215,45 @@ def cancel_payment(payment: Payment, user, reason: str, day: date | None = None)
     return payment
 
 
+def receipt_allocations(payment: Payment):
+    """Makbuzda gösterilecek eşleşmeler. Geçerli ödemede bugünkü durum; iptal edilende iptal anına kadarki.
+    Daha önce yeniden sayılmış (pasif) satırlar girmez, yoksa toplam ödemeyi aşar."""
+    rows = payment.allocations.filter(from_advance=False).select_related("charge").order_by("charge__due_date")
+    if payment.status == Payment.Status.CANCELLED:
+        last = payment.allocations.aggregate(m=Max("reversed_at"))["m"]  # iptal, kalanların hepsini aynı anda kapatır
+        return rows.filter(reversed_at=last)
+    return rows.filter(is_active=True)
+
+
+def reallocation_choices(payment: Payment) -> list:
+    """Ödemenin sayılabileceği borçlar: dairenin açık borçları + bu ödemenin kapattıkları.
+    `room`: bu ödeme geri çekilse borcun açık kalacağı tutar. Seçenek yoksa (tek borç) boş liste."""
+    if payment.status != Payment.Status.VALID:
+        return []
+    mine: dict[int, int] = {}
+    for a in payment.allocations.filter(is_active=True):
+        mine[a.charge_id] = mine.get(a.charge_id, 0) + a.amount
+    if not mine:
+        return []
+    charges = {c.pk: c for c in open_charges(payment.unit)}
+    for charge in Charge.objects.filter(pk__in=mine.keys() - charges.keys()).select_related("charge_type"):
+        charge.remaining = 0
+        charges[charge.pk] = charge
+    for charge in charges.values():
+        charge.mine = mine.get(charge.pk, 0)
+        charge.room = charge.remaining + charge.mine
+    if len(charges) < 2:
+        return []
+    return sorted(charges.values(), key=lambda c: (c.due_date, c.charge_type.priority, c.pk))
+
+
 def reallocate(payment: Payment, *, preferred: Collection[int] = ()) -> None:
     """Ödemenin borçlarla eşleşmesini yeniden kurar (ör. yanlış türe giden ödeme).
 
-    Defter değişmez: sakin alacağı (120) bölüm bazında tutulur, hangi borcun kapandığı yalnızca
+    Defter değişmez: sakin alacağı (120) daire bazında tutulur, hangi borcun kapandığı yalnızca
     eşleşme kaydıdır. Eski eşleşmeler pasifleşir (iz kalır); avansa kalan tutar değişmemelidir."""
     with transaction.atomic():
+        ledger.lock_site(payment.site)
         payment = Payment.objects.select_for_update().get(pk=payment.pk)
         if payment.status != Payment.Status.VALID:
             raise PaymentError("İptal edilmiş ödeme yeniden eşleştirilemez.")

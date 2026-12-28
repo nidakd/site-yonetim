@@ -22,17 +22,17 @@ class Block(TenantModel):
 
 
 class UnitType(TenantModel):
-    """Bölüm tipi (ör. 2+1, 3+1, dükkan). Basit sitelerde aidat bölüm tipine göre belirlenir."""
+    """Daire tipi (ör. 2+1, 3+1, dükkan). Basit sitelerde aidat daire tipine göre belirlenir."""
 
     site = models.ForeignKey(Site, on_delete=models.PROTECT, related_name="unit_types")
     name = models.CharField("tip adı", max_length=60)
     default_amount = models.BigIntegerField(
-        "aylık aidat (kuruş)", null=True, blank=True, help_text="Bölüm tipine göre aidat dağıtımında kullanılır"
+        "aylık aidat (kuruş)", null=True, blank=True, help_text="Daire tipine göre aidat dağıtımında kullanılır"
     )
 
     class Meta:
-        verbose_name = "bölüm tipi"
-        verbose_name_plural = "bölüm tipleri"
+        verbose_name = "daire tipi"
+        verbose_name_plural = "daire tipleri"
         ordering = ["name"]
         constraints = [
             models.UniqueConstraint(fields=["site", "name"], name="unittype_unique_name_per_site"),
@@ -44,7 +44,7 @@ class UnitType(TenantModel):
 
 
 class Unit(TenantModel):
-    """Bağımsız bölüm. Silinmez, arşivlenir; arşivli bölüme tahakkuk yapılmaz ama geçmişi görünür."""
+    """Bağımsız bölüm. Silinmez, arşivlenir; arşivli daireye tahakkuk yapılmaz ama geçmişi görünür."""
 
     class Kind(models.TextChoices):
         APARTMENT = "apartment", "Daire"
@@ -55,11 +55,11 @@ class Unit(TenantModel):
 
     site = models.ForeignKey(Site, on_delete=models.PROTECT, related_name="units")
     block = models.ForeignKey(Block, on_delete=models.PROTECT, null=True, blank=True, related_name="units")
-    number = models.CharField("bölüm no", max_length=20)
+    number = models.CharField("daire no", max_length=20)
     floor = models.SmallIntegerField("kat", null=True, blank=True)
     kind = models.CharField("tür", max_length=20, choices=Kind.choices, default=Kind.APARTMENT)
     unit_type = models.ForeignKey(
-        UnitType, on_delete=models.PROTECT, null=True, blank=True, related_name="units", verbose_name="bölüm tipi"
+        UnitType, on_delete=models.PROTECT, null=True, blank=True, related_name="units", verbose_name="daire tipi"
     )
     gross_area = models.DecimalField("brüt alan (m²)", max_digits=8, decimal_places=2, null=True, blank=True)
     share_numerator = models.PositiveIntegerField("arsa payı", null=True, blank=True)

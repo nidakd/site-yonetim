@@ -77,7 +77,7 @@ def post_opening(
         raise BillingError("Açılış bakiyesi yok.")
     for item in [*debts, *advances]:
         if item.unit.site_id != site.pk:
-            raise BillingError("Bölüm bu siteye ait değil.")
+            raise BillingError("Daire bu siteye ait değil.")
         if item.amount < 0:
             raise BillingError("Açılış tutarları pozitif olmalı.")
     for d in debts:
@@ -85,7 +85,7 @@ def post_opening(
             raise BillingError(f"{d.unit.label}: borç dönemi açılış tarihinden sonra olamaz.")
     both = {d.unit.pk for d in debts} & {a.unit.pk for a in advances}
     if both:
-        raise BillingError("Aynı bölümde hem açılış borcu hem açılış avansı olamaz; net tutarı girin.")
+        raise BillingError("Aynı dairede hem açılış borcu hem açılış avansı olamaz; net tutarı girin.")
     try:
         ledger.check_open(site, day)
     except ledger.PeriodLocked as exc:

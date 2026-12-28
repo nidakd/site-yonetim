@@ -113,7 +113,7 @@ def test_filters_and_sorting(panel, world):
     balances = [u.balance for u in panel("property:unit_list", "?bakiye=borclu&sirala=-bakiye").context["listing"].page]
     assert balances == [100000, 100000, 100000, 100000, 70000]
     page = panel("reports:debtors", "?q=yokboyle").content.decode()
-    assert "Aramaya uyan borçlu bölüm yok." in page
+    assert "Aramaya uyan borçlu daire yok." in page
 
 
 @pytest.mark.django_db

@@ -1,8 +1,8 @@
 """Sakin girişi ve erişim kuralları.
 
 Erişim kuralı (Plan §4.1): sakin, yöneticinin o telefon numarasıyla kaydettiği ve bugün geçerli olan
-malik/kiracı ilişkilerinin bölümlerini görür. İlişki bitince (taşınma, satış) erişim de biter.
-Bölümün ödeme ve ekstre geçmişi, sakinin ilişkisinin başladığı tarihten itibaren gösterilir;
+malik/kiracı ilişkilerinin dairelerini görür. İlişki bitince (taşınma, satış) erişim de biter.
+Dairenin ödeme ve ekstre geçmişi, sakinin ilişkisinin başladığı tarihten itibaren gösterilir;
 önceki malik/kiracının makbuzları görünmez.
 """
 
@@ -56,10 +56,10 @@ def _portal_open() -> Q:
 
 
 def orgs_for_phone(phone: str, day: date | None = None) -> list[int]:
-    """Bu telefonun bugün geçerli bir bölüm ilişkisi olan kuruluşlar.
+    """Bu telefonun bugün geçerli bir daire ilişkisi olan kuruluşlar.
 
     Sakin giriş yaparken kuruluş henüz bilinmediği için kiracı izolasyonu bu tek sorgu için
-    kaldırılır; yalnızca kuruluş kimlikleri döner, kişi ya da bölüm verisi dönmez."""
+    kaldırılır; yalnızca kuruluş kimlikleri döner, kişi ya da daire verisi dönmez."""
     if not phone:
         return []
     day = day or timezone.localdate()
@@ -151,7 +151,7 @@ def end_session(request) -> None:
         request.session.flush()
 
 
-# --- kiracı bağlamında: sakinin bölümleri ------------------------------------------------------
+# --- kiracı bağlamında: sakinin daireleri ------------------------------------------------------
 
 
 @dataclass
@@ -162,7 +162,7 @@ class ResidentUnit:
 
 
 def resident_units(phone: str, day: date | None = None) -> list[ResidentUnit]:
-    """Kiracı bağlamında çağrılır: telefonun bugün geçerli ilişkisi olan bölümler."""
+    """Kiracı bağlamında çağrılır: telefonun bugün geçerli ilişkisi olan daireler."""
     day = day or timezone.localdate()
     out: dict[int, ResidentUnit] = {}
     occs = (
@@ -188,7 +188,7 @@ def portal_settings(site) -> PortalSettings:
 
 
 def site_overview(site, settings_obj: PortalSettings, *, today: date | None = None) -> dict:
-    """Yönetimin izin verdiği anonim site özeti. Bölüm ya da kişi bazında hiçbir bilgi içermez."""
+    """Yönetimin izin verdiği anonim site özeti. Daire ya da kişi bazında hiçbir bilgi içermez."""
     from django.db.models import Sum
 
     from apps.billing.models import Charge

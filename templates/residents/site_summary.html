@@ -1,9 +1,9 @@
 {% extends "layouts/resident.html" %}
 {% load ui %}
 {% block title %}{{ site.name }}{% endblock %}
-{% block crumb %}<a class="text-sm text-muted hover:underline" href="{% url 'residents:home' %}">← Bölümlerim</a>{% endblock %}
+{% block crumb %}<a class="text-sm text-muted hover:underline" href="{% url 'residents:home' %}">← Dairelerim</a>{% endblock %}
 {% block page_title %}{{ site.name }} · site durumu{% endblock %}
-{% block page_subtitle %}Yönetimin paylaştığı genel bilgiler. Kişi ya da bölüm bazında bilgi gösterilmez.{% endblock %}
+{% block page_subtitle %}Yönetimin paylaştığı genel bilgiler. Kişi ya da daire bazında bilgi gösterilmez.{% endblock %}
 {% block content %}
 {% if settings.contact_note %}<div class="alert-info mb-4">{{ settings.contact_note }}</div>{% endif %}
 <div class="grid gap-3 sm:grid-cols-2">

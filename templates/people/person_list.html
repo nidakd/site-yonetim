@@ -11,7 +11,7 @@
 </form>
 <div class="card overflow-x-auto">
   <table class="data-table">
-    <thead><tr><th>Ad soyad</th><th>Telefon</th><th>Bölümler</th></tr></thead>
+    <thead><tr><th>Ad soyad</th><th>Telefon</th><th>Daireler</th></tr></thead>
     <tbody>
     {% for r in listing.page %}
       <tr><td class="font-medium"><a class="text-brand-700 hover:underline" href="{% url 'people:person_detail' site.pk r.person.pk %}">{{ r.person.full_name }}</a></td>

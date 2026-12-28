@@ -1,4 +1,4 @@
-"""Okuma tarafı: bölüm bakiyesi ve ekstresi, borç listesi, site özeti. Tüm rakamlar defterden gelir."""
+"""Okuma tarafı: daire bakiyesi ve ekstresi, borç listesi, site özeti. Tüm rakamlar defterden gelir."""
 
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ RESIDENT_ROLES = Q(account__role=Account.Role.RECEIVABLES) | Q(account__role=Acc
 
 
 def unit_balances(site, unit_ids=None) -> dict[int, int]:
-    """Bölüm → net bakiye (pozitif: borçlu, negatif: avanslı)."""
+    """Daire → net bakiye (pozitif: borçlu, negatif: avanslı)."""
     qs = JournalLine.objects.filter(RESIDENT_ROLES, account__site=site, unit__isnull=False)
     if unit_ids is not None:
         qs = qs.filter(unit_id__in=unit_ids)
@@ -39,9 +39,9 @@ class StatementRow:
 
 
 def unit_statement(unit: Unit, *, limit: int | None = None, start: date | None = None) -> list[StatementRow]:
-    """Bölüm ekstresi: her yevmiye kaydının bölüme net etkisi ve yürüyen bakiye.
+    """Daire ekstresi: her yevmiye kaydının daireye net etkisi ve yürüyen bakiye.
 
-    Avans mahsubu gibi bölüm bakiyesini değiştirmeyen iç kayıtlar (net 0) gösterilmez."""
+    Avans mahsubu gibi daire bakiyesini değiştirmeyen iç kayıtlar (net 0) gösterilmez."""
     totals = (
         unit_lines(unit)
         .values("entry_id", "entry__date", "entry__description", "entry__source_type", "entry__source_id")
@@ -78,7 +78,7 @@ def unit_open_charges(unit: Unit):
 
 
 def debtors(site, *, as_of: date | None = None):
-    """Borçlu bölümler: net bakiye > 0, en eski açık borcun vadesi ve gecikme günü."""
+    """Borçlu daireler: net bakiye > 0, en eski açık borcun vadesi ve gecikme günü."""
     as_of = as_of or timezone.localdate()
     balances = {uid: b for uid, b in unit_balances(site).items() if b > 0}
     units = {u.pk: u for u in Unit.objects.filter(pk__in=balances).select_related("block")}

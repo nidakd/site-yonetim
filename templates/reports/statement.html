@@ -4,7 +4,7 @@
 {% block page_title %}{{ unit.label }} · hesap ekstresi{% endblock %}
 {% block page_subtitle %}{% for o in people %}{{ o.person.full_name }} ({{ o.get_relation_display|lower }}){% if not forloop.last %}, {% endif %}{% endfor %} · {{ today|tr_date }} itibarıyla{% endblock %}
 {% block page_actions %}<button class="btn-secondary no-print" onclick="window.print()">Yazdır</button>
-<a class="btn-ghost no-print" href="{% url 'property:unit_detail' site.pk unit.pk %}">Bölüme dön</a>{% endblock %}
+<a class="btn-ghost no-print" href="{% url 'property:unit_detail' site.pk unit.pk %}">Daireye dön</a>{% endblock %}
 {% block content %}
 <form method="get" class="no-print mb-4 flex flex-wrap items-end gap-2">
   <div><label class="label" for="baslangic">Başlangıç tarihi</label><input class="input" type="date" id="baslangic" name="baslangic" value="{{ start|date:'Y-m-d' }}"></div>

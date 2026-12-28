@@ -18,7 +18,7 @@ class ChargeType(TenantModel):
         "özel aidat anlaşmaları uygulanır", default=False, help_text="Sabit tutar, indirim ve muafiyetler"
     )
     once_per_period = models.BooleanField(
-        "dönemde bir kez", default=True, help_text="Aynı bölüm aynı ay bu türden iki kez borçlandırılamaz"
+        "dönemde bir kez", default=True, help_text="Aynı daire aynı ay bu türden iki kez borçlandırılamaz"
     )
     is_active = models.BooleanField("aktif", default=True)
 
@@ -33,7 +33,7 @@ class ChargeType(TenantModel):
 
 
 class DuesAgreement(TenantModel):
-    """Bölüme özel aidat: sabit tutar, yüzde indirim ya da muafiyet; tarihli ve karara dayalı."""
+    """Daireye özel aidat: sabit tutar, yüzde indirim ya da muafiyet; tarihli ve karara dayalı."""
 
     class Kind(models.TextChoices):
         FIXED = "fixed", "Sabit tutar"
@@ -72,8 +72,8 @@ class ChargeBatch(TenantModel):
     """Toplu borçlandırma (tahakkuk). Taslak → onay; onaylı tahakkukun iptali ters kayıttır."""
 
     class Method(models.TextChoices):
-        PER_UNIT = "per_unit", "Her bölüme aynı tutar"
-        UNIT_TYPE = "unit_type", "Bölüm tipine göre"
+        PER_UNIT = "per_unit", "Her daireye aynı tutar"
+        UNIT_TYPE = "unit_type", "Daire tipine göre"
         EQUAL = "equal", "Toplamı eşit böl"
         SHARE = "share", "Toplamı arsa payına göre böl"
         AREA = "area", "Toplamı m²'ye göre böl"
@@ -175,7 +175,7 @@ class Charge(TenantModel):
         indexes = [models.Index(fields=["unit", "is_cancelled"])]
         constraints = [
             models.CheckConstraint(condition=Q(amount__gt=0), name="charge_amount_positive"),
-            # Aynı bölüm aynı dönemde aynı türden iki kez borçlandırılamaz (iptal edilenler hariç).
+            # Aynı daire aynı dönemde aynı türden iki kez borçlandırılamaz (iptal edilenler hariç).
             models.UniqueConstraint(
                 fields=["unit", "charge_type", "period"],
                 condition=Q(is_cancelled=False, period_unique=True),

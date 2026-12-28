@@ -7,7 +7,7 @@
 {% include "components/filters.html" with placeholder="Makbuz no, daire ya da kişi" %}
 <div class="card overflow-x-auto">
   <table class="data-table">
-    <thead><tr><th>Makbuz</th>{% sort_th listing "tarih" "Tarih" %}{% sort_th listing "daire" "Bölüm" %}<th>Ödeme şekli</th>{% sort_th listing "tutar" "Tutar" "num" %}</tr></thead>
+    <thead><tr><th>Makbuz</th>{% sort_th listing "tarih" "Tarih" %}{% sort_th listing "daire" "Daire" %}<th>Ödeme şekli</th>{% sort_th listing "tutar" "Tutar" "num" %}</tr></thead>
     <tbody>
     {% for p in listing.page %}
       <tr class="hover:bg-gray-50 {% if p.status == 'cancelled' %}text-muted{% endif %}">

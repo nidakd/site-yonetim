@@ -7,11 +7,12 @@
 <form method="post" class="card max-w-3xl" novalidate>{% csrf_token %}
   <div class="card-body space-y-5">
     {% include "components/form_errors.html" %}
+    {% if form.warnings %}<label class="flex items-center gap-2 text-sm font-medium"><input type="checkbox" name="confirm" value="1" class="size-4 rounded border-line accent-brand-600"> {{ form.confirm.label }}</label>{% endif %}
     <div>
       <label class="label" for="{{ form.unit.id_for_label }}">{{ form.unit.label }}</label>
       <select class="input{% if form.unit.errors %} input-error{% endif %}" id="{{ form.unit.id_for_label }}" name="unit"
               hx-get="{% url 'payments:payment_create' site.pk %}" hx-target="#unit-panel" hx-trigger="change">
-        <option value="">— Bölüm seçin —</option>
+        <option value="">— Daire seçin —</option>
         {% for u in form.fields.unit.queryset %}<option value="{{ u.pk }}" {% if unit and unit.pk == u.pk %}selected{% endif %}>{{ u.label }}</option>{% endfor %}
       </select>
       {% for e in form.unit.errors %}<p class="error-text">{{ e }}</p>{% endfor %}

@@ -37,7 +37,7 @@ class AgreementForm(forms.ModelForm):
             self.add_error("valid_to", "Bitiş, başlangıçtan önce olamaz.")
         if start and overlapping_agreements(self.unit, start, end).exists():
             raise forms.ValidationError(
-                "Bu tarihlerde bölümün başka bir özel aidat anlaşması var; önce onu sonlandırın."
+                "Bu tarihlerde dairenin başka bir özel aidat anlaşması var; önce onu sonlandırın."
             )
         if kind != DuesAgreement.Kind.FIXED:
             data["amount"] = None
@@ -52,11 +52,11 @@ class AgreementForm(forms.ModelForm):
 
 
 class BatchForm(forms.ModelForm):
-    SCOPES = [("site", "Tüm site"), ("block", "Bir blok"), ("unit", "Tek bölüm")]
+    SCOPES = [("site", "Tüm site"), ("block", "Bir blok"), ("unit", "Tek daire")]
 
     charge_type = forms.ModelChoiceField(ChargeType.unscoped.none(), label="Borç türü")
     block = forms.ModelChoiceField(Block.unscoped.none(), label="Blok", required=False)
-    unit = forms.ModelChoiceField(Unit.unscoped.none(), label="Bölüm", required=False)
+    unit = forms.ModelChoiceField(Unit.unscoped.none(), label="Daire", required=False)
     period = MonthField(label="Dönem")
     amount = MoneyField(label="Tutar", required=False)
     scope = forms.ChoiceField(label="Kapsam", choices=SCOPES, initial="site")
@@ -104,7 +104,7 @@ class BatchForm(forms.ModelForm):
         if scope == "block" and not data.get("block"):
             self.add_error("block", "Blok seçin.")
         if scope == "unit" and not data.get("unit"):
-            self.add_error("unit", "Bölüm seçin.")
+            self.add_error("unit", "Daire seçin.")
         if scope != "block":
             data["block"] = None
         if scope != "unit":

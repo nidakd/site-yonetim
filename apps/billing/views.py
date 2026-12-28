@@ -108,7 +108,7 @@ def batch_approve(request, site, batch_id: int):
     except services.BillingError as exc:
         messages.error(request, str(exc))
     else:
-        messages.success(request, f"Tahakkuk onaylandı: {batch.unit_count} bölüm borçlandırıldı.")
+        messages.success(request, f"Tahakkuk onaylandı: {batch.unit_count} daire borçlandırıldı.")
     return redirect("billing:batch_detail", site_id=site.pk, batch_id=batch.pk)
 
 

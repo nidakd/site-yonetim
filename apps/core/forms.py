@@ -1,4 +1,5 @@
 from django import forms
+from django.utils import timezone
 
 from domain.money import InvalidAmount, format_try, parse_try
 
@@ -46,6 +47,17 @@ class DateInput(forms.DateInput):
 
     def __init__(self, attrs=None):
         super().__init__(attrs, format="%Y-%m-%d")
+
+
+class PastDateField(forms.DateField):
+    """Olmuş bir işlemin tarihi: gelecek olamaz (yanlış yazılmış yılı da yakalar)."""
+
+    widget = DateInput
+
+    def validate(self, value):
+        super().validate(value)
+        if value and value > timezone.localdate():
+            raise forms.ValidationError("Tarih bugünden sonra olamaz.", code="future")
 
 
 class MonthInput(forms.DateInput):

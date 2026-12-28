@@ -46,7 +46,7 @@ class UnitTypeForm(SiteBoundForm):
     def clean_name(self):
         name = " ".join(self.cleaned_data["name"].split())
         if UnitType.objects.filter(site=self.site, name__iexact=name).exclude(pk=self.instance.pk).exists():
-            raise forms.ValidationError("Bu adla bir bölüm tipi zaten var.")
+            raise forms.ValidationError("Bu adla bir daire tipi zaten var.")
         return name
 
 
@@ -78,18 +78,18 @@ class UnitForm(SiteBoundForm):
         if number:
             qs = Unit.objects.filter(site=self.site, block=block, number__iexact=number).exclude(pk=self.instance.pk)
             if qs.exists():
-                self.add_error("number", "Bu blokta aynı numaralı bir bölüm zaten var.")
+                self.add_error("number", "Bu blokta aynı numaralı bir daire zaten var.")
         return data
 
 
 class BulkUnitForm(forms.Form):
-    """Bir blokta ardışık numaralı bölümleri tek seferde açmak için (kurulum kolaylığı)."""
+    """Bir blokta ardışık numaralı daireleri tek seferde açmak için (kurulum kolaylığı)."""
 
     block = forms.ModelChoiceField(Block.unscoped.none(), label="Blok", required=False, empty_label="—")
     first = forms.IntegerField(label="İlk no", min_value=1, max_value=9999)
     last = forms.IntegerField(label="Son no", min_value=1, max_value=9999)
     kind = forms.ChoiceField(label="Tür", choices=Unit.Kind.choices)
-    unit_type = forms.ModelChoiceField(UnitType.unscoped.none(), label="Bölüm tipi", required=False, empty_label="—")
+    unit_type = forms.ModelChoiceField(UnitType.unscoped.none(), label="Daire tipi", required=False, empty_label="—")
 
     def __init__(self, *args, site, **kwargs):
         super().__init__(*args, **kwargs)
@@ -104,7 +104,7 @@ class BulkUnitForm(forms.Form):
             if last < first:
                 raise forms.ValidationError("Son no, ilk nodan küçük olamaz.")
             if last - first >= 500:
-                raise forms.ValidationError("Tek seferde en fazla 500 bölüm açılabilir.")
+                raise forms.ValidationError("Tek seferde en fazla 500 daire açılabilir.")
             existing = set(
                 Unit.objects.filter(site=self.site, block=data.get("block")).values_list("number", flat=True)
             )
