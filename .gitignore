@@ -30,3 +30,9 @@ data/
 
 # Belgeler yalnızca yerelde tutulur
 docs/
+
+# Çalışma notları ve araç ayarları yalnızca yerelde tutulur
+CLAUDE.md
+CLAUDE.local.md
+AGENTS.md
+.claude/
