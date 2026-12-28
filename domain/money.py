@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import re
-from decimal import Decimal
 from fractions import Fraction
 
 _AMOUNT_RE = re.compile(r"^\d{1,3}(\.\d{3})*(,\d{1,2})?$|^\d+(,\d{1,2})?$|^\d+(\.\d{1,2})?$")
@@ -46,10 +45,3 @@ def round_half_up(value: Fraction) -> int:
     if 2 * r >= value.denominator:
         q += 1
     return -q if value < 0 else q
-
-
-def to_fraction(value: Decimal | int | str) -> Fraction:
-    """Decimal/int/str değeri kesin kesre çevirir (float kabul edilmez)."""
-    if isinstance(value, float):
-        raise TypeError("Para ve oran hesabında float kullanılmaz.")
-    return Fraction(Decimal(value)) if not isinstance(value, int) else Fraction(value)

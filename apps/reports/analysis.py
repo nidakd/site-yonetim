@@ -9,13 +9,12 @@ from django.db.models import F, Sum
 from django.db.models.functions import TruncMonth
 from django.urls import reverse
 
-from apps.billing.models import Charge
 from apps.ledger.models import Account, JournalEntry, JournalLine
 from apps.payments.models import Payment
 from apps.property.models import Block, Unit
 from domain.calendar import add_months
 
-from .figures import NOT_OPENING, Rate, due_rates, open_debts, total
+from .figures import Rate, due_rates, open_debts, total
 
 AGING = (("0–30 gün", 0, 30), ("31–60 gün", 31, 60), ("61–90 gün", 61, 90), ("90 günden eski", 91, None))
 
@@ -169,7 +168,3 @@ def recent_entries(site, limit: int = 8) -> list[dict]:
             }
         )
     return rows
-
-
-def has_charges(site) -> bool:
-    return Charge.objects.filter(NOT_OPENING, site=site).exists()

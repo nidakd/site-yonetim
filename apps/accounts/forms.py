@@ -1,6 +1,9 @@
 from django import forms
 from django.contrib.auth.forms import SetPasswordForm as DjangoSetPasswordForm
 
+# Django'nun kendi açıklaması "parola" der; uygulamanın dili "şifre".
+PASSWORD_HELP = "En az 10 karakter. Yalnızca rakamlardan oluşmasın; adınız ya da çok bilinen bir şifre olmasın."
+
 
 class LoginForm(forms.Form):
     email = forms.EmailField(
@@ -36,5 +39,6 @@ class SetPasswordForm(DjangoSetPasswordForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["new_password1"].label = "Yeni şifre"
+        self.fields["new_password1"].help_text = PASSWORD_HELP
         self.fields["new_password2"].label = "Yeni şifre (tekrar)"
         self.fields["new_password2"].help_text = ""

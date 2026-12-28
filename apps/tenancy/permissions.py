@@ -102,9 +102,3 @@ def site_view(perm: str = "site.view"):
         return wrapper
 
     return decorator
-
-
-def require(request, perm: str, site_id: int | None = None) -> None:
-    """Görünüm içinde ek yetki kontrolü (ör. aynı sayfada okuma serbest, yazma yetkili)."""
-    if not has_perm(request, perm, site_id):
-        raise PermissionDenied

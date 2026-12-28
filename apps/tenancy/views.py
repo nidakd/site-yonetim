@@ -9,7 +9,7 @@ from apps.audit.services import record
 
 from .forms import SiteForm
 from .middleware import SESSION_KEY
-from .models import Site
+from .models import Organization, Site
 from .permissions import has_perm, panel_view
 
 
@@ -30,7 +30,10 @@ def dashboard(request):
 
 @panel_view("site.create")
 def site_create(request):
-    form = SiteForm(request.POST or None)
+    # Tek apartman kaydında yönetimin adı çoğunlukla binanın adıdır; aynı şey ikinci kez yazdırılmaz.
+    org = request.organization
+    single = org.kind == Organization.Kind.SINGLE_SITE and not Site.objects.exists()
+    form = SiteForm(request.POST or None, initial={"name": org.name} if single else None)
     if request.method == "POST" and form.is_valid():
         with transaction.atomic():
             site = form.save()

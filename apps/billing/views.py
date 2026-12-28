@@ -60,11 +60,14 @@ def batch_list(request, site):
 def batch_create(request, site):
     services.setup_site(site)
     today = timezone.localdate()
-    initial = {"period": today.replace(day=1), "due_date": today.replace(day=min(10, 28)), "method": "per_unit"}
-    # Listenin başındaki tür "Devreden borç" olabilir; sihirbaz en sık yapılan işle, aidatla açılır.
-    initial["charge_type"] = ChargeType.objects.filter(site=site, is_active=True, apply_agreements=True).first()
+    # Listenin başındaki tür "Devreden borç" olabilir; form en sık yapılan işle, aidatla açılır.
+    initial = {"charge_type": ChargeType.objects.filter(site=site, is_active=True, apply_agreements=True).first()}
     if request.GET.get("bolum"):
-        initial.update(scope="unit", unit=request.GET["bolum"])
+        month = today.replace(day=1)
+        initial |= {"period": month, "due_date": month.replace(day=10), "method": "per_unit"}
+        initial |= {"scope": "unit", "unit": request.GET["bolum"]}
+    else:
+        initial |= services.suggested_dues(site, today)
     form = BatchForm(request.POST or None, site=site, initial=initial)
     if request.method == "POST" and form.is_valid():
         with transaction.atomic():
