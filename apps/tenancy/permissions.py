@@ -54,6 +54,13 @@ def has_perm(request, perm: str, site_id: int | None = None) -> bool:
     return bool(roles & PERMISSIONS[perm])
 
 
+def limited_site_ids(request) -> set[int] | None:
+    """Kullanıcı yalnızca belirli sitelerde yetkiliyse o siteler; kuruluş geneli üyeyse None (sınır yok)."""
+    if any(m.site_id is None for m in request.memberships):
+        return None
+    return {m.site_id for m in request.memberships}
+
+
 def panel_view(perm: str = "org.view"):
     """Panel görünümleri için: giriş + (gerekiyorsa) 2FA + aktif kuruluş + yetki."""
 

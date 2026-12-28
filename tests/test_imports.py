@@ -208,8 +208,9 @@ def test_safe_text_neutralises_formulas():
 
 def test_template_has_expected_sheets():
     wb = load_workbook(BytesIO(setup.build_template()))
-    assert wb.sheetnames == ["Bölümler", "Açılış bakiyeleri", "Açıklamalar"]
-    assert [c.value for c in wb["Bölümler"][1]] == UNIT_HEAD
+    assert wb.sheetnames == ["Daireler", "Açılış bakiyeleri", "Açıklamalar"]
+    renamed = {"Bölüm No": "Daire No", "Bölüm tipi": "Daire tipi"}  # diğer testler eski başlıkların da okunduğunu sınar
+    assert [c.value for c in wb["Daireler"][1]] == [renamed.get(h, h) for h in UNIT_HEAD]
 
 
 def test_template_round_trip_parses_without_errors():
@@ -317,7 +318,7 @@ def test_openings_need_open_period_and_date(site):
         "açılış tarihini" in i.message
         for i in setup.plan(site, payload, {**OPTIONS, "opening_date": None}).issues.items
     )
-    ledger.lock_period(site, date(2026, 12, 31), None)
+    ledger.lock_period(site, date(2026, 11, 30), None)
     assert any("kilitli" in i.message for i in setup.plan(site, payload, OPTIONS).issues.items)
 
 

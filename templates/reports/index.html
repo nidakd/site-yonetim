@@ -1,0 +1,19 @@
+{% extends "layouts/site.html" %}
+{% block title %}Raporlar · {{ site.name }}{% endblock %}
+{% block page_title %}Raporlar{% endblock %}
+{% block page_subtitle %}Bütün rakamlar deftere işlenmiş kayıtlardan hesaplanır.{% endblock %}
+{% block content %}
+<ul class="card divide-y divide-line">
+  <li><a class="block px-5 py-4 hover:bg-gray-50" href="{% url 'reports:month_end' site.pk %}"><span class="font-semibold text-brand-700">Ay sonu</span><span class="mt-0.5 block text-sm text-muted">Ayın eksik kalan işleri ve raporları tek sayfada; ay buradan kapatılır.</span></a></li>
+  <li><a class="block px-5 py-4 hover:bg-gray-50" href="{% url 'reports:building' site.pk %}"><span class="font-semibold text-brand-700">Bina raporu</span><span class="mt-0.5 block text-sm text-muted">Sakin grubuna atmak için: blok blok borç ve tahsilat oranı. Ad ve daire no içermez. Resim ya da PDF olarak iner.</span></a></li>
+  <li><a class="block px-5 py-4 hover:bg-gray-50" href="{% url 'reports:debts' site.pk %}"><span class="font-semibold text-brand-700">Kişi bazlı borç ve mesaj</span><span class="mt-0.5 block text-sm text-muted">Yalnızca yönetim için: kim, neden, ne kadar borçlu. PDF ya da Excel olarak iner; seçilen kişilere gönderilecek mesajı hazırlar.</span></a></li>
+  <li><a class="block px-5 py-4 hover:bg-gray-50" href="{% url 'reports:monthly' site.pk %}"><span class="font-semibold text-brand-700">Aylık yönetim raporu</span><span class="mt-0.5 block text-sm text-muted">Ayın tahsilatı, gelir ve gideri, kasa hareketi tek sayfada. Yazdırılır ya da Excel olarak indirilir.</span></a></li>
+  <li><a class="block px-5 py-4 hover:bg-gray-50" href="{% url 'reports:yearly' site.pk %}"><span class="font-semibold text-brand-700">Yıl sonu raporu</span><span class="mt-0.5 block text-sm text-muted">On iki ayın geliri ve gideri, kasa açılış ve kapanışı, yeni yıla devreden borçlar. PDF ya da Excel olarak iner.</span></a></li>
+  <li><a class="block px-5 py-4 hover:bg-gray-50" href="{% url 'reports:aging' site.pk %}"><span class="font-semibold text-brand-700">Borç yaşlandırma</span><span class="mt-0.5 block text-sm text-muted">Hangi dairenin borcu kaç gündür ödenmedi.</span></a></li>
+  <li><a class="block px-5 py-4 hover:bg-gray-50" href="{% url 'reports:collection' site.pk %}"><span class="font-semibold text-brand-700">Aylık tahsilat</span><span class="mt-0.5 block text-sm text-muted">On iki ayın borcu, ödenen kısmı ve tahsilat oranı.</span></a></li>
+  <li><a class="block px-5 py-4 hover:bg-gray-50" href="{% url 'reports:income' site.pk %}"><span class="font-semibold text-brand-700">Gelir ve gider</span><span class="mt-0.5 block text-sm text-muted">On iki ayın geliri ve gideri, hesap hesap.</span></a></li>
+  <li><a class="block px-5 py-4 hover:bg-gray-50" href="{% url 'heating:season' site.pk %}"><span class="font-semibold text-brand-700">Yakıt sezonu</span><span class="mt-0.5 block text-sm text-muted">Yakıt gideri, borçlandırılan, toplanan ve önceki sezonla karşılaştırma.</span></a></li>
+  <li><a class="block px-5 py-4 hover:bg-gray-50" href="{% url 'ledger:trial_balance' site.pk %}"><span class="font-semibold text-brand-700">Mizan</span><span class="mt-0.5 block text-sm text-muted">Bütün hesapların borç, alacak ve bakiyesi.</span></a></li>
+  <li><a class="block px-5 py-4 hover:bg-gray-50" href="{% url 'ledger:journal' site.pk %}"><span class="font-semibold text-brand-700">Yevmiye defteri</span><span class="mt-0.5 block text-sm text-muted">Her işlemin çift taraflı kaydı, tarih sırasıyla.</span></a></li>
+</ul>
+{% endblock %}

@@ -25,34 +25,60 @@
   </ol>
 </section>
 {% endif %}
-{% if summary %}
-<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-  <div class="card card-body"><p class="stat-label">Bağımsız bölüm</p><p class="stat-value">{{ summary.unit_count }}</p></div>
-  <div class="card card-body"><p class="stat-label">{{ summary.month|period }} tahakkuku</p><p class="stat-value">{{ summary.accrued|tl }}</p></div>
-  <div class="card card-body"><p class="stat-label">{{ summary.month|period }} tahsilatı</p><p class="stat-value">{{ summary.collected|tl }}</p></div>
-  <div class="card card-body"><p class="stat-label">Açık alacak</p><p class="stat-value {% if summary.receivable %}text-red-700{% endif %}">{{ summary.receivable|tl }}</p>
-    <p class="mt-1 text-xs text-muted">{{ summary.debtor_count }} borçlu bölüm{% if summary.advance %} · avans {{ summary.advance|tl }}{% endif %}</p></div>
-</div>
-<div class="mt-6 grid gap-6 lg:grid-cols-2">
-  <section class="card">
-    <div class="flex items-center justify-between border-b border-line px-5 py-3"><h2 class="font-semibold">Kasa ve banka</h2>
-      <a class="text-sm text-brand-700 hover:underline" href="{% url 'expenses:cash_bank' site.pk %}">Tümü</a></div>
-    <table class="data-table"><tbody>
-      {% for account, bal in summary.cash %}<tr><td><a class="hover:underline" href="{% url 'ledger:account_detail' site.pk account.pk %}">{{ account.name }}</a></td><td class="num">{{ bal|tl }}</td></tr>{% endfor %}
-      <tr><td class="font-semibold">Toplam</td><td class="num font-semibold">{{ summary.cash_total|tl }}</td></tr>
-    </tbody></table>
+{% if finance %}
+{% if not setup_steps %}
+<section class="card mb-6" aria-labelledby="yapilacaklar">
+  <h2 class="px-5 pt-4 pb-3 font-semibold" id="yapilacaklar">Bugün yapılacaklar</h2>
+  {% if todos %}
+  <ul class="divide-y divide-line border-t border-line">
+    {% for t in todos %}
+    <li class="flex flex-wrap items-center gap-x-4 gap-y-1 px-5 py-3">
+      <span class="{% if t.urgent %}badge-amber{% else %}badge-gray{% endif %} w-20 justify-center">{% if t.urgent %}Öncelikli{% else %}Sırada{% endif %}</span>
+      <div class="min-w-0 flex-1 basis-60"><p class="font-medium">{{ t.title }}</p><p class="text-sm text-muted">{{ t.detail }}</p></div>
+      <a class="text-sm font-semibold text-brand-700 hover:underline" href="{{ t.url }}">{{ t.action }}</a>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}<p class="border-t border-line px-5 py-4 text-sm text-muted">Bugün bekleyen iş yok.</p>{% endif %}
+</section>
+{% endif %}
+<dl class="card grid grid-cols-2 divide-line lg:grid-cols-4 lg:divide-x">
+  <div class="p-5"><dt class="stat-label">{{ month_name }} tahsilat oranı</dt>
+    <dd class="stat-value"><a class="hover:underline" href="{% url 'payments:payment_list' site.pk %}">{% if f.rate.percent is None %}—{% else %}%{{ f.rate.percent }}{% endif %}</a></dd>
+    <dd class="mt-1 text-xs text-muted">{% if f.rate.percent is None %}Bu ay vadesi gelen borç yok{% else %}Vadesi gelen {{ f.rate.due|tl }}, ödenen {{ f.rate.paid|tl }}{% endif %}</dd>
+    {% if f.rate_change is not None %}<dd class="text-xs text-muted">Geçen ay bugüne göre {% if f.rate_change > 0 %}{{ f.rate_change }} puan yüksek{% elif f.rate_change < 0 %}{{ f.rate_change|absval }} puan düşük{% else %}aynı{% endif %}</dd>{% endif %}</div>
+  <div class="p-5"><dt class="stat-label">Açık alacak</dt>
+    <dd class="stat-value"><a class="hover:underline" href="{% url 'reports:debtors' site.pk %}">{{ f.receivable|tl }}</a></dd>
+    <dd class="mt-1 text-xs text-muted">{{ f.debtors }} borçlu daire{% if f.advance %}, avans {{ f.advance|tl }}{% endif %}</dd>
+    <dd class="text-xs text-muted">{% include "tenancy/_change.html" with v=f.receivable_change %}</dd></div>
+  <div class="p-5"><dt class="stat-label">Kasa ve banka</dt>
+    <dd class="stat-value {% if f.cash < 0 %}text-red-700{% endif %}"><a class="hover:underline" href="{% url 'expenses:cash_bank' site.pk %}">{{ f.cash|tl }}</a></dd>
+    <dd class="mt-1 text-xs text-muted">{% include "tenancy/_change.html" with v=f.cash_change %}</dd></div>
+  <div class="p-5"><dt class="stat-label">Bekleyen fatura</dt>
+    <dd class="stat-value"><a class="hover:underline" href="{% url 'expenses:bill_list' site.pk %}">{{ f.payable|tl }}</a></dd>
+    <dd class="mt-1 text-xs text-muted">{{ f.open_bill_count }} fatura</dd>
+    <dd class="text-xs text-muted">{% include "tenancy/_change.html" with v=f.payable_change %}</dd></div>
+</dl>
+{% if flow_chart %}
+<div class="mt-6 grid gap-6 xl:grid-cols-2">
+  {% include "components/chart.html" with chart=flow_chart %}
+  {% include "components/chart.html" with chart=result_chart %}
+  <div class="grid content-start gap-6">
+    {% include "components/chart.html" with chart=aging_chart %}
+    {% if block_chart %}{% include "components/chart.html" with chart=block_chart %}{% endif %}
+  </div>
+  {% include "components/chart.html" with chart=expense_chart %}
+  <section class="card overflow-x-auto xl:col-span-2">
+    <div class="flex items-center justify-between px-5 py-3"><h2 class="font-semibold">Son hareketler</h2>
+      <a class="text-sm text-brand-700 hover:underline" href="{% url 'ledger:journal' site.pk %}">Tümü</a></div>
+    <table class="data-table">
+      <thead><tr><th>Tarih</th><th>İşlem</th><th class="num">Tutar</th></tr></thead>
+      <tbody>{% for r in recent %}<tr><td class="whitespace-nowrap">{{ r.date|tr_date }}</td><td><a class="text-brand-700 hover:underline" href="{{ r.url }}">{{ r.text }}</a>{% if r.reversal %} <span class="badge-gray">Ters kayıt</span>{% endif %}</td><td class="num">{{ r.amount|tl }}</td></tr>{% endfor %}</tbody>
+    </table>
   </section>
-  <section class="card card-body">
-    <h2 class="section-title">Aylık iş akışı</h2>
-    <ol class="list-decimal space-y-2 pl-5 text-sm text-muted">
-      <li><a class="text-brand-700 hover:underline" href="{% url 'billing:batch_create' site.pk %}">Tahakkuk sihirbazı</a> ile ayın aidatını önizleyip onaylayın.</li>
-      <li>Gelen ödemeleri <a class="text-brand-700 hover:underline" href="{% url 'payments:payment_create' site.pk %}">tahsilat</a> olarak girin; borçlar otomatik kapanır, makbuz numarası verilir.</li>
-      <li>Faturaları <a class="text-brand-700 hover:underline" href="{% url 'expenses:expense_list' site.pk %}">gider</a> olarak kaydedin.</li>
-      <li><a class="text-brand-700 hover:underline" href="{% url 'reports:debtors' site.pk %}">Borçlular</a> listesini kontrol edin, ay sonunda <a class="text-brand-700 hover:underline" href="{% url 'ledger:settings' site.pk %}">dönemi kilitleyin</a>.</li>
-    </ol>
-  </section>
 </div>
+{% endif %}
 {% else %}
-<div class="card card-body"><p class="text-sm text-muted">Bu sitede mali bilgileri görme yetkiniz yok. <a class="text-brand-700 hover:underline" href="{% url 'property:unit_list' site.pk %}">Bölümler</a> sayfasından sakinleri görebilirsiniz.</p></div>
+<div class="card card-body"><p class="text-sm text-muted">Bu sitede mali bilgileri görme yetkiniz yok. <a class="text-brand-700 hover:underline" href="{% url 'property:unit_list' site.pk %}">Daireler</a> sayfasından sakinleri görebilirsiniz.</p></div>
 {% endif %}
 {% endblock %}

@@ -2,6 +2,7 @@ from django.contrib import messages
 from django.db import transaction
 from django.http import Http404, HttpResponseNotAllowed
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 
 from apps.audit.services import record
 
@@ -18,7 +19,12 @@ def dashboard(request):
         site_ids = {m.site_id for m in request.memberships if m.site_id}
         if not any(m.site_id is None for m in request.memberships):
             sites = sites.filter(pk__in=site_ids)
-    return render(request, "tenancy/dashboard.html", {"sites": sites})
+    from apps.reports.overview import organization_overview
+
+    sites = list(sites)
+    visible = {s.pk for s in sites if has_perm(request, "finance.view", s.pk)}
+    overview = organization_overview(sites, visible, today=timezone.localdate())
+    return render(request, "tenancy/dashboard.html", {"sites": sites, **overview})
 
 
 @panel_view("site.create")
@@ -43,7 +49,7 @@ def site_detail(request, site_id: int):
         raise Http404
     request.session["active_site_id"] = site.pk
     from apps.billing.services import setup_site
-    from apps.reports.services import site_summary
+    from apps.reports.overview import site_overview
 
     with transaction.atomic():
         setup_site(site)
@@ -54,8 +60,13 @@ def site_detail(request, site_id: int):
         {
             "site": site,
             "can_edit": has_perm(request, "site.update", site.pk),
-            "summary": site_summary(site) if finance else None,
+            "finance": finance,
             "setup_steps": _setup_steps(request, site),
+            **(
+                site_overview(site, today=timezone.localdate(), can_bill=has_perm(request, "billing.manage", site.pk))
+                if finance
+                else {}
+            ),
         },
     )
 

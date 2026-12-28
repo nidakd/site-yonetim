@@ -4,7 +4,7 @@
 {% block page_title %}{% if payment.is_opening %}Açılış avansı{% else %}Makbuz {{ payment.receipt_no }}{% endif %}{% if payment.status == 'cancelled' %} <span class="badge-gray align-middle">İptal</span>{% endif %}{% endblock %}
 {% block page_subtitle %}{{ payment.unit.label }} · {{ payment.date|tr_date }} · {{ payment.get_channel_display }} · {{ payment.account.name }}{% endblock %}
 {% block page_actions %}{% if not payment.is_opening %}<a class="btn-secondary" href="{% url 'payments:receipt' site.pk payment.pk %}" target="_blank">Makbuzu yazdır</a>{% endif %}
-<a class="btn-ghost" href="{% url 'property:unit_detail' site.pk payment.unit_id %}">Bölüme git</a>{% endblock %}
+<a class="btn-ghost" href="{% url 'property:unit_detail' site.pk payment.unit_id %}">Daireye git</a>{% endblock %}
 {% block content %}
 <div class="grid gap-4 sm:grid-cols-3">
   <div class="card card-body"><p class="stat-label">Tutar</p><p class="stat-value">{{ payment.amount|tl }}</p></div>
@@ -27,9 +27,20 @@
 {% if payment.status == 'cancelled' %}
 <div class="alert-warning mt-4">İptal: {{ payment.cancelled_at|date:"d.m.Y H:i" }} · {{ payment.cancelled_by.full_name }} · {{ payment.cancel_reason }}</div>
 {% elif can_manage %}
+{% if choices %}
+<details class="card card-body mt-6 max-w-xl">
+  <summary class="cursor-pointer font-medium">Ödemeyi başka borca say</summary>
+  <p class="mt-2 text-sm text-muted">Örneğin aidata sayılan ödemeyi yakıta geçirmek için. Tutar önce işaretlediğiniz borçlara, artarsa en eski borca sayılır. Makbuz ve kasa değişmez.</p>
+  <form method="post" action="{% url 'payments:payment_reallocate' site.pk payment.pk %}" class="mt-4 space-y-3">{% csrf_token %}
+    <div class="divide-y divide-line rounded-lg ring-1 ring-line">{% for c in choices %}
+      <label class="flex items-center gap-3 px-3 py-2 text-sm"><input type="checkbox" name="preferred" value="{{ c.pk }}"{% if c.mine %} checked{% endif %}>
+        <span class="grow">{{ c.description }}{% if c.mine %} <span class="text-xs text-muted">şu an {{ c.mine|tl }} buraya sayılı</span>{% endif %}</span><span class="whitespace-nowrap tabular-nums">{{ c.room|tl }}</span></label>{% endfor %}
+    </div><button class="btn-secondary">Yeniden say</button></form>
+</details>
+{% endif %}
 <details class="card card-body mt-6 max-w-xl">
   <summary class="cursor-pointer font-medium text-red-700">Tahsilatı iptal et</summary>
-  <p class="mt-2 text-sm text-muted">Geri dönen EFT, yanlış bölüme giriş gibi durumlar için. Eşleşmeler geri alınır, borçlar yeniden açılır, kasa/banka bakiyesi düşer. Makbuz numarası "iptal" olarak kalır.</p>
+  <p class="mt-2 text-sm text-muted">Geri dönen EFT, yanlış daireye giriş gibi durumlar için. Eşleşmeler geri alınır, borçlar yeniden açılır, kasa/banka bakiyesi düşer. Makbuz numarası "iptal" olarak kalır.</p>
   <form method="post" action="{% url 'payments:payment_cancel' site.pk payment.pk %}" class="mt-4 flex flex-wrap items-end gap-2">{% csrf_token %}
     <div class="grow">{% include "components/field.html" with field=cancel_form.reason %}</div><button class="btn-danger">İptal et</button></form>
 </details>

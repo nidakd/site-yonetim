@@ -11,14 +11,15 @@
 </form>
 <div class="card overflow-x-auto">
   <table class="data-table">
-    <thead><tr><th>Ad soyad</th><th>Telefon</th><th>Bölümler</th></tr></thead>
+    <thead><tr><th>Ad soyad</th><th>Telefon</th><th>Daireler</th></tr></thead>
     <tbody>
-    {% for r in rows %}
+    {% for r in listing.page %}
       <tr><td class="font-medium"><a class="text-brand-700 hover:underline" href="{% url 'people:person_detail' site.pk r.person.pk %}">{{ r.person.full_name }}</a></td>
         <td>{% if r.person.phone %}<a href="tel:{{ r.person.phone }}">{{ r.person.phone }}</a>{% else %}—{% endif %}</td>
         <td>{% for o in r.current %}<span class="block">{{ o.unit.label }} <span class="text-xs text-muted">{{ o.get_relation_display }}</span></span>{% empty %}<span class="text-muted">{% if r.past %}Ayrıldı{% else %}Daireye bağlı değil{% endif %}</span>{% endfor %}</td></tr>
-    {% empty %}<tr><td colspan="3" class="py-10 text-center text-muted">Henüz kişi yok. <a class="text-brand-700 hover:underline" href="{% url 'people:person_create' site.pk %}">Yeni kişi ekleyin</a> ya da daire eklerken malik/kiracıyı girin.</td></tr>{% endfor %}
+    {% empty %}<tr><td colspan="3" class="py-10 text-center text-muted">{% if q %}Aramaya uyan kişi yok.{% else %}Henüz kişi yok. <a class="text-brand-700 hover:underline" href="{% url 'people:person_create' site.pk %}">Yeni kişi ekleyin</a> ya da daire eklerken malik/kiracıyı girin.{% endif %}</td></tr>{% endfor %}
     </tbody>
   </table>
 </div>
+{% include "components/pager.html" %}
 {% endblock %}

@@ -19,11 +19,11 @@ class UploadForm(forms.Form):
     start_date = forms.DateField(
         label="Malik/kiracı başlangıç tarihi",
         widget=DateInput(),
-        help_text="Dosyadaki kişilerin bölümle ilişkisi bu tarihten başlar. Sonradan bölüm sayfasından değişebilir.",
+        help_text="Dosyadaki kişilerin daireyle ilişkisi bu tarihten başlar. Sonradan daire sayfasından değişebilir.",
     )
     lock = forms.BooleanField(label="Açılış tarihine kadar olan dönemi kilitle", required=False, initial=True)
     unit_column = forms.CharField(
-        label="Bölüm numarası sütununun başlığı", max_length=60, required=False, initial="Daire No"
+        label="Daire numarası sütununun başlığı", max_length=60, required=False, initial="Daire No"
     )
     first_month = MonthField(
         label="İlk ay sütunu", required=False, help_text="Ay başlıklarında yıl yoksa (yalnızca 'Ocak') gerekli."
@@ -50,7 +50,7 @@ class UploadForm(forms.Form):
     monthly_fee = MoneyField(
         label="Aylık aidat",
         required=False,
-        help_text="Bölüm tipinin aidatı girilmemiş bölümler için kullanılır.",
+        help_text="Daire tipinin aidatı girilmemiş daireler için kullanılır.",
     )
 
     def __init__(self, *args, **kwargs):

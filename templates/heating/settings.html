@@ -1,0 +1,14 @@
+{% extends "layouts/site.html" %}
+{% block title %}Yakıt ayarları{% endblock %}
+{% block page_title %}Yakıt ayarları{% endblock %}
+{% block content %}
+<form method="post" class="card max-w-2xl" novalidate>{% csrf_token %}
+  <div class="card-body space-y-5">
+    {% include "components/form_errors.html" %}
+    <div class="grid gap-4 sm:grid-cols-2">{% include "components/field.html" with field=form.fixed_percent %}{% include "components/field.html" with field=form.season_month %}</div>
+    <p class="help">Yönetmelik kullanım alanını esas alır; sistem dairenin kayıtlı brüt m² bilgisini kullanır. Dairelerinizin kapalı kullanım alanı farklıysa m² alanına onu yazın.</p>
+    <div class="grid gap-4 sm:grid-cols-2">{% include "components/field.html" with field=form.charge_type %}{% include "components/field.html" with field=form.expense_account %}</div>
+  </div>
+  <div class="flex justify-end gap-2 border-t border-line px-5 py-4 sm:px-6"><a class="btn-ghost" href="{% url 'heating:season' site.pk %}">Vazgeç</a><button class="btn-primary">Kaydet</button></div>
+</form>
+{% endblock %}

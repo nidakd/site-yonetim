@@ -7,7 +7,7 @@
 {% block content %}
 <div class="card overflow-x-auto">
   <table class="data-table">
-    <thead><tr><th>Bölüm</th><th>İlişki</th><th>Başlangıç</th><th>Bitiş</th><th>Borç sorumlusu</th></tr></thead>
+    <thead><tr><th>Daire</th><th>İlişki</th><th>Başlangıç</th><th>Bitiş</th><th>Borç sorumlusu</th></tr></thead>
     <tbody>
     {% for o in occupancies %}
       <tr><td>{% if o.unit.site_id == site.pk %}<a class="text-brand-700 hover:underline" href="{% url 'property:unit_detail' site.pk o.unit_id %}">{{ o.unit.label }}</a>{% else %}{{ o.unit.label }} <span class="text-xs text-muted">(başka site)</span>{% endif %}</td>
@@ -29,7 +29,7 @@
   <form method="post" action="{% url 'people:person_anonymize' site.pk person.pk %}" class="mt-4 space-y-3">{% csrf_token %}
     <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="confirm" value="1" class="size-4 rounded border-line accent-brand-600"> Geri alınamayacağını biliyorum</label>
     <button class="btn-danger">Anonimleştir</button></form>
-  {% else %}<p class="mt-2 text-sm text-muted">Önce kişinin tüm bölüm ilişkilerini sonlandırın (bitiş tarihi bugünden önce olmalı).</p>{% endif %}
+  {% else %}<p class="mt-2 text-sm text-muted">Önce kişinin tüm daire ilişkilerini sonlandırın (bitiş tarihi bugünden önce olmalı).</p>{% endif %}
 </details>
 {% endif %}
 {% endblock %}

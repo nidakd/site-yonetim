@@ -1,18 +1,20 @@
 from django.contrib import messages
 from django.db import transaction
-from django.db.models import Prefetch, Q
+from django.db.models import Prefetch
 from django.http import HttpResponseNotAllowed
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 
 from apps.audit.services import record
+from apps.core.listing import Listing, choice, number, search_text
 from apps.core.utils import changes, snapshot
 from apps.people.models import Occupancy, active_on
 from apps.tenancy.permissions import site_view
 
 from .forms import BlockCreateForm, BlockForm, BulkUnitForm, UnitForm, UnitTypeForm, UnitWithPeopleForm
 from .models import Block, Unit, UnitType
+from .search import block_filter, matching_units
 
 
 def units_with_people(site, *, archived=False):
@@ -29,29 +31,50 @@ def units_with_people(site, *, archived=False):
 def unit_list(request, site):
     archived = request.GET.get("arsiv") == "1"
     units = units_with_people(site, archived=archived)
-    block_id = request.GET.get("blok")
-    if block_id and block_id.isdigit():
-        units = units.filter(block_id=int(block_id))
-    q = request.GET.get("q", "").strip()
+    block_id = number(request, "blok")
+    if block_id:
+        units = units.filter(block_id=block_id)
+    q = search_text(request)
     if q:
-        today = timezone.localdate()
-        person_match = Occupancy.objects.filter(active_on(today)).filter(
-            Q(person__first_name__icontains=q) | Q(person__last_name__icontains=q) | Q(person__phone__icontains=q)
-        )
-        units = units.filter(Q(number__iexact=q) | Q(pk__in=person_match.values("unit_id")))
+        units = units.filter(pk__in=matching_units(site, q))
     from apps.reports.services import unit_balances
+    from apps.tenancy.permissions import has_perm
 
+    finance = has_perm(request, "finance.view", site.pk)
+    status = choice(request, "bakiye", {"borclu", "avansli"}) if finance else ""
     units = list(units)
-    balances = unit_balances(site, [u.pk for u in units])
+    balances = unit_balances(site) if finance else {}
     for u in units:
         u.balance = balances.get(u.pk, 0)
+    if status:
+        units = [u for u in units if (u.balance > 0 if status == "borclu" else u.balance < 0)]
+    listing = Listing(request, units, sorts={"bakiye": lambda u: u.balance} if finance else {}, size=100)
+    filters = [
+        block_filter(site, block_id),
+        {
+            "name": "bakiye",
+            "label": "Bakiye",
+            "value": status,
+            "options": [("", "Tümü"), ("borclu", "Borçlu"), ("avansli", "Avanslı")],
+        }
+        if finance
+        else None,
+        {
+            "name": "arsiv",
+            "label": "Durum",
+            "value": "1" if archived else "",
+            "options": [("", "Aktif"), ("1", "Arşiv")],
+        },
+    ]
     return render(
         request,
         "property/unit_list.html",
         {
             "site": site,
-            "units": units,
-            "blocks": Block.objects.filter(site=site),
+            "listing": listing,
+            "finance": finance,
+            "filters": [f for f in filters if f],
+            "filtered": bool(q or block_id or status or archived),
             "q": q,
             "block_id": block_id,
             "archived": archived,
@@ -120,7 +143,7 @@ def unit_bulk_create(request, site):
                 site_id=site.pk,
             )
         messages.success(
-            request, f"{count} bölüm eklendi. Arsa payı ve m² bilgilerini bölüm sayfasından girebilirsiniz."
+            request, f"{count} daire eklendi. Arsa payı ve m² bilgilerini daire sayfasından girebilirsiniz."
         )
         return redirect("property:unit_list", site_id=site.pk)
     return render(request, "property/unit_bulk_form.html", {"site": site, "form": form})
@@ -132,7 +155,9 @@ def unit_detail(request, site, unit_id: int):
     occupancies = unit.occupancies.select_related("person").order_by("end_date", "-start_date")
     today = timezone.localdate()
     from apps.billing.models import DuesAgreement
+    from apps.heating.services import unit_history
     from apps.reports.services import unit_open_charges, unit_statement
+    from apps.tenancy.permissions import has_perm
 
     return render(
         request,
@@ -146,6 +171,7 @@ def unit_detail(request, site, unit_id: int):
             "open_charges": unit_open_charges(unit),
             "statement": unit_statement(unit, limit=12),
             "today": today,
+            "fuel": unit_history(unit, limit=14) if has_perm(request, "finance.view", site.pk) else [],
             "notifications": unit.notifications.select_related("created_by")[:5],
         },
     )
@@ -161,7 +187,7 @@ def unit_update(request, site, unit_id: int):
         with transaction.atomic():
             unit = form.save()
             record("unit.updated", unit, changes(before, snapshot(unit, fields)), site_id=site.pk)
-        messages.success(request, "Bölüm güncellendi.")
+        messages.success(request, "Daire güncellendi.")
         return redirect("property:unit_detail", site_id=site.pk, unit_id=unit.pk)
     return render(request, "property/unit_form.html", {"site": site, "form": form, "title": f"{unit.label} · düzenle"})
 
@@ -171,11 +197,17 @@ def unit_archive(request, site, unit_id: int):
     if request.method != "POST":
         return HttpResponseNotAllowed(["POST"])
     unit = get_object_or_404(Unit, pk=unit_id, site=site)
+    from apps.reports.services import unit_balances
+
+    if not unit.is_archived and unit_balances(site, [unit.pk]).get(unit.pk):
+        # Arşivli daireye tahsilat girilemez; borcu ya da avansı arşivde sıkışıp kalırdı.
+        messages.error(request, "Dairenin borcu ya da avansı var. Önce hesabı kapatın, sonra arşivleyin.")
+        return redirect("property:unit_detail", site_id=site.pk, unit_id=unit.pk)
     with transaction.atomic():
         unit.is_archived = not unit.is_archived
         unit.save(update_fields=["is_archived", "updated_at"])
         record("unit.archived" if unit.is_archived else "unit.restored", unit, site_id=site.pk)
-    messages.success(request, "Bölüm arşivlendi." if unit.is_archived else "Bölüm arşivden çıkarıldı.")
+    messages.success(request, "Daire arşivlendi." if unit.is_archived else "Daire arşivden çıkarıldı.")
     return redirect("property:unit_detail", site_id=site.pk, unit_id=unit.pk)
 
 
@@ -236,7 +268,7 @@ def block_list(request, site):
 
 @site_view()
 def structure(request, site):
-    """Daire (bölüm) tipleri ve tipe göre aylık aidat."""
+    """Daire tipleri ve tipe göre aylık aidat."""
     from apps.tenancy.permissions import has_perm
 
     can_manage = has_perm(request, "property.manage", site.pk)

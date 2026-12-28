@@ -26,7 +26,7 @@ class SheetError(ValueError):
 @dataclass
 class Issue:
     level: str  # "error" | "warning" | "info"
-    where: str  # "Bölümler!B5" ya da "Bölümler satır 5"
+    where: str  # "Daireler!B5" ya da "Daireler satır 5"
     message: str
 
     def as_dict(self) -> dict:

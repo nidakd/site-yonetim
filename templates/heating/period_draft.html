@@ -1,0 +1,53 @@
+{% extends "layouts/site.html" %}
+{% load ui %}
+{% block title %}{{ period }}{% endblock %}
+{% block crumb_extra %} <span class="text-sm text-muted">/</span> <a class="text-sm text-muted hover:underline" href="{% url 'heating:season' site.pk %}">Yakıt</a>{% endblock %}
+{% block page_title %}{{ period }}{% endblock %}
+{% block page_subtitle %}<span class="badge-amber">Taslak</span> {% if metered %}Okumaları girin{% else %}Daire tutarlarını girin{% endif %}, sonra önizleyin.{% endblock %}
+{% block page_actions %}{% include "heating/_draft_actions.html" %}{% endblock %}
+{% block content %}
+{% include "heating/_facts.html" %}
+{% if can_manage %}
+<details class="card mb-6">
+  <summary class="cursor-pointer px-5 py-4 font-semibold">Excel'den yapıştır</summary>
+  <form method="post" action="{% url 'heating:period_paste' site.pk period.pk %}" class="space-y-3 border-t border-line p-5">{% csrf_token %}
+    <label class="label" for="liste">Excel'de seçip kopyaladığınız sütunlar</label>
+    <textarea class="input font-mono" id="liste" name="liste" rows="6" required placeholder="{% if metered %}A-1&#9;1250&#9;1384,5{% else %}A-1&#9;1.250,00{% endif %}"></textarea>
+    <p class="help">{% if metered %}Daire, ilk değer, son değer.{% else %}Daire, tutar.{% endif %} Daire adı “A-1”, “A Blok 1” gibi yazılabilir. Daire sütunu yoksa satırlar ekrandaki sırayla eşleşir. Bir satır bile okunamazsa hiçbiri kaydedilmez.</p>
+    <div class="flex justify-end"><button class="btn-secondary">Tabloya aktar</button></div>
+  </form>
+</details>
+{% endif %}
+{% if metered and missing %}<div class="alert-warning mb-4" role="status">{{ missing }} dairenin okuması eksik ya da hatalı. Her biri için okumayı girin ya da “Ne yapılsın?” sütunundan seçin; eksik okuma sıfır sayılmaz.</div>{% endif %}
+<form method="post" novalidate>{% csrf_token %}
+<div class="card overflow-x-auto">
+  <table class="data-table [&_td]:align-middle">
+    <thead><tr><th>Daire</th>{% if metered %}<th class="num">İlk değer</th><th class="num">Son değer</th><th class="num">Tüketim</th><th class="num">Geçen dönem</th><th>Ne yapılsın?</th>{% else %}<th class="num">Tutar (TL)</th>{% endif %}</tr></thead>
+    <tbody>
+    {% for r in result.rows %}
+    <tr {% if r.error or r.unresolved %}class="bg-amber-50/60"{% endif %}>
+      <td class="whitespace-nowrap font-medium">{{ r.unit.label }}{% if r.error %}<span class="block whitespace-normal text-xs font-normal text-red-700" role="alert">{{ r.error }}</span>{% endif %}</td>
+      {% if metered %}
+      <td class="num"><input class="input ml-auto w-28 py-1.5 text-right" inputmode="decimal" autocomplete="off" name="first_value_{{ r.unit.pk|stringformat:'d' }}" value="{% if r.raw %}{{ r.raw.first_value }}{% elif r.row.first_value is not None %}{{ r.row.first_value|quantity }}{% endif %}" aria-label="{{ r.unit.label }} ilk değer" {% if not can_manage %}disabled{% endif %}></td>
+      <td class="num"><input class="input ml-auto w-28 py-1.5 text-right" inputmode="decimal" autocomplete="off" name="last_value_{{ r.unit.pk|stringformat:'d' }}" value="{% if r.raw %}{{ r.raw.last_value }}{% elif r.row.last_value is not None %}{{ r.row.last_value|quantity }}{% endif %}" aria-label="{{ r.unit.label }} son değer" {% if not can_manage %}disabled{% endif %}></td>
+      <td class="num">{{ r.consumption|quantity }}{% if r.basis %}<span class="block text-xs text-muted">{{ r.basis_label }}</span>{% endif %}</td>
+      <td class="num text-muted">{{ r.previous|quantity }}</td>
+      <td class="min-w-56">{% if r.issue == 'missing' or r.issue == 'backwards' %}
+        <div x-data="{ c: '{{ r.row.resolution|escapejs }}' }">
+          <p class="mb-1 text-xs text-amber-800">{% if r.issue == 'missing' %}Okuma eksik{% else %}Son değer ilk değerden küçük{% endif %}</p>
+          <select class="input py-1.5" name="resolution_{{ r.unit.pk|stringformat:'d' }}" x-model="c" aria-label="{{ r.unit.label }} için ne yapılsın" {% if not can_manage %}disabled{% endif %}><option value="">Seçin</option>{% for value, label in resolutions %}<option value="{{ value }}" {% if r.row.resolution == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+          <input x-show="c === 'manual'" x-cloak class="input mt-1 py-1.5" inputmode="decimal" name="manual_consumption_{{ r.unit.pk|stringformat:'d' }}" value="{% if r.raw %}{{ r.raw.manual_consumption }}{% elif r.row.manual_consumption is not None %}{{ r.row.manual_consumption|quantity }}{% endif %}" placeholder="Tüketim" aria-label="{{ r.unit.label }} tüketim" {% if not can_manage %}disabled{% endif %}>
+        </div>
+        {% elif r.issue == 'unusual' %}<span class="badge-amber">Geçen aya göre çok farklı</span>{% endif %}</td>
+      {% else %}
+      <td class="num"><input class="input ml-auto w-36 py-1.5 text-right" inputmode="decimal" autocomplete="off" name="amount_{{ r.unit.pk|stringformat:'d' }}" value="{% if r.raw %}{{ r.raw.amount }}{% else %}{{ r.row.amount|tl_plain }}{% endif %}" aria-label="{{ r.unit.label }} tutar" {% if not can_manage %}disabled{% endif %}></td>
+      {% endif %}
+    </tr>
+    {% endfor %}
+    </tbody>
+    {% if not metered %}<tfoot><tr class="font-semibold"><td class="border-t border-line px-4 py-3">Kayıtlı toplam{% if result.difference and result.total %}<span class="block text-xs font-normal text-amber-800">Fatura ile fark {{ result.difference|absval|tl }}</span>{% endif %}</td><td class="num border-t border-line px-4 py-3">{{ result.total|tl }}</td></tr></tfoot>{% endif %}
+  </table>
+</div>
+{% if can_manage %}<div class="sticky bottom-16 mt-4 flex justify-end gap-2 lg:bottom-4"><button class="btn-secondary shadow-sm">Kaydet</button><button class="btn-primary shadow-sm" name="onizle" value="1">Kaydet ve önizle</button></div>{% endif %}
+</form>
+{% endblock %}

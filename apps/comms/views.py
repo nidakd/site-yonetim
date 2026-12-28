@@ -25,5 +25,5 @@ def send_statement(request, site, unit_id: int):
     elif len(ok) == len(sent):
         messages.success(request, f"Hesap ekstresi {len(ok)} kişiye e-postayla gönderildi.")
     else:
-        messages.error(request, f"{len(sent) - len(ok)} e-posta gönderilemedi; ayrıntı bölüm sayfasında.")
+        messages.error(request, f"{len(sent) - len(ok)} e-posta gönderilemedi; ayrıntı daire sayfasında.")
     return redirect("property:unit_detail", site_id=site.pk, unit_id=unit.pk)

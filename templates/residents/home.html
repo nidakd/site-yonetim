@@ -1,7 +1,7 @@
 {% extends "layouts/resident.html" %}
 {% load ui %}
-{% block title %}Bölümlerim{% endblock %}
-{% block page_title %}Bölümlerim{% endblock %}
+{% block title %}Dairelerim{% endblock %}
+{% block page_title %}Dairelerim{% endblock %}
 {% block page_subtitle %}{% if org_count > 1 %}<a class="text-brand-700 hover:underline" href="{% url 'residents:choose_org' %}">Başka bir yönetime geç</a>{% endif %}{% endblock %}
 {% block content %}
 <div class="grid gap-4 sm:grid-cols-2">
@@ -15,7 +15,7 @@
     <p class="mt-2 text-xs text-muted">Son ödeme: {% if c.last_payment %}{{ c.last_payment.date|tr_date }} · {{ c.last_payment.amount|tl }}{% else %}—{% endif %}</p>
   </a>
   {% empty %}
-  <div class="alert-info sm:col-span-2">Bu numarayla kayıtlı güncel bir bölüm görünmüyor.</div>
+  <div class="alert-info sm:col-span-2">Bu numarayla kayıtlı güncel bir daire görünmüyor.</div>
   {% endfor %}
 </div>
 {% for s in summaries %}

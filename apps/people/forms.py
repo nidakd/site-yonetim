@@ -21,7 +21,7 @@ class PersonForm(forms.ModelForm):
 
 
 class OccupancyForm(forms.ModelForm):
-    """Bölüme kişi bağlama: kayıtlı bir kişiyi seç ya da yeni kişi bilgilerini gir."""
+    """Daireye kişi bağlama: kayıtlı bir kişiyi seç ya da yeni kişi bilgilerini gir."""
 
     person = forms.ModelChoiceField(
         Person.unscoped.none(), label="Kayıtlı kişi", required=False, empty_label="— Yeni kişi ekle —"
@@ -38,9 +38,14 @@ class OccupancyForm(forms.ModelForm):
         fields = ["relation", "start_date", "share_percent", "is_liable", "receives_notifications"]
         widgets = {"start_date": DateInput()}
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, unit, site_ids: set[int] | None = None, **kwargs):
+        """site_ids: yalnızca bu sitelerin kişileri seçilebilir (None: kuruluşun tamamı)."""
         super().__init__(*args, **kwargs)
-        self.fields["person"].queryset = Person.objects.filter(is_anonymized=False)
+        self.unit = unit
+        people = Person.objects.filter(is_anonymized=False)
+        if site_ids is not None:
+            people = people.filter(occupancies__unit__site__in=site_ids).distinct()
+        self.fields["person"].queryset = people
         self.fields["person"].widget.attrs["x-model"] = "existing"
 
     def clean(self):
@@ -52,6 +57,10 @@ class OccupancyForm(forms.ModelForm):
             if phone and not is_valid_phone(phone):
                 self.add_error("phone", "Telefonu 05xx xxx xx xx biçiminde girin.")
             data["phone"] = phone
+        elif data.get("start_date") and data.get("relation"):
+            same = Occupancy.objects.filter(unit=self.unit, person=data["person"], relation=data["relation"])
+            if same.exclude(end_date__lt=data["start_date"]).exists():
+                raise forms.ValidationError("Bu kişi bu daireye aynı ilişkiyle zaten bağlı.")
         return data
 
 
@@ -68,7 +77,10 @@ class PersonCreateForm(PersonForm):
     class Meta(PersonForm.Meta):
         pass
 
-    def __init__(self, *args, site, **kwargs):
+    def __init__(self, *args, site, unit_required: bool = False, **kwargs):
         super().__init__(*args, **kwargs)
+        self.fields["unit"].required = unit_required
+        if unit_required:
+            self.fields["unit"].empty_label = "— Daire seçin —"
         self.fields["unit"].queryset = Unit.objects.filter(site=site, is_archived=False).select_related("block")
         self.fields["start_date"].hide_optional = True

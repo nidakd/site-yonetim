@@ -8,7 +8,7 @@ from apps.tenancy.models import TenantModel
 
 
 class Person(TenantModel):
-    """Kuruluş kapsamında kişi: bir kişi birden çok bölümde malik/kiracı olabilir.
+    """Kuruluş kapsamında kişi: bir kişi birden çok dairede malik/kiracı olabilir.
 
     TCKN bilinçli olarak yok (veri minimizasyonu, Plan §3.2). Kişi ilişkisi bitince
     "anonimleştir" ile iletişim bilgisi silinir; muhasebe kayıtları bozulmaz.
@@ -36,7 +36,7 @@ class Person(TenantModel):
 
 
 class Occupancy(TenantModel):
-    """Kişi ↔ bölüm ilişkisi; tarihli. Malik satışı, kiracı çıkışı bitiş tarihiyle kapanır."""
+    """Kişi ↔ daire ilişkisi; tarihli. Malik satışı, kiracı çıkışı bitiş tarihiyle kapanır."""
 
     class Relation(models.TextChoices):
         OWNER = "owner", "Malik"

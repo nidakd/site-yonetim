@@ -151,7 +151,7 @@ class Command(BaseCommand):
         cash = Account.objects.get(site=site, code="100")
         for i, unit in enumerate(units):
             if i % 5 == 3:
-                continue  # bazı bölümler hiç ödemedi
+                continue  # bazı daireler hiç ödemedi
             liable = unit.occupancies.filter(is_liable=True).first()
             amount = unit.unit_type.default_amount * (2 if i % 3 else 1)
             if i == 6:

@@ -1,0 +1,35 @@
+{% extends "layouts/site.html" %}
+{% load ui %}
+{% block title %}{{ name }} ay sonu · {{ site.name }}{% endblock %}
+{% block crumb_extra %} <span class="text-sm text-muted">/</span> <a class="text-sm text-muted hover:underline" href="{% url 'reports:index' site.pk %}">Raporlar</a>{% endblock %}
+{% block page_title %}{{ name }} ay sonu{% endblock %}
+{% block page_subtitle %}{% if close %}{% include "reports/_closed.html" %}{% elif unfinished %}Ay daha bitmedi; rakamlar değişebilir.{% else %}Önce eksikleri tamamlayın, sonra raporları açın.{% endif %}{% endblock %}
+{% block content %}
+{% include "reports/_month_form.html" with label="Ay" value=month %}
+{% if not close %}<section class="card mb-6" aria-labelledby="eksikler">
+  <h2 class="px-5 pt-4 pb-3 font-semibold" id="eksikler">Eksik işler</h2>
+  {% include "reports/_gaps.html" %}
+</section>{% endif %}
+<section class="card" aria-labelledby="raporlar">
+  <h2 class="px-5 pt-4 pb-3 font-semibold" id="raporlar">{{ name }} raporları</h2>
+  <ul class="divide-y divide-line border-t border-line">
+    <li><a class="block px-5 py-3 font-medium text-brand-700 hover:bg-gray-50" href="{% url 'reports:monthly' site.pk %}?ay={{ month|date:'Y-m' }}">Aylık yönetim raporu</a></li>
+    <li><a class="block px-5 py-3 font-medium text-brand-700 hover:bg-gray-50" href="{% url 'reports:building' site.pk %}?ay={{ month|date:'Y-m' }}">Bina raporu</a></li>
+    <li><a class="block px-5 py-3 font-medium text-brand-700 hover:bg-gray-50" href="{% url 'reports:debts' site.pk %}?ay={{ month|date:'Y-m' }}">Kişi bazlı borç ve mesaj{% if close %}<span class="block text-sm font-normal text-muted">Saklanmaz, her açılışta yeniden hesaplanır.</span>{% endif %}</a></li>
+  </ul>
+</section>
+{% if not close and not unfinished %}
+<section class="card card-body mt-6">
+  <h2 class="section-title">Ayı kapat</h2>
+  <p class="text-sm text-muted">İsteğe bağlı. Raporlar bugünkü haliyle saklanır, {{ last_day|tr_date }} ve öncesine kayıt girilemez.</p>
+  {% if can_close %}<a class="btn-secondary mt-4" href="{% url 'reports:month_close' site.pk %}?ay={{ month|date:'Y-m' }}">Ayı kapat</a>
+  {% else %}<p class="mt-2 text-sm text-muted">Ayı kuruluş yöneticisi ya da muhasebeci kapatabilir.</p>{% endif %}
+</section>
+{% endif %}
+{% if closed_months %}
+<section class="card card-body mt-6">
+  <h2 class="section-title">Kapatılan aylar</h2>
+  <ul class="flex flex-wrap gap-x-4 gap-y-2 text-sm">{% for m in closed_months %}<li><a class="text-brand-700 hover:underline" href="?ay={{ m|date:'Y-m' }}">{{ m|period }}</a></li>{% endfor %}</ul>
+</section>
+{% endif %}
+{% endblock %}

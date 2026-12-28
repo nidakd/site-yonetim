@@ -1,0 +1,65 @@
+{% extends "layouts/site.html" %}
+{% load ui %}
+{% block title %}Yakıt · {{ site.name }}{% endblock %}
+{% block page_title %}Yakıt{% endblock %}
+{% block page_subtitle %}{{ season.label }} sezonu{% endblock %}
+{% block page_actions %}{% if can_manage %}<a class="btn-primary" href="{% url 'heating:period_create' site.pk %}">{% include "components/icon.html" with name="plus" cls="h-4 w-4" %} Yeni dönem</a>
+<a class="btn-ghost" href="{% url 'heating:settings' site.pk %}">Ayarlar</a>{% endif %}{% endblock %}
+{% block content %}
+{% if seasons|length > 1 %}
+<nav class="mb-4 flex flex-wrap gap-2" aria-label="Sezonlar">{% for s in seasons %}
+  <a href="?sezon={{ s.start.year|stringformat:'d' }}" class="{% if s.start == season.start %}btn-primary{% else %}btn-secondary{% endif %} px-3 py-1.5"{% if s.start == season.start %} aria-current="page"{% endif %}>{{ s.label }}</a>{% endfor %}
+</nav>
+{% endif %}
+<dl class="card grid grid-cols-2 divide-line lg:grid-cols-4 lg:divide-x">
+  <div class="p-5"><dt class="stat-label">Yakıt gideri</dt><dd class="stat-value">{{ season.cost|tl }}</dd>
+    {% if comparison %}<dd class="mt-1 text-xs text-muted">Önceki sezonun aynı {{ comparison.months }} ayına göre {% if comparison.percent > 0 %}%{{ comparison.percent }} fazla{% elif comparison.percent < 0 %}%{{ comparison.percent|absval }} az{% else %}aynı{% endif %}</dd>{% endif %}</div>
+  <div class="p-5"><dt class="stat-label">Borçlandırılan</dt><dd class="stat-value">{{ season.charged|tl }}</dd>
+    {% if drafts %}<dd class="mt-1 text-xs text-amber-800">{{ drafts }} dönem taslakta, daha borçlandırılmadı</dd>{% endif %}</div>
+  <div class="p-5"><dt class="stat-label">Toplanan</dt><dd class="stat-value">{{ season.collected|tl }}</dd>
+    {% if season.rate is not None %}<dd class="mt-1 text-xs text-muted">Tahsilat oranı %{{ season.rate }}</dd>{% endif %}</div>
+  <div class="p-5"><dt class="stat-label">Kalan</dt><dd class="stat-value {% if season.remaining > 0 %}text-red-700{% endif %}">{{ season.remaining|tl }}</dd>
+    {% if season.debtors %}<dd class="mt-1 text-xs text-muted"><a class="hover:underline" href="#borclular">{{ season.debtors|length }} daire</a></dd>{% endif %}</div>
+</dl>
+
+<div class="mt-6 grid gap-6 {% if comparison_chart %}xl:grid-cols-2{% endif %}">
+  {% include "components/chart.html" with chart=monthly_chart %}
+  {% if comparison_chart %}{% include "components/chart.html" with chart=comparison_chart %}{% endif %}
+</div>
+
+<section class="card mt-6 overflow-x-auto">
+  <h2 class="px-5 py-3 font-semibold">Dönemler</h2>
+  <table class="data-table">
+    <thead><tr><th>Ay</th><th>Dağıtım</th><th class="num">Fatura</th><th class="num">Tüketim</th><th class="num">m³ fiyatı</th><th>Son ödeme</th><th>Durum</th></tr></thead>
+    <tbody>
+    {% for p in periods %}<tr class="hover:bg-gray-50">
+      <td class="whitespace-nowrap"><a class="font-medium text-brand-700 hover:underline" href="{% url 'heating:period_detail' site.pk p.pk %}">{{ p.period|period }}</a>{% if p.block %}<span class="block text-xs text-muted">{{ p.block.name }}</span>{% endif %}</td>
+      <td class="min-w-44">{{ p.get_method_display }}</td><td class="num">{{ p.amount|tl }}</td>
+      <td class="num">{% if p.consumption_m3 %}{{ p.consumption_m3|quantity }} m³{% else %}—{% endif %}</td>
+      <td class="num">{{ p.unit_price|tl }}</td><td class="whitespace-nowrap">{{ p.due_date|tr_date }}</td>
+      <td>{% include "heating/_status.html" with status=p.status %}</td></tr>
+    {% empty %}<tr><td colspan="7" class="py-10 text-center text-muted">Bu sezonda yakıt dönemi yok.{% if can_manage %} <a class="text-brand-700 hover:underline" href="{% url 'heating:period_create' site.pk %}">İlk dönemi açın</a>.{% endif %}</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</section>
+
+{% if season.blocks %}
+<div class="mt-6 grid items-start gap-6 xl:grid-cols-2">
+  <section class="card overflow-x-auto">
+    <h2 class="px-5 py-3 font-semibold">Bloklar</h2>
+    <table class="data-table">
+      <thead><tr><th>Blok</th><th class="num">Borçlandırılan</th><th class="num">Toplanan</th><th class="num">Kalan</th><th class="num">Oran</th></tr></thead>
+      <tbody>{% for b in season.blocks %}<tr><td class="whitespace-nowrap font-medium">{{ b.block.name|default:"Bloksuz" }}</td><td class="num">{{ b.charged|tl }}</td><td class="num">{{ b.paid|tl }}</td><td class="num">{{ b.remaining|tl }}</td><td class="num">%{{ b.rate }}</td></tr>{% endfor %}</tbody>
+    </table>
+  </section>
+  <section class="card overflow-x-auto" id="borclular">
+    <h2 class="px-5 py-3 font-semibold">Yakıt borcu olan daireler</h2>
+    <table class="data-table">
+      <thead><tr><th>Daire</th><th>En eski son ödeme</th><th class="num">Kalan</th></tr></thead>
+      <tbody>{% for d in season.debtors %}<tr><td class="whitespace-nowrap"><a class="font-medium text-brand-700 hover:underline" href="{% url 'property:unit_detail' site.pk d.unit.pk %}">{{ d.unit.label }}</a></td><td>{{ d.oldest|tr_date }}</td><td class="num font-semibold">{{ d.remaining|tl }}</td></tr>
+      {% empty %}<tr><td colspan="3" class="py-8 text-center text-muted">Bu sezonun yakıt borçları tamamen ödenmiş.</td></tr>{% endfor %}</tbody>
+    </table>
+  </section>
+</div>
+{% endif %}
+{% endblock %}

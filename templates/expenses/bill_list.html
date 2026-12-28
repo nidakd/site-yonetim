@@ -21,15 +21,12 @@
   </form>
 </details>
 {% endif %}
-<div class="mb-3 flex gap-2 text-sm">
-  <a href="?goster=acik" class="{% if show == 'acik' %}btn-primary{% else %}btn-secondary{% endif %} px-3 py-1.5">Ödenmemiş</a>
-  <a href="?goster=tumu" class="{% if show != 'acik' %}btn-primary{% else %}btn-secondary{% endif %} px-3 py-1.5">Tümü</a>
-</div>
+{% include "components/filters.html" with placeholder="Açıklama, tedarikçi ya da belge no" %}
 <div class="card overflow-x-auto">
   <table class="data-table">
-    <thead><tr><th>Fatura tarihi</th><th>Son ödeme</th><th>Açıklama</th><th>Kalem</th><th class="num">Tutar</th><th class="num">Kalan</th><th></th></tr></thead>
+    <thead><tr>{% sort_th listing "tarih" "Fatura tarihi" %}{% sort_th listing "vade" "Son ödeme" %}<th>Açıklama</th><th>Kalem</th>{% sort_th listing "tutar" "Tutar" "num" %}<th class="num">Kalan</th><th></th></tr></thead>
     <tbody>
-    {% for b in page %}
+    {% for b in listing.page %}
       <tr class="{% if b.status == 'cancelled' %}text-muted{% endif %}">
         <td class="whitespace-nowrap">{{ b.date|tr_date }}</td>
         <td class="whitespace-nowrap {% if b.is_open and b.due_date and b.due_date < today %}font-semibold text-red-700{% endif %}">{% if b.due_date %}{{ b.due_date|tr_date }}{% else %}—{% endif %}</td>
@@ -41,8 +38,9 @@
         <td class="num font-semibold">{% if b.status == 'valid' %}{{ b.remaining|tl }}{% else %}—{% endif %}</td>
         <td class="text-right">{% if can_manage and b.is_open %}<a class="btn-secondary px-3 py-1.5" href="{% url 'expenses:bill_detail' site.pk b.pk %}#ode">Öde</a>{% endif %}</td>
       </tr>
-    {% empty %}<tr><td colspan="7" class="py-10 text-center text-muted">{% if show == 'acik' %}Ödenmemiş fatura yok.{% else %}Henüz fatura yok.{% endif %}</td></tr>{% endfor %}
+    {% empty %}<tr><td colspan="7" class="py-10 text-center text-muted">{% if q %}Aramaya uyan fatura yok.{% elif show == 'geciken' %}Son ödemesi geçmiş fatura yok.{% elif show == 'acik' %}Ödenmemiş fatura yok.{% else %}Henüz fatura yok.{% endif %}</td></tr>{% endfor %}
     </tbody>
   </table>
 </div>
+{% include "components/pager.html" %}
 {% endblock %}

@@ -4,6 +4,7 @@ muhasebe kayıtları bozulmaz.
 - Kişi kaydı: ad "Anonim", soyad "kişi #<no>", telefon, e-posta ve not silinir.
 - Tahakkuktaki "sorumlu kişi" anlık görüntülerindeki ad silinir.
 - Bildirim kayıtlarındaki e-posta adresi silinir.
+- Kişinin dairelerine öğrenilmiş banka gönderenleri silinir.
 - Bu telefon başka hiçbir kişi kaydında yoksa sakin hesabı (ve giriş kodları) silinir.
 - Makbuzdaki "ödeyen" adı kalır: makbuz muhasebe belgesidir ve yasal saklama süresine tabidir.
 """
@@ -35,7 +36,7 @@ def anonymize(person: Person, *, site_id: int | None = None) -> Person:
     from apps.residents.models import OtpChallenge, ResidentAccount
 
     if not can_anonymize(person):
-        raise AnonymizeError("Yalnızca tüm bölüm ilişkileri bitmiş kişi anonimleştirilebilir.")
+        raise AnonymizeError("Yalnızca tüm daire ilişkileri bitmiş kişi anonimleştirilebilir.")
     phone = person.phone
     with transaction.atomic():
         person.first_name, person.last_name = "Anonim", f"kişi #{person.pk}"
@@ -48,6 +49,7 @@ def anonymize(person: Person, *, site_id: int | None = None) -> Person:
             ]
             charge.save(update_fields=["responsible", "updated_at"])
         Notification.objects.filter(person=person).update(recipient="—")
+        _forget_senders(person)
         if phone:
             with platform_context():
                 still_used = Person.unscoped.filter(phone=phone, is_anonymized=False).exists()
@@ -56,6 +58,13 @@ def anonymize(person: Person, *, site_id: int | None = None) -> Person:
                 OtpChallenge.objects.filter(phone=phone).delete()
         record("person.anonymized", person, site_id=site_id)
     return person
+
+
+def _forget_senders(person: Person) -> None:
+    """Kişinin oturduğu dairelerin banka gönderenleri: ödeyen eşi ya da annesi de olabilir, hepsi silinir."""
+    from apps.bank.models import SenderRule
+
+    SenderRule.objects.filter(unit__in=Occupancy.objects.filter(person=person).values("unit_id")).delete()
 
 
 def find_or_create_person(first: str, last: str, phone: str = "", email: str = "") -> tuple[Person, bool]:

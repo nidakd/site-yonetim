@@ -1,0 +1,17 @@
+{% extends "layouts/site.html" %}
+{% load ui %}
+{% block title %}{{ r.name }} bina raporu · {{ site.name }}{% endblock %}
+{% block crumb_extra %} <span class="text-sm text-muted">/</span> <a class="text-sm text-muted hover:underline" href="{% url 'reports:index' site.pk %}">Raporlar</a>{% endblock %}
+{% block page_title %}{{ r.name }} bina raporu{% endblock %}
+{% block page_subtitle %}{{ r.as_of|tr_date }} itibarıyla. Ad ve daire numarası içermez, sakin grubuna atılabilir.{% if close %} {% include "reports/_closed.html" %}{% endif %}{% endblock %}
+{% block page_actions %}<a class="btn-primary" href="{% url 'reports:building_png' site.pk %}?ay={{ r.month|date:'Y-m' }}">Resim indir</a>
+<a class="btn-secondary" href="{% url 'reports:building_pdf' site.pk %}?ay={{ r.month|date:'Y-m' }}">PDF indir</a>{% endblock %}
+{% block content %}
+{% include "reports/_month_form.html" with label="Ay" value=r.month %}
+<dl class="card p-5"><dt class="stat-label">Ayın tahsilat oranı</dt><dd class="stat-value">{% if r.rate.percent is None %}—{% else %}%{{ r.rate.percent }}{% endif %}</dd>
+  <dd class="mt-1 text-xs text-muted">{% if r.rate.percent is None %}Bu ay vadesi gelen borç yok.{% else %}Vadesi bu ay gelen {{ r.rate.due|tl }} borcun {{ r.rate.paid|tl }} kısmı ödendi.{% endif %}</dd></dl>
+<section class="card mt-6 overflow-x-auto">
+  {% include "reports/_block_debts.html" with d=r %}
+</section>
+<p class="mt-3 text-xs text-muted">Tutarlar ödenmemiş borçlardır; fazla ödemeler düşülmüştür. Üçten az daireli bloklar, kimin borcu olduğu anlaşılmasın diye ayrı gösterilmez.</p>
+{% endblock %}

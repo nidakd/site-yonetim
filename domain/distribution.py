@@ -5,9 +5,9 @@ Kurallar
   kullanılır: herkes payının tam kuruş kısmını alır, artan kuruşlar kesir kısmı en büyük olan
   paylara birer birer verilir. Dağıtılan kuruşların toplamı her zaman girilen toplama eşittir.
 - Eşit kalanlarda girdi sırası belirleyicidir (deterministik: aynı girdi → aynı sonuç).
-- **Muaf** bölümler paydaya girmez; payları diğer bölümlere dağılır.
+- **Muaf** daireler paydaya girmez; payları diğer dairelere dağılır.
 - **Sabit tutar** ve **indirim** anlaşmaları payı belirlendikten sonra uygulanır; aradaki fark
-  diğer bölümlere yüklenmez (sakinin özel aidatı komşusunun borcunu artırmaz).
+  diğer dairelere yüklenmez (sakinin özel aidatı komşusunun borcunu artırmaz).
 """
 
 from __future__ import annotations
@@ -49,7 +49,7 @@ def largest_remainder[K: Hashable](total: int, weights: Mapping[K, Fraction | in
 
 
 class AgreementKind(StrEnum):
-    FIXED = "fixed"  # bu bölüm dönem başına sabit tutar öder
+    FIXED = "fixed"  # bu daire dönem başına sabit tutar öder
     DISCOUNT = "discount"  # payından yüzde indirim
     EXEMPT = "exempt"  # muaf
 
@@ -98,7 +98,7 @@ def distribute_total[K: Hashable](
 
 
 def per_unit[K: Hashable](amounts: Mapping[K, int], agreements: Mapping[K, Agreement] | None = None) -> dict[K, Share]:
-    """Her bölümün tutarı önceden belli (sabit tutar ya da bölüm tipinin aidatı); anlaşmalar uygulanır."""
+    """Her dairenin tutarı önceden belli (sabit tutar ya da daire tipinin aidatı); anlaşmalar uygulanır."""
     agreements = agreements or {}
     if any(a < 0 for a in amounts.values()):
         raise DistributionError("Tutar negatif olamaz.")

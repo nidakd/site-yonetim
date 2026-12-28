@@ -10,4 +10,5 @@ urlpatterns = [
     path("tahsilat/<int:payment_id>/", views.payment_detail, name="payment_detail"),
     path("tahsilat/<int:payment_id>/makbuz/", views.receipt, name="receipt"),
     path("tahsilat/<int:payment_id>/iptal/", views.payment_cancel, name="payment_cancel"),
+    path("tahsilat/<int:payment_id>/yeniden-say/", views.payment_reallocate, name="payment_reallocate"),
 ]

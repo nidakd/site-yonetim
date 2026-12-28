@@ -7,9 +7,11 @@ from datetime import date
 
 from django.db import transaction
 from django.db.models import Q, Sum
+from django.utils import timezone
 
 from apps.audit.services import record
 from apps.core import context
+from apps.tenancy.models import Site
 
 from .models import Account, JournalEntry, JournalLine, PeriodLock
 
@@ -122,6 +124,12 @@ class Line:
     memo: str = ""
 
 
+def lock_site(site) -> None:
+    """Aynı sitede borç ve ödeme eşleşmesini değiştiren işlemleri sıraya koyar (transaction içinde çağrılır).
+    Sıra olmazsa eşzamanlı iki tahsilat aynı borcu iki kez kapatabilir."""
+    Site.objects.select_for_update().get(pk=site.pk)
+
+
 def locked_until(site) -> date | None:
     lock = PeriodLock.objects.filter(site=site).first()
     return lock.locked_until if lock else None
@@ -152,7 +160,7 @@ def post(
         if ln.account.site_id != site.pk:
             raise LedgerError("Hesap bu siteye ait değil.")
         if ln.unit is not None and ln.unit.site_id != site.pk:
-            raise LedgerError("Bölüm bu siteye ait değil.")
+            raise LedgerError("Daire bu siteye ait değil.")
     if sum(ln.debit for ln in lines) != sum(ln.credit for ln in lines):
         raise LedgerError("Kayıt dengesiz: borç ve alacak toplamı eşit değil.")
     check_open(site, day)
@@ -226,6 +234,8 @@ def account_balances(site, *, until: date | None = None) -> dict[int, int]:
 
 
 def lock_period(site, until: date, user) -> PeriodLock:
+    if until > timezone.localdate():  # geri alınamadığı için yanlış yazılmış bir yıl siteyi kilitli bırakırdı
+        raise LedgerError("Gelecek bir tarih kilitlenemez.")
     current = locked_until(site)
     if current and until <= current:
         raise LedgerError(f"Dönem zaten {current:%d.%m.%Y} tarihine kadar kilitli; kilit yalnızca ileri alınabilir.")
@@ -251,7 +261,7 @@ def expense_accounts(site):
 
 
 def unit_lines(unit):
-    """Bölümün sakin hesabı (alacak + avans) satırları."""
+    """Dairenin sakin hesabı (alacak + avans) satırları."""
     return JournalLine.objects.filter(
         Q(account__role=Account.Role.RECEIVABLES) | Q(account__role=Account.Role.ADVANCES), unit=unit
     )

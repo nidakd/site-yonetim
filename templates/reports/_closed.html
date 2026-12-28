@@ -1,0 +1,1 @@
+{% load ui %}{{ close.created_at|date:"d.m.Y" }} tarihinde{% if close.closed_by %} {{ close.closed_by.full_name|default:close.closed_by.email }} tarafından{% endif %} kapatıldı; rapor o günkü haliyle saklandı.

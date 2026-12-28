@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="{% static_v 'css/app.css' %}">
   <script src="{% static_v 'vendor/htmx.min.js' %}" defer></script>
   <script src="{% static_v 'vendor/alpine.min.js' %}" defer></script>
+  <script src="{% static_v 'js/charts.js' %}" defer></script>
 </head>
 <body class="h-full" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
   {% block body %}{% endblock %}

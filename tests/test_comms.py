@@ -187,7 +187,7 @@ def test_anonymize_screen(client, admin_a, world):
     panel_client(client, admin_a, world["org"])
     owner = world["owner"]
     url = reverse("people:person_detail", args=[world["site"].pk, owner.pk])
-    assert "tüm bölüm ilişkilerini sonlandırın" in client.get(url).content.decode()
+    assert "tüm daire ilişkilerini sonlandırın" in client.get(url).content.decode()
     with tenant_context(world["org"].pk):
         Occupancy.objects.filter(person=owner).update(end_date=date(2026, 11, 1))
     action = reverse("people:person_anonymize", args=[world["site"].pk, owner.pk])

@@ -1,0 +1,26 @@
+{% extends "layouts/site.html" %}
+{% load ui %}
+{% block title %}{{ name }} ayını kapat · {{ site.name }}{% endblock %}
+{% block crumb_extra %} <span class="text-sm text-muted">/</span> <a class="text-sm text-muted hover:underline" href="{% url 'reports:month_end' site.pk %}?ay={{ month|date:'Y-m' }}">Ay sonu</a>{% endblock %}
+{% block page_title %}{{ name }} ayını kapat{% endblock %}
+{% block page_subtitle %}Bu işlem geri alınamaz.{% endblock %}
+{% block content %}
+{% if gaps %}
+<section class="card mb-6" aria-labelledby="eksikler">
+  <h2 class="px-5 pt-4 pb-3 font-semibold" id="eksikler">Kapatmadan önce: {{ gaps|length }} eksik iş var</h2>
+  {% include "reports/_gaps.html" %}
+</section>
+{% endif %}
+<section class="card card-body max-w-2xl">
+  <ul class="list-disc space-y-2 pl-5 text-sm">
+    <li>Aylık yönetim raporu ve bina raporu bugünkü haliyle saklanır, sonradan değişmez.</li>
+    <li><strong>{{ last_day|tr_date }} ve öncesindeki bütün aylar kilitlenir.</strong> O tarihlere aidat, yakıt, tahsilat ya da gider girilemez.</li>
+    <li>Sonradan bulunan bir yanlış, sonraki açık bir tarihle düzeltilir.</li>
+  </ul>
+  <form method="post" class="mt-5 flex flex-wrap gap-2">{% csrf_token %}
+    <input type="hidden" name="ay" value="{{ month|date:'Y-m' }}">
+    <button class="btn-primary">{{ name }} ayını kapat</button>
+    <a class="btn-secondary" href="{% url 'reports:month_end' site.pk %}?ay={{ month|date:'Y-m' }}">Vazgeç</a>
+  </form>
+</section>
+{% endblock %}

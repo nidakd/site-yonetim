@@ -52,6 +52,16 @@
   .data-table td { @apply border-t border-line px-4 py-3 align-top; }
 }
 
+@layer components {
+  .viz { @apply block h-auto max-w-2xl; font-family: inherit; font-variant-numeric: tabular-nums; }
+  .viz-band { outline: none; }
+  .viz-band:hover .viz-hit, .viz-band:focus-visible .viz-hit { fill: #1f5bd80f; }
+  .viz-band:focus-visible .viz-hit { stroke: var(--color-brand-500); }
+  .viz-tip { @apply pointer-events-none fixed z-50 rounded-lg bg-ink px-3 py-2 text-xs text-white shadow-lg tabular-nums; }
+  .viz-tip > :first-child { @apply mb-0.5 font-semibold; }
+  .viz-tip[hidden] { display: none; }
+}
+
 @utility site-tab { @apply whitespace-nowrap border-b-2 border-transparent px-3 py-2.5 font-medium text-muted hover:text-ink; }
 @utility site-tab-active { @apply border-brand-600 text-brand-700 hover:text-brand-700; }
 @utility stat-label { @apply text-sm text-muted; }
@@ -62,4 +72,13 @@
 @media print {
   .no-print { display: none !important; }
   body { background: white; }
+  @page { size: A4; margin: 12mm; }
+  aside, header, nav { display: none !important; }
+  main { padding: 0 !important; }
+  main > div { max-width: none !important; padding: 0 !important; }
+  .card { box-shadow: none; break-inside: avoid; }
+  .print-compact { font-size: 11px; }
+  .print-compact .data-table { font-size: 11px; }
+  .print-compact .data-table :is(td, th) { padding: 3px 8px; }
+  .print-compact .stat-value { font-size: 15px; }
 }

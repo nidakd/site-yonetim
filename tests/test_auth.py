@@ -242,3 +242,15 @@ def test_device_label_is_readable():
     ua = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Safari/604.1"
     assert device_label(ua) == "Safari · iPhone"
     assert device_label("") == "Tarayıcı · bilinmeyen sistem"
+
+
+@pytest.mark.django_db
+def test_manual_two_factor_key_is_the_one_in_the_qr_code(client):
+    """Elle girilen anahtar, QR kodundakiyle aynı base32 değer olmalı; yoksa üretilen kod tutmaz."""
+    from urllib.parse import parse_qs, urlparse
+
+    user = make_user("kurulum@example.test", with_2fa=False)
+    client.force_login(user)
+    page = client.get(reverse("accounts:two_factor")).content.decode()
+    device = TOTPDevice.objects.get(user=user)
+    assert parse_qs(urlparse(device.config_url).query)["secret"][0].rstrip("=") in page

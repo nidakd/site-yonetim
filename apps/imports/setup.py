@@ -1,4 +1,4 @@
-"""Kurulum şablonu: tek Excel dosyasından bloklar, bölüm tipleri, bölümler, malik/kiracılar ve
+"""Kurulum şablonu: tek Excel dosyasından bloklar, daire tipleri, daireler, malik/kiracılar ve
 açılış bakiyeleri.
 
 Akış: `parse` (yalnızca dosya; veritabanına bakmaz) → `plan` (veritabanıyla karşılaştırır, hiçbir
@@ -30,16 +30,16 @@ from domain.phone import is_valid_phone, normalize_phone
 
 from .xlsx import Issues, Row, SheetError, find_sheet, open_workbook, read_table, safe_text
 
-UNITS_SHEET = ("Bölümler", "Bolumler")
+UNITS_SHEET = ("Daireler", "Bölümler", "Bolumler")  # "Bölümler": eski şablon
 OPENING_SHEET = ("Açılış bakiyeleri", "Acilis bakiyeleri", "Açılış")
 
 # anahtar → (şablondaki başlık, kabul edilen diğer yazımlar...)
 UNIT_COLUMNS: dict[str, tuple[str, ...]] = {
     "block": ("Blok", "Blok adı"),
-    "number": ("Bölüm No", "Daire No", "No", "Bölüm", "Daire"),
+    "number": ("Daire No", "Bölüm No", "No", "Daire", "Bölüm"),
     "floor": ("Kat",),
-    "kind": ("Tür", "Bölüm türü"),
-    "type": ("Bölüm tipi", "Tip"),
+    "kind": ("Tür", "Daire türü", "Bölüm türü"),
+    "type": ("Daire tipi", "Bölüm tipi", "Tip"),
     "type_amount": ("Tip aidatı", "Aidat", "Aylık aidat"),
     "area": ("Brüt m²", "Brüt m2", "m²", "m2", "Alan"),
     "share_num": ("Arsa payı", "Arsa payı (pay)"),
@@ -56,7 +56,7 @@ UNIT_COLUMNS: dict[str, tuple[str, ...]] = {
 }
 OPENING_COLUMNS: dict[str, tuple[str, ...]] = {
     "block": ("Blok",),
-    "number": ("Bölüm No", "Daire No", "No"),
+    "number": ("Daire No", "Bölüm No", "No"),
     "period": ("Dönem", "Ay"),
     "amount": ("Tutar", "Bakiye"),
     "description": ("Açıklama",),
@@ -64,14 +64,14 @@ OPENING_COLUMNS: dict[str, tuple[str, ...]] = {
 KINDS = {norm(label): value for value, label in Unit.Kind.choices} | {"dukkan": "shop", "işyeri": "shop"}
 
 HELP = [
-    ("Bölümler sayfası", "Her satır bir bağımsız bölüm. Yalnızca 'Bölüm No' zorunlu."),
-    ("Blok", "Boş bırakılırsa bölüm bloksuz açılır. Yeni blok adları otomatik oluşturulur."),
+    ("Daireler sayfası", "Her satır bir bağımsız bölüm. Yalnızca 'Daire No' zorunlu."),
+    ("Blok", "Boş bırakılırsa daire bloksuz açılır. Yeni blok adları otomatik oluşturulur."),
     ("Tür", "Daire, Dükkan, Ofis, Depo ya da Otopark. Boşsa Daire."),
-    ("Bölüm tipi / Tip aidatı", "Ör. 2+1 ve 1.250,00. Tipe göre aidat dağıtımında kullanılır."),
+    ("Daire tipi / Tip aidatı", "Ör. 2+1 ve 1.250,00. Tipe göre aidat dağıtımında kullanılır."),
     ("Arsa payı", "Pay ve payda ayrı sütunlarda (ör. 50 ve 1000)."),
     ("Malik / kiracı", "Ad ve soyad birlikte girilir. Telefon 05xx xxx xx xx; sakin girişi bu numarayla yapılır."),
     ("Borç sorumlusu", "Malik ya da Kiracı. Boşsa kiracı varsa kiracı, yoksa malik."),
-    ("Açılış bakiyeleri sayfası", "Sisteme geçmeden önceki borçlar. Her satır bir bölümün bir aylık borcu."),
+    ("Açılış bakiyeleri sayfası", "Sisteme geçmeden önceki borçlar. Her satır bir dairenin bir aylık borcu."),
     ("Dönem", "Borcun ait olduğu ay: 2026-09, 09.2026 ya da Eylül 2026."),
     ("Tutar", "Pozitif: borç. Eksi: fazla ödeme (avans); avansta dönem boş bırakılabilir."),
     ("Kişisel veri", "Bu dosya kişisel veri içerir; işiniz bitince güvenli biçimde silin."),
@@ -239,7 +239,7 @@ def parse(data: bytes) -> tuple[dict, Issues]:
     wb = open_workbook(data)
     units_ws, opening_ws = find_sheet(wb, UNITS_SHEET), find_sheet(wb, OPENING_SHEET)
     if units_ws is None and opening_ws is None:
-        raise SheetError("Dosyada 'Bölümler' ya da 'Açılış bakiyeleri' sayfası yok. Şablonu indirip kullanın.")
+        raise SheetError("Dosyada 'Daireler' ya da 'Açılış bakiyeleri' sayfası yok. Şablonu indirip kullanın.")
 
     units, seen = [], {}
     if units_ws is not None:
@@ -248,12 +248,12 @@ def parse(data: bytes) -> tuple[dict, Issues]:
         for row in table.rows:
             number = row.text("number")
             if not number:
-                issues.error(_where(row, sheet, "number"), "Bölüm No boş.")
+                issues.error(_where(row, sheet, "number"), "Daire No boş.")
                 continue
             block = row.text("block")
             key = unit_key(block, number)
             if key in seen:
-                issues.error(_where(row, sheet, "number"), f"Bu bölüm dosyada iki kez var (satır {seen[key]}).")
+                issues.error(_where(row, sheet, "number"), f"Bu daire dosyada iki kez var (satır {seen[key]}).")
                 continue
             seen[key] = row.number
             kind_text = row.text("kind")
@@ -310,7 +310,7 @@ def parse(data: bytes) -> tuple[dict, Issues]:
         for row in table.rows:
             number = row.text("number")
             if not number:
-                issues.error(_where(row, sheet, "number"), "Bölüm No boş.")
+                issues.error(_where(row, sheet, "number"), "Daire No boş.")
                 continue
             amount = _money(row, "amount", sheet, issues, signed=True)
             if not amount:
@@ -399,7 +399,7 @@ def plan(site, payload: dict, options: dict) -> Plan:
         if key in units:
             p.existing_units.append(row)
             if row["owner"] or row["tenant"]:
-                issues.warning(where, "Bölüm zaten kayıtlı; bölüm ve kişi bilgileri değiştirilmedi.")
+                issues.warning(where, "Daire zaten kayıtlı; daire ve kişi bilgileri değiştirilmedi.")
             continue
         if row["block"] and norm(row["block"]) not in blocks | {norm(b): b for b in p.new_blocks}:
             p.new_blocks.append(row["block"])
@@ -449,10 +449,10 @@ def plan(site, payload: dict, options: dict) -> Plan:
         key = unit_key(row["block"], row["number"])
         if key not in units and key not in new_keys:
             label = f"{row['block']} {row['number']}".strip()
-            issues.error(where, f"'{label}' bölümü ne sistemde ne de Bölümler sayfasında var.")
+            issues.error(where, f"'{label}' ne sistemde ne de Daireler sayfasında var.")
             continue
         if key in units and units[key].is_archived:
-            issues.error(where, "Bölüm arşivde; açılış bakiyesi girilemez.")
+            issues.error(where, "Daire arşivde; açılış bakiyesi girilemez.")
             continue
         per_unit_sign.setdefault(key, set()).add(1 if row["amount"] > 0 else -1)
         if row["amount"] > 0:
@@ -483,7 +483,7 @@ def plan(site, payload: dict, options: dict) -> Plan:
             if until and opening_day <= until:
                 issues.error("Seçenekler", f"Açılış tarihi kilitli dönemde ({until:%d.%m.%Y} ve öncesi kilitli).")
     if not p.new_units and not p.debts and not p.advances and not issues.has_errors:
-        issues.warning("Dosya", "Eklenecek yeni bir şey yok; tüm bölümler zaten kayıtlı.")
+        issues.warning("Dosya", "Eklenecek yeni bir şey yok; tüm daireler zaten kayıtlı.")
     return p
 
 
