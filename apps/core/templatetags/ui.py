@@ -121,6 +121,8 @@ SITE_MENU = [
                     "reports:collection",
                     "reports:income",
                     "reports:monthly",
+                    "reports:month_",
+                    "reports:yearly",
                     "reports:building",
                     "reports:debts",
                     "reports:reminders",

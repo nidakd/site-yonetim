@@ -149,6 +149,13 @@ def _paid_until(site_ids, month: date, day: date) -> dict[int, int]:
     return {r["charge__site_id"]: r["s"] for r in rows}
 
 
+def rate_until(site, start: date, end: date) -> Rate:
+    """Vadesi [start, end) döneminde gelen borç ve bunun dönem sonuna kadar ödenen kısmı (geç ödemeler dahil)."""
+    charges = Charge.objects.filter(NOT_OPENING, site=site, is_cancelled=False, due_date__gte=start, due_date__lt=end)
+    paid = Allocation.objects.filter(charge__in=charges, is_active=True, payment__date__lt=end)
+    return Rate(charges.aggregate(s=total("amount"))["s"], paid.aggregate(s=total("amount"))["s"])
+
+
 def open_debts(site_ids: Iterable[int]) -> list[dict]:
     """Kalanı olan borçlar (sözlük); toplama veritabanında yapılır."""
     return list(
@@ -159,6 +166,27 @@ def open_debts(site_ids: Iterable[int]) -> list[dict]:
         .order_by()
         .values("site_id", "unit_id", "unit__block_id", "due_date", "remaining")
     )
+
+
+def dues_missing(site_ids: Iterable[int], month: date) -> set[int]:
+    """Son üç ayda aidat kesen ama `month` ayında kesmemiş siteler."""
+    rows = (
+        Charge.objects.filter(
+            NOT_OPENING,
+            site__in=site_ids,
+            is_cancelled=False,
+            charge_type__apply_agreements=True,
+            period__gte=add_months(month, -3),
+            period__lt=add_months(month, 1),
+        )
+        .values_list("site_id", "period")
+        .distinct()
+        .order_by()
+    )
+    periods = defaultdict(set)
+    for pk, period in rows:
+        periods[pk].add(period.replace(day=1))
+    return {pk for pk, months in periods.items() if month not in months}
 
 
 def site_figures(sites: Iterable, *, today: date) -> dict[int, SiteFigures]:
@@ -231,22 +259,7 @@ def site_figures(sites: Iterable, *, today: date) -> dict[int, SiteFigures]:
     for r in drafts.values("site_id").annotate(n=Count("id")).order_by():
         out[r["site_id"]].fuel_drafts = r["n"]
 
-    dues = (
-        Charge.objects.filter(
-            NOT_OPENING,
-            site__in=ids,
-            is_cancelled=False,
-            charge_type__apply_agreements=True,
-            period__gte=add_months(month, -3),
-            period__lte=month,
-        )
-        .values_list("site_id", "period")
-        .distinct()
-        .order_by()
-    )
-    periods = defaultdict(set)
-    for pk, period in dues:
-        periods[pk].add(period.replace(day=1))
+    missing = dues_missing(ids, month)
     for pk, f in out.items():
-        f.uncharged = bool(periods[pk]) and month not in periods[pk]
+        f.uncharged = pk in missing
     return out

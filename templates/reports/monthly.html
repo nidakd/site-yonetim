@@ -3,7 +3,7 @@
 {% block title %}{{ r.name }} yönetim raporu · {{ site.name }}{% endblock %}
 {% block crumb_extra %} <span class="text-sm text-muted">/</span> <a class="text-sm text-muted hover:underline" href="{% url 'reports:index' site.pk %}">Raporlar</a>{% endblock %}
 {% block page_title %}{{ r.name }} yönetim raporu{% endblock %}
-{% block page_subtitle %}{% if unfinished %}Ay daha bitmedi; {{ today|tr_date }} tarihine kadarki kayıtlar.{% else %}{{ r.last_day|tr_date }} itibarıyla.{% endif %} Hazırlanma tarihi {{ today|tr_date }}.{% endblock %}
+{% block page_subtitle %}{% if close %}{% include "reports/_closed.html" %}{% elif unfinished %}Ay daha bitmedi; {{ today|tr_date }} tarihine kadarki kayıtlar.{% else %}{{ r.last_day|tr_date }} itibarıyla.{% endif %}{% if not close %} Hazırlanma tarihi {{ today|tr_date }}.{% endif %}{% endblock %}
 {% block page_actions %}<button type="button" class="btn-primary no-print" onclick="window.print()">Yazdır</button>
 <a class="btn-secondary no-print" href="{% url 'reports:monthly_excel' site.pk %}?ay={{ r.month|date:'Y-m' }}">Excel indir</a>{% endblock %}
 {% block content %}
