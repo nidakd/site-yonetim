@@ -30,7 +30,7 @@
       <div class="min-w-0 flex-1 basis-60"><p class="truncate font-medium">{{ u.file_name }}</p>
         <p class="text-xs text-muted">{{ u.account.name }}{% if u.status == 'ready' %} · {{ u.first_day|tr_date }} – {{ u.last_day|tr_date }} · {{ u.line_count }} satır, {{ u.new_count }} yeni{% endif %} · {{ u.created_by.full_name|default:"—" }}, {{ u.created_at|date:"d.m.Y H:i" }}</p></div>
       {% if u.status == 'columns' %}<a class="font-semibold text-brand-700 hover:underline" href="{% url 'bank:columns' site.pk u.pk %}">Sütunları seç</a>{% endif %}
-      <form method="post" action="{% url 'bank:discard' site.pk u.pk %}" onsubmit="return confirm('Bu yüklemenin bekleyen satırları silinsin mi? Yazılmış kayıtlar değişmez.')">{% csrf_token %}<button class="text-sm text-muted hover:underline">Bekleyenleri sil</button></form>
+      {% if u.waiting %}<form method="post" action="{% url 'bank:discard' site.pk u.pk %}" onsubmit="return confirm('Bu yüklemenin bekleyen satırları silinsin mi? Yazılmış kayıtlar değişmez.')">{% csrf_token %}<button class="text-sm text-muted hover:underline">Bekleyenleri sil</button></form>{% endif %}
     </li>
     {% endfor %}
   </ul>

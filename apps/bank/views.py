@@ -1,5 +1,6 @@
 from django.contrib import messages
 from django.db import transaction
+from django.db.models import Count, Q
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
@@ -68,7 +69,9 @@ def home(request, site):
             "site": site,
             "form": form,
             "accounts": accounts,
-            "uploads": StatementUpload.objects.filter(site=site).select_related("account", "created_by")[:10],
+            "uploads": StatementUpload.objects.filter(site=site)
+            .select_related("account", "created_by")
+            .annotate(waiting=Count("lines", filter=Q(lines__status="open")))[:10],
             "rules": SenderRule.objects.filter(site=site).select_related("unit__block"),
         },
     )
@@ -101,7 +104,8 @@ def columns(request, site, upload_id: int):
 @require_POST
 def discard(request, site, upload_id: int):
     count = services.discard(get_object_or_404(StatementUpload, pk=upload_id, site=site))
-    messages.info(request, f"Bekleyen {count} satır silindi. Yazılmış kayıtlar değişmedi.")
+    text = f"Bekleyen {count} satır silindi. Yazılmış kayıtlar değişmedi." if count else "Yükleme silindi."
+    messages.info(request, text)
     return redirect("bank:home", site_id=site.pk)
 
 
