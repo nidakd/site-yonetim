@@ -30,5 +30,6 @@
   </div>
   {% include "reports/_accounts.html" with title="Gider" rows=r.expense total=r.flow.expense %}
 </div>
+<p class="mt-3 text-xs text-muted">Giren ve çıkan tutarlara hesaplar arası aktarımlar da dahildir. Borçlandırma ait olduğu aya, gider fatura tarihine yazılır; bu yüzden bir ayın yakıt borcu ile faturası farklı aylarda görünebilir.</p>
 </div>
 {% endblock %}
