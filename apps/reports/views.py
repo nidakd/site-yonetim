@@ -206,7 +206,7 @@ def monthly(request, site):
             "site": site,
             "r": report,
             "close": close,
-            "prepared": timezone.localdate(close.created_at) if close else today,
+            "today": today,
             "unfinished": report["last_day"] >= today,
         },
     )

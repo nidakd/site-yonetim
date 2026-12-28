@@ -19,7 +19,7 @@ from reportlab.lib.pagesizes import A4, landscape
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
-from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+from reportlab.platypus import CondPageBreak, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
 from domain.money import format_try
 
@@ -257,7 +257,8 @@ def yearly_pdf(site, report: YearReport) -> bytes:
     percent = report.rate.percent
 
     def section(title: str, table: Table) -> list:
-        return [Spacer(1, 16), _text(title, "cell_bold"), Spacer(1, 5), table]
+        # Başlık, tablosunun ilk satırlarından ayrı sayfada kalmasın.
+        return [CondPageBreak(110), Spacer(1, 16), _text(title, "cell_bold"), Spacer(1, 5), table]
 
     def accounts(title: str, rows: list[dict], amount: int) -> list:
         lines = [[r["name"], format_try(r["amount"])] for r in rows]

@@ -222,6 +222,7 @@ def test_year_files_hold_the_same_numbers_without_names(world, client, admin_a, 
     dues(site, date(2025, 11, 1))
     panel_client(client, admin_a, org_a)
     page = month_page(client, site, "reports:yearly", "?yil=2025").content.decode()
+    assert 'yil-sonu/pdf/?yil=2025"' in page and '<option value="2025" selected>2025</option>' in page
     excel = load_workbook(BytesIO(month_page(client, site, "reports:yearly_excel", "?yil=2025").content))
     pdf = pypdfium2.PdfDocument(month_page(client, site, "reports:yearly_pdf", "?yil=2025").content)
     text = "\n".join(p.get_textpage().get_text_range() for p in pdf)

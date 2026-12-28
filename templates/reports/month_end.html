@@ -15,7 +15,7 @@
   <ul class="divide-y divide-line border-t border-line">
     <li><a class="block px-5 py-3 font-medium text-brand-700 hover:bg-gray-50" href="{% url 'reports:monthly' site.pk %}?ay={{ month|date:'Y-m' }}">Aylık yönetim raporu</a></li>
     <li><a class="block px-5 py-3 font-medium text-brand-700 hover:bg-gray-50" href="{% url 'reports:building' site.pk %}?ay={{ month|date:'Y-m' }}">Bina raporu</a></li>
-    <li><a class="block px-5 py-3 font-medium text-brand-700 hover:bg-gray-50" href="{% url 'reports:debts' site.pk %}?ay={{ month|date:'Y-m' }}">Kişi bazlı borç ve mesaj</a></li>
+    <li><a class="block px-5 py-3 font-medium text-brand-700 hover:bg-gray-50" href="{% url 'reports:debts' site.pk %}?ay={{ month|date:'Y-m' }}">Kişi bazlı borç ve mesaj{% if close %}<span class="block text-sm font-normal text-muted">Saklanmaz, her açılışta yeniden hesaplanır.</span>{% endif %}</a></li>
   </ul>
 </section>
 {% if not close and not unfinished %}

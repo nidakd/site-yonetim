@@ -4,11 +4,11 @@
 {% block crumb_extra %} <span class="text-sm text-muted">/</span> <a class="text-sm text-muted hover:underline" href="{% url 'reports:index' site.pk %}">Raporlar</a>{% endblock %}
 {% block page_title %}{{ r.title }}{% endblock %}
 {% block page_subtitle %}{{ r.as_of|tr_date }} itibarıyla. Kişi adı ve daire numarası içermez.{% endblock %}
-{% block page_actions %}<a class="btn-primary" href="{% url 'reports:yearly_pdf' site.pk %}?yil={{ r.year }}">PDF indir</a>
-<a class="btn-secondary" href="{% url 'reports:yearly_excel' site.pk %}?yil={{ r.year }}">Excel indir</a>{% endblock %}
+{% block page_actions %}<a class="btn-primary" href="{% url 'reports:yearly_pdf' site.pk %}?yil={{ r.year|stringformat:"d" }}">PDF indir</a>
+<a class="btn-secondary" href="{% url 'reports:yearly_excel' site.pk %}?yil={{ r.year|stringformat:"d" }}">Excel indir</a>{% endblock %}
 {% block content %}
 <form method="get" class="mb-4 flex flex-wrap items-end gap-2">
-  <div><label class="label" for="yil">Yıl</label><select class="input" id="yil" name="yil">{% for y in years %}<option value="{{ y }}"{% if y == r.year %} selected{% endif %}>{{ y }}</option>{% endfor %}</select></div>
+  <div><label class="label" for="yil">Yıl</label><select class="input" id="yil" name="yil">{% for y in years %}<option value="{{ y|stringformat:"d" }}"{% if y == r.year %} selected{% endif %}>{{ y|stringformat:"d" }}</option>{% endfor %}</select></div>
   <button class="btn-secondary">Göster</button>
 </form>
 <dl class="card grid grid-cols-2 divide-line lg:grid-cols-4 lg:divide-x">
