@@ -49,7 +49,7 @@ def send_code(session, email: str, ip: str | None) -> None:
         raise Throttled
     code, challenge_id = f"{secrets.randbelow(10**6):06d}", secrets.token_urlsafe(16)
     send_mail(
-        "Site Yönetim doğrulama kodu",
+        "Zilhane doğrulama kodu",
         f"Kodunuz: {code}\n\n"
         f"Yeni yönetim oluşturma ekranına yazın. {settings.SIGNUP_CODE_SECONDS // 60} dakika geçerli.\n"
         "Bu isteği siz yapmadıysanız e-postayı silin; hesap açılmaz.\n",

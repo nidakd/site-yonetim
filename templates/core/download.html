@@ -1,10 +1,10 @@
 {% extends "base.html" %}
-{% block title %}Uygulamayı indir · Site Yönetim{% endblock %}
+{% block title %}Uygulamayı indir · Zilhane{% endblock %}
 {% block body %}
 <main class="mx-auto max-w-3xl px-4 py-10 sm:px-6">
   <div class="mb-8 text-center">
-    <div class="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-xl bg-brand-600 text-xl font-bold text-white">S</div>
-    <h1 class="text-2xl font-bold">Site Yönetim'i bilgisayarınıza kurun</h1>
+    <div class="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-xl bg-brand-600 text-xl font-bold text-white">Z</div>
+    <h1 class="text-2xl font-bold">Zilhane'yi bilgisayarınıza kurun</h1>
     <p class="mt-1 text-sm text-muted">Aynı hesapla girersiniz, verileriniz sunucuda durur. İnternet bağlantısı gerekir.</p>
   </div>
   <div class="grid gap-4 sm:grid-cols-2">
@@ -13,7 +13,7 @@
       {% if mac_arm %}<a class="btn-primary w-full" href="{{ mac_arm }}">Mac için indir</a>{% else %}<p class="badge-gray">Yakında</p>{% endif %}
       {% if mac_intel %}<p class="help">2020 ve öncesi Intel işlemcili Mac: <a class="font-medium text-brand-700 hover:underline" href="{{ mac_intel }}">Intel sürümü</a></p>{% endif %}
       <ol class="mt-4 list-decimal space-y-2 px-4 text-sm">
-        <li>İnen dosyayı açın, <strong>Site Yönetim</strong> simgesini Uygulamalar klasörüne sürükleyin.</li>
+        <li>İnen dosyayı açın, <strong>Zilhane</strong> simgesini Uygulamalar klasörüne sürükleyin.</li>
         <li>Uygulamalar klasöründen açın. "Apple doğrulayamadı" uyarısı çıkarsa <strong>Bitti</strong>'ye basın.</li>
         <li>Sistem Ayarları → Gizlilik ve Güvenlik sayfasının altında <strong>Yine de Aç</strong>'ı seçin. Bu bir kez gerekir.</li>
       </ol>

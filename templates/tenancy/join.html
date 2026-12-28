@@ -1,5 +1,5 @@
 {% extends "layouts/auth.html" %}
-{% block title %}Davet · Site Yönetim{% endblock %}
+{% block title %}Davet · Zilhane{% endblock %}
 {% block heading %}{% if state == 'invalid' %}Davet geçerli değil{% else %}{{ invitation.organization.name }}{% endif %}{% endblock %}
 {% block subheading %}{% if state != 'invalid' %}{{ invitation.get_role_display }} olarak davet edildiniz{% if invitation.site %} · {{ invitation.site.name }}{% endif %}{% endif %}{% endblock %}
 {% block card %}

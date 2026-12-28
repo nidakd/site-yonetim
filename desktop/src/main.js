@@ -64,7 +64,7 @@ function openSettings() {
 }
 
 function createWindow() {
-  mainWindow = new BrowserWindow({ ...WINDOW, title: "Site Yönetim", webPreferences: WEB });
+  mainWindow = new BrowserWindow({ ...WINDOW, title: "Zilhane", webPreferences: WEB });
   mainWindow.on("closed", () => (mainWindow = null));
   const { webContents } = mainWindow;
   webContents.loadURL("uygulama://ekran/baglaniyor").finally(() => load(webContents, settings.server));

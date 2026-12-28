@@ -1,5 +1,5 @@
 [Unit]
-Description=Site Yonetim
+Description=Zilhane
 After=network-online.target postgresql.service redis-server.service
 Wants=network-online.target
 

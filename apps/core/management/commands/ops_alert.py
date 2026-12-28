@@ -12,4 +12,4 @@ class Command(BaseCommand):
     def handle(self, *args, message, **options):
         if not settings.OPS_ALERT_EMAIL:
             raise CommandError("OPS_ALERT_EMAIL ayarlı değil; uyarı gönderilemedi.")
-        send_mail(f"Site Yönetim uyarısı: {message}", message, None, settings.OPS_ALERT_EMAIL)
+        send_mail(f"Zilhane uyarısı: {message}", message, None, settings.OPS_ALERT_EMAIL)

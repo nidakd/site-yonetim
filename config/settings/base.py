@@ -124,7 +124,7 @@ LOGOUT_REDIRECT_URL = "accounts:login"
 
 # Panel kullanıcıları için iki adımlı doğrulama zorunlu
 REQUIRE_2FA = True
-OTP_TOTP_ISSUER = "Site Yönetim"
+OTP_TOTP_ISSUER = "Zilhane"
 LOGIN_MAX_FAILURES = 5
 LOGIN_LOCK_SECONDS = 15 * 60
 LOGIN_MAX_FAILURES_PER_IP = 30
@@ -166,7 +166,7 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 STATICFILES_DIRS = [BASE_DIR / "static"]
 
 EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
-DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", "Site Yönetim <bildirim@localhost>")
+DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", "Zilhane <bildirim@localhost>")
 
 # SMS: geliştirmede konsola yazılır; canlıda sağlayıcı ayarlanana kadar gönderim kapalı.
 SMS_BACKEND = env("SMS_BACKEND", "apps.comms.sms.ConsoleBackend")

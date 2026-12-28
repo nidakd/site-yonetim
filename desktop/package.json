@@ -1,10 +1,10 @@
 {
-  "name": "site-yonetim-masaustu",
-  "productName": "Site Yönetim",
+  "name": "zilhane-masaustu",
+  "productName": "Zilhane",
   "version": "0.1.0",
   "private": true,
-  "description": "Site Yönetim masaüstü uygulaması (Mac ve Windows)",
-  "author": "Site Yönetim",
+  "description": "Zilhane masaüstü uygulaması (Mac ve Windows)",
+  "author": "Zilhane",
   "main": "src/main.js",
   "scripts": {
     "start": "electron .",
@@ -19,9 +19,9 @@
     "playwright-core": "1.66.1"
   },
   "build": {
-    "appId": "io.github.nidakd.siteyonetim",
-    "productName": "Site Yonetim",
-    "copyright": "Site Yönetim",
+    "appId": "io.github.nidakd.zilhane",
+    "productName": "Zilhane",
+    "copyright": "Zilhane",
     "directories": {
       "output": "dist",
       "buildResources": "build"
@@ -59,28 +59,17 @@
         }
       ],
       "extendInfo": {
-        "LSHasLocalizedDisplayName": true,
         "NSAppTransportSecurity": {
           "NSAllowsLocalNetworking": true
         }
-      },
-      "extraResources": [
-        {
-          "from": "build/tr.lproj",
-          "to": "tr.lproj"
-        },
-        {
-          "from": "build/en.lproj",
-          "to": "en.lproj"
-        }
-      ]
+      }
     },
     "dmg": {
-      "title": "Site Yönetim",
-      "artifactName": "SiteYonetim-${version}-mac-${arch}.${ext}"
+      "title": "Zilhane",
+      "artifactName": "Zilhane-${version}-mac-${arch}.${ext}"
     },
     "win": {
-      "executableName": "SiteYonetim",
+      "executableName": "Zilhane",
       "icon": "build/icon.png",
       "target": [
         {
@@ -98,10 +87,9 @@
         "tr_TR"
       ],
       "language": "1055",
-      "artifactName": "SiteYonetim-${version}-windows-kurulum.${ext}",
-      "shortcutName": "Site Yönetim",
-      "uninstallDisplayName": "Site Yönetim"
+      "artifactName": "Zilhane-${version}-windows-kurulum.${ext}",
+      "shortcutName": "Zilhane",
+      "uninstallDisplayName": "Zilhane"
     }
-  },
-  "comments": "build.productName bilerek Türkçe harfsiz: Mac'te yardımcı süreç adında 'ö' olunca uygulama açılışta çöküyor. Görünen ad build/*.lproj içinden gelir."
+  }
 }

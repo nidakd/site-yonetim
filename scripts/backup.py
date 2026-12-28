@@ -165,7 +165,7 @@ def restore(file: Path, key: Path) -> int:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Site Yönetim yedeği")
+    parser = argparse.ArgumentParser(description="Zilhane yedeği")
     commands = parser.add_subparsers(dest="command", required=True)
     c = commands.add_parser("create")
     c.add_argument("--dir", type=Path, required=True)

@@ -1,5 +1,5 @@
 {% extends "layouts/auth.html" %}
-{% block title %}Yeni yönetim · Site Yönetim{% endblock %}
+{% block title %}Yeni yönetim · Zilhane{% endblock %}
 {% block heading %}{% if step == 'closed' %}Yeni kayıt şu an kapalı{% elif step == 'code' %}Kodu girin{% else %}Yeni yönetim oluştur{% endif %}{% endblock %}
 {% block subheading %}{% if step == 'email' %}Siteniz, apartmanınız ya da yönetim firmanız için{% elif step == 'code' %}{{ email }} adresine 6 haneli kod gönderdik. Kod {{ minutes }} dakika geçerli.{% elif step == 'details' %}{{ email }}{% endif %}{% endblock %}
 {% block card %}

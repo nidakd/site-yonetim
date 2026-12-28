@@ -9,11 +9,11 @@ const separator = { type: "separator" };
 function buildMenu({ openSettings, savePdf, server }) {
   const contents = (window) => target(window)?.webContents;
   const about = {
-    label: "Site Yönetim hakkında",
+    label: "Zilhane hakkında",
     click: () =>
       dialog.showMessageBox({
         type: "info",
-        message: "Site Yönetim",
+        message: "Zilhane",
         detail: `Sürüm ${app.getVersion()}\nSunucu: ${server()}`,
         buttons: ["Tamam"],
       }),
@@ -34,11 +34,11 @@ function buildMenu({ openSettings, savePdf, server }) {
               separator,
               address,
               separator,
-              { role: "hide", label: "Site Yönetim'i gizle" },
+              { role: "hide", label: "Zilhane'yi gizle" },
               { role: "hideOthers", label: "Diğerlerini gizle" },
               { role: "unhide", label: "Tümünü göster" },
               separator,
-              { role: "quit", label: "Site Yönetim'den çık" },
+              { role: "quit", label: "Zilhane'den çık" },
             ],
           },
         ]

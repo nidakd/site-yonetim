@@ -48,8 +48,8 @@ jobs:
         if: runner.os == 'macOS'
         run: |
           hdiutil attach -nobrowse -mountpoint "$RUNNER_TEMP/disk" dist/*-mac-arm64.dmg
-          cp -R "$RUNNER_TEMP/disk/Site Yonetim.app" "$RUNNER_TEMP/"
-          node test/smoke.js "$RUNNER_TEMP/Site Yonetim.app/Contents/MacOS/Site Yonetim"
+          cp -R "$RUNNER_TEMP/disk/Zilhane.app" "$RUNNER_TEMP/"
+          node test/smoke.js "$RUNNER_TEMP/Zilhane.app/Contents/MacOS/Zilhane"
       - uses: actions/upload-artifact@v4
         with:
           name: kurulum-${{ matrix.name }}

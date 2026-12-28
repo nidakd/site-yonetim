@@ -1,5 +1,5 @@
 [Unit]
-Description=Site Yonetim gece yedegi
+Description=Zilhane gece yedegi
 OnFailure=site-yonetim-uyari.service
 
 [Service]
