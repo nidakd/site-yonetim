@@ -1,0 +1,2 @@
+{% load ui %}<p class="flex flex-wrap items-baseline gap-x-3"><span class="font-semibold tabular-nums">{{ line.amount|absval|tl }}</span><span class="text-sm text-muted">{{ line.day|tr_date }}</span></p>
+<p class="break-words text-sm">{{ line.text|default:"Açıklama silinmiş" }}</p>
