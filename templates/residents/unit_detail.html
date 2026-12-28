@@ -5,10 +5,12 @@
 {% block page_title %}{{ unit.label }}{% endblock %}
 {% block page_subtitle %}{{ unit.site.name }} · {{ ru.relations|join:", " }} · {{ ru.visible_from|tr_date }} tarihinden beri{% endblock %}
 {% block content %}
-<div class="grid grid-cols-2 gap-3">
-  <div class="card card-body"><p class="stat-label">{% if balance < 0 %}Avans{% else %}Kalan borç{% endif %}</p><p class="stat-value">{{ balance|absval|tl }}</p></div>
-  <div class="card card-body"><p class="stat-label">Açık borç kalemi</p><p class="stat-value">{{ charges|length }}</p></div>
-</div>
+<section class="board flex items-center gap-4" aria-label="Borç durumu">
+  <span aria-hidden="true" class="bell size-16 shrink-0 text-2xl {% if balance > 0 %}bell-debt{% endif %}">{{ unit.number }}</span>
+  <div><p class="text-sm">{% if balance < 0 %}Avans{% elif balance > 0 %}Kalan borç{% else %}Borcunuz yok{% endif %}</p>
+    <p class="text-2xl font-bold tabular-nums">{{ balance|absval|tl }}</p>
+    {% if charges %}<p class="text-sm">{{ charges|length }} açık borç kalemi</p>{% endif %}</div>
+</section>
 
 <section class="card mt-5">
   <h2 class="border-b border-line px-4 py-3 font-semibold">Açık borçlar</h2>

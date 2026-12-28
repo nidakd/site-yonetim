@@ -30,6 +30,26 @@
   /* Grafikler: borçlandırma ana renk, para girişi ve gider */
   --color-chart-in: #5f8f73;
   --color-chart-out: #b9822c;
+  /* Durum renkleri: Tailwind'in parlak tonları yerine takıma uyan, okunaklı karşılıkları */
+  --color-emerald-50: #e8f0ea;
+  --color-emerald-100: #d3e3d8;
+  --color-emerald-200: #b5cfbe;
+  --color-emerald-700: #35694d;
+  --color-emerald-800: #2b553f;
+  --color-green-700: #35694d;
+  --color-amber-50: #f8f0dd;
+  --color-amber-100: #efdfba;
+  --color-amber-700: #8a5d14;
+  --color-amber-800: #734c0f;
+  --color-amber-900: #5c3d0d;
+  --color-red-50: #f8eae6;
+  --color-red-100: #f0d3cb;
+  --color-red-400: #cf7a68;
+  --color-red-500: #bb5844;
+  --color-red-600: #a5432f;
+  --color-red-700: #8f3826;
+  --color-red-800: #752d1f;
+  --color-gray-400: #8b9599;
 }
 
 @layer base {

@@ -10,16 +10,11 @@
       {% if board.blocks|length > 1 %}<h3 class="mb-1.5 text-sm font-medium">{{ block.name }}</h3>{% endif %}
       <ul class="grid grid-cols-[repeat(auto-fill,minmax(3.25rem,1fr))] gap-2">
         {% for b in block.bells %}
-        <li class="min-w-0"><a href="{% url 'property:unit_detail' site.pk b.unit.pk %}" class="bell transition hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-board-ink {% if b.status %}bell-{{ b.status }}{% endif %}"
-          title="{{ b.unit.label }}: {% if b.status %}{{ b.balance|tl }} borç{% if b.status == 'late' %}, 60 günü geçti{% endif %}{% else %}borcu yok{% endif %}">{{ b.unit.number }}<span class="sr-only">{% if b.status == 'late' %}, borcu 60 günü geçti{% elif b.status %}, borçlu{% else %}, borcu yok{% endif %}</span></a></li>
+        {% include "property/_bell.html" with money=board.money %}
         {% endfor %}
       </ul>
     </div>
     {% endfor %}
   </div>
-  <ul class="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-xs" aria-hidden="true">
-    <li class="flex items-center gap-1.5"><span class="size-3 rounded bg-bell"></span>borcu yok</li>
-    <li class="flex items-center gap-1.5"><span class="size-3 rounded bg-debt"></span>borçlu</li>
-    <li class="flex items-center gap-1.5"><span class="size-3 rounded bg-late"></span>60 günü geçti{% if board.late %} ({{ board.late }}){% endif %}</li>
-  </ul>
+  {% include "property/_legend.html" with cls="mt-4" late=board.late %}
 </section>

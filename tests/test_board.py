@@ -82,3 +82,30 @@ def test_board_is_hidden_without_finance_permission(client, org_a, site_a):
         pages[role] = panel_client(client, user, org_a).get(url).content.decode()
     assert "zil-panosu" in pages[Role.ORG_ADMIN]
     assert "zil-panosu" not in pages[Role.FIELD_STAFF]
+
+
+@pytest.mark.django_db
+def test_unit_pages_show_the_same_status_and_hide_it_without_permission(client, org_a, site_a):
+    with tenant_context(org_a.pk):
+        units = build(site_a)
+        dues(site_a, OCT)
+        empty = Block.objects.create(site=site_a, name="Boş Blok", order=9)
+    blocks = reverse("property:block_list", args=[site_a.pk])
+    listing = reverse("property:unit_list", args=[site_a.pk])
+    detail = reverse("property:unit_detail", args=[site_a.pk, units[0].pk])
+    admin, staff = make_user("yonetici@example.test"), make_user("saha@example.test")
+    add_member(admin, org_a, Role.ORG_ADMIN)
+    add_member(staff, org_a, Role.FIELD_STAFF)
+
+    c = panel_client(client, admin, org_a)
+    for url, bells in ((blocks, 4), (listing, 4), (detail, 1)):
+        html = c.get(url).content.decode()
+        assert html.count("bell-late") + html.count("bell-debt") == bells, url
+    html = c.get(blocks).content.decode()
+    assert empty.name in html and "Bu blokta henüz daire yok" in html
+
+    c = panel_client(client, staff, org_a)
+    for url in (blocks, listing, detail):
+        html = c.get(url).content.decode()
+        assert "bell-late" not in html and "bell-debt" not in html, url
+        assert "borçlu" not in html.lower() and "borcu yok" not in html, url
