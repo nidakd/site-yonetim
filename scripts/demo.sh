@@ -8,7 +8,7 @@ set -euo pipefail
 
 DEMO_DB="${DEMO_DB:-site_yonetim_demo}"
 case "$DEMO_DB" in
-  site_yonetim_demo | site_yonetim_demo_masaustu) ;;
+  site_yonetim_demo | site_yonetim_demo_masaustu | site_yonetim_demo_gece) ;;
   *)
     echo "Reddedildi: '${DEMO_DB}' izin verilen demo veritabanlarından biri değil." >&2
     exit 2
