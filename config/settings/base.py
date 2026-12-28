@@ -60,6 +60,7 @@ INSTALLED_APPS = [
     "apps.heating",
     "apps.reports",
     "apps.imports",
+    "apps.bank",
     "apps.comms",
     "apps.residents",
 ]

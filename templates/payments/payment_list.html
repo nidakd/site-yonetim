@@ -2,7 +2,8 @@
 {% load ui %}
 {% block title %}Tahsilat · {{ site.name }}{% endblock %}
 {% block page_title %}Tahsilat{% endblock %}
-{% block page_actions %}{% site_can 'payments.manage' as pay %}{% if pay %}<a class="btn-primary" href="{% url 'payments:payment_create' site.pk %}">Tahsilat al</a>{% endif %}{% endblock %}
+{% block page_actions %}{% site_can 'payments.manage' as pay %}{% if pay %}<a class="btn-secondary" href="{% url 'bank:home' site.pk %}">Banka ekstresi yükle</a>
+<a class="btn-primary" href="{% url 'payments:payment_create' site.pk %}">Tahsilat al</a>{% endif %}{% endblock %}
 {% block content %}
 {% include "components/filters.html" with placeholder="Makbuz no, daire ya da kişi" %}
 <div class="card overflow-x-auto">

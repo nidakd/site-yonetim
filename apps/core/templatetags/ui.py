@@ -99,7 +99,7 @@ SITE_MENU = [
         "Muhasebe",
         [
             ("Borçlandırma", "billing:batch_list", "finance.view", ("billing:batch_",), "receipt"),
-            ("Tahsilat", "payments:payment_list", "finance.view", ("payments:",), "cash"),
+            ("Tahsilat", "payments:payment_list", "finance.view", ("payments:", "bank:"), "cash"),
             ("Giderler", "expenses:expense_list", "finance.view", ("expenses:expense_",), "out"),
             ("Ödenecek faturalar", "expenses:bill_list", "finance.view", ("expenses:bill_",), "invoice"),
             ("Yakıt", "heating:season", "finance.view", ("heating:",), "flame"),

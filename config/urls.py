@@ -24,6 +24,7 @@ urlpatterns = [
     path("panel/siteler/<int:site_id>/", include("apps.people.urls")),
     path("panel/siteler/<int:site_id>/", include("apps.billing.urls")),
     path("panel/siteler/<int:site_id>/", include("apps.payments.urls")),
+    path("panel/siteler/<int:site_id>/", include("apps.bank.urls")),
     path("panel/siteler/<int:site_id>/", include("apps.expenses.urls")),
     path("panel/siteler/<int:site_id>/", include("apps.heating.urls")),
     path("panel/siteler/<int:site_id>/", include("apps.ledger.urls")),

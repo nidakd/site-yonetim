@@ -1,0 +1,101 @@
+{% extends "layouts/site.html" %}
+{% load ui %}
+{% block title %}{{ account.name }} ekstresi · {{ site.name }}{% endblock %}
+{% block crumb_extra %} <span class="text-sm text-muted">/</span> <a class="text-sm text-muted hover:underline" href="{% url 'bank:home' site.pk %}">Banka ekstresi</a>{% endblock %}
+{% block page_title %}{{ account.name }} hareketleri{% endblock %}
+{% block page_subtitle %}Onayladığınız satır tahsilat olur: makbuz kesilir, en eski borçtan düşer, fazlası avans kalır.{% endblock %}
+{% block page_actions %}<a class="btn-secondary" href="{% url 'bank:home' site.pk %}">Ekstre yükle</a>{% endblock %}
+{% block content %}
+{% if balance %}
+<dl class="card mb-6 grid grid-cols-2 divide-line lg:grid-cols-4 lg:divide-x">
+  <div class="p-5"><dt class="stat-label">Bankadaki bakiye</dt><dd class="stat-value">{{ balance.bank|tl }}</dd><dd class="mt-1 text-xs text-muted">Ekstreye göre, {{ balance.day|tr_date }}</dd></div>
+  <div class="p-5"><dt class="stat-label">Platformdaki bakiye</dt><dd class="stat-value">{{ balance.platform|tl }}</dd><dd class="mt-1 text-xs text-muted">Aynı günün sonunda</dd></div>
+  <div class="p-5"><dt class="stat-label">Bekleyen satırlar</dt><dd class="stat-value">{{ balance.waiting|tl }}</dd><dd class="mt-1 text-xs text-muted">Gelen eksi giden</dd></div>
+  <div class="p-5"><dt class="stat-label">Açıklanamayan fark</dt><dd class="stat-value {% if balance.unexplained %}text-red-700{% endif %}">{{ balance.unexplained|tl }}</dd><dd class="mt-1 text-xs text-muted">{% if balance.unexplained %}Açılış bakiyesi ya da eksik kayıt olabilir{% else %}Bekleyenler işlenince tutar{% endif %}</dd></div>
+</dl>
+{% endif %}
+{% if review.empty %}<p class="card card-body text-sm text-muted">Bekleyen satır yok.</p>{% endif %}
+
+{% if ready %}
+<form method="post" class="card mb-6" aria-labelledby="hazir">{% csrf_token %}<input type="hidden" name="grup" value="hazir">
+  <div class="px-5 py-4"><h2 class="font-semibold" id="hazir">Hazır: {{ review.ready|length }} ödeme, {{ review.ready_total|tl }}</h2><p class="text-sm text-muted">Dairesi belli olanlar. İstemediğinizin işaretini kaldırın.</p></div>
+  <ul class="divide-y divide-line border-t border-line">
+    {% for r in ready %}
+    <li class="flex flex-wrap items-start gap-x-4 gap-y-2 px-5 py-3">
+      <input type="checkbox" name="satir" value="{{ r.line.pk|stringformat:'d' }}" checked class="mt-1 size-5 rounded border-line accent-brand-600" aria-label="{{ r.unit.label }}, {{ r.line.amount|tl }}">
+      <input type="hidden" name="daire_{{ r.line.pk|stringformat:'d' }}" value="{{ r.unit.pk|stringformat:'d' }}">
+      <div class="min-w-0 flex-1 basis-56">{% include "bank/_line.html" with line=r.line %}</div>
+      <div class="basis-52 max-sm:pl-9"><p class="font-semibold">{{ r.unit.label }}</p><p class="text-xs text-muted">{{ r.reason }}</p></div>
+      <button class="text-sm text-brand-700 hover:underline max-sm:pl-9" formaction="{% url 'bank:line_action' site.pk r.line.pk 'degistir' %}">Başka daire</button>
+    </li>
+    {% endfor %}
+  </ul>
+  <div class="flex flex-wrap items-center justify-end gap-3 border-t border-line px-5 py-4">{% if review.ready|length > ready|length %}<p class="text-sm text-muted">İlk {{ ready|length }} ödeme gösteriliyor; kaydedince sıradakiler gelir.</p>{% endif %}<button class="btn-primary">İşaretlileri kaydet</button></div>
+</form>
+{% endif %}
+
+{% if choose %}
+<form method="post" class="card mb-6" aria-labelledby="secim">{% csrf_token %}<input type="hidden" name="grup" value="secim">
+  <div class="px-5 py-4"><h2 class="font-semibold" id="secim">Siz seçin: {{ review.choose|length }} ödeme</h2><p class="text-sm text-muted">Dairesi kesin olmayanlar. Boş bıraktığınız satır bekler.</p></div>
+  <ul class="divide-y divide-line border-t border-line">
+    {% for r in choose %}
+    <li class="flex flex-wrap items-start gap-x-4 gap-y-2 px-5 py-3">
+      <div class="min-w-0 flex-1 basis-64">{% include "bank/_line.html" with line=r.line %}
+        <p class="mt-1 text-xs text-muted">{% if r.locked %}<span class="font-semibold text-amber-800">Bu tarih kilitli, tahsilat yazılamaz.</span> {% endif %}{% if r.unit %}Öneri {{ r.unit.label }}: {% endif %}{{ r.reason }}.</p></div>
+      <select class="input sm:w-72" name="secim_{{ r.line.pk|stringformat:'d' }}" aria-label="{{ r.line.amount|tl }} için seçim">
+        <option value="">— Seçin —</option>
+        {% if r.entry %}<option value="k{{ r.entry.pk|stringformat:'d' }}">Zaten girilmiş: {{ r.entry.date|tr_date }} {{ r.entry.description }}</option>{% endif %}
+        {% if r.unit and not r.locked %}<option value="d{{ r.unit.pk|stringformat:'d' }}">Öneri: {{ r.unit.label }}</option>{% endif %}
+        <option value="atla">Sakin ödemesi değil, geç</option>
+        {% if not r.locked %}<optgroup label="Daireler">{% for u in units %}<option value="d{{ u.pk|stringformat:'d' }}">{{ u.label }}</option>{% endfor %}</optgroup>{% endif %}
+      </select>
+    </li>
+    {% endfor %}
+  </ul>
+  <div class="flex flex-wrap items-center justify-end gap-3 border-t border-line px-5 py-4">{% if review.choose|length > choose|length %}<p class="text-sm text-muted">İlk {{ choose|length }} satır gösteriliyor; kaydedince sıradakiler gelir.</p>{% endif %}<button class="btn-primary">Seçtiklerimi kaydet</button></div>
+</form>
+{% endif %}
+
+{% if recorded %}
+<form method="post" class="card mb-6" aria-labelledby="kayitli">{% csrf_token %}<input type="hidden" name="grup" value="kayitli">
+  <div class="px-5 py-4"><h2 class="font-semibold" id="kayitli">Zaten girilmiş: {{ review.recorded|length }} satır</h2><p class="text-sm text-muted">Platformda karşılığı var. Kapatınca yeni kayıt yazılmaz.</p></div>
+  <ul class="divide-y divide-line border-t border-line">
+    {% for r in recorded %}
+    <li class="flex flex-wrap items-start gap-x-4 gap-y-2 px-5 py-3">
+      <input type="checkbox" name="satir" value="{{ r.line.pk|stringformat:'d' }}:{{ r.entry.pk|stringformat:'d' }}" checked class="mt-1 size-5 rounded border-line accent-brand-600" aria-label="{{ r.line.amount|absval|tl }}">
+      <div class="min-w-0 flex-1 basis-56"><span class="badge-gray float-right">{% if r.line.amount > 0 %}Gelen{% else %}Giden{% endif %}</span>{% include "bank/_line.html" with line=r.line %}</div>
+      <div class="basis-52 max-sm:pl-9"><p class="text-sm font-medium">{{ r.entry.description }}</p><p class="text-xs text-muted">{{ r.entry.date|tr_date }} tarihli kayıt</p></div>
+      <button class="text-sm text-brand-700 hover:underline max-sm:pl-9" formaction="{% url 'bank:line_action' site.pk r.line.pk 'degistir' %}">Bu değil</button>
+    </li>
+    {% endfor %}
+  </ul>
+  <div class="flex justify-end border-t border-line px-5 py-4"><button class="btn-secondary">İşaretlileri kapat</button></div>
+</form>
+{% endif %}
+
+{% if outgoing %}
+<form method="post" class="card mb-6" aria-labelledby="giden">{% csrf_token %}
+  <div class="px-5 py-4"><h2 class="font-semibold" id="giden">Girilmemiş giden para: {{ review.outgoing|length }} satır</h2><p class="text-sm text-muted">Gideri <a class="text-brand-700 hover:underline" href="{% url 'expenses:expense_list' site.pk %}">Giderler</a>, fatura ödemesini <a class="text-brand-700 hover:underline" href="{% url 'expenses:bill_list' site.pk %}">Ödenecek faturalar</a> sayfasından girin; satır kendiliğinden "Zaten girilmiş"e geçer.</p></div>
+  <ul class="divide-y divide-line border-t border-line">
+    {% for r in outgoing %}
+    <li class="flex flex-wrap items-start gap-x-4 gap-y-2 px-5 py-3"><div class="min-w-0 flex-1 basis-56">{% include "bank/_line.html" with line=r.line %}</div>
+      <button class="text-sm text-muted hover:underline" formaction="{% url 'bank:line_action' site.pk r.line.pk 'gec' %}">Geç</button></li>
+    {% endfor %}
+  </ul>
+</form>
+{% endif %}
+
+{% if recent %}
+<details class="card"{% if undone %} open{% endif %}>
+  <summary class="cursor-pointer px-5 py-3 font-semibold">Son işlenenler</summary>
+  <ul class="divide-y divide-line border-t border-line text-sm">
+    {% for line in recent %}
+    <li class="flex flex-wrap items-center gap-x-4 gap-y-1 px-5 py-2.5"><span class="whitespace-nowrap text-muted">{{ line.day|tr_date }}</span><span class="font-semibold">{{ line.amount|tl }}</span>
+      <span class="min-w-0 flex-1 basis-48">{% if line.undone %}<span class="badge-amber">Tahsilatı iptal edildi</span>{% else %}{{ line.get_status_display }}{% endif %}{% if line.entry %}: {{ line.entry.description }}{% endif %}</span>
+      {% if line.undone or line.status != 'paid' %}<form method="post" action="{% url 'bank:line_action' site.pk line.pk 'yeniden' %}">{% csrf_token %}<button class="text-brand-700 hover:underline">Geri al</button></form>
+      {% elif line.entry.source_id %}<a class="text-brand-700 hover:underline" href="{% url 'payments:payment_detail' site.pk line.entry.source_id %}">Tahsilatı aç</a>{% endif %}</li>
+    {% endfor %}
+  </ul>
+</details>
+{% endif %}
+{% endblock %}
