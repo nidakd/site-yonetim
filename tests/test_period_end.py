@@ -23,6 +23,7 @@ from apps.reports.debts import building_report
 from apps.reports.models import MonthClose
 from apps.reports.month_end import month_gaps
 from apps.reports.monthly import monthly_report
+from apps.reports.overview import site_overview
 from apps.tenancy.models import Role
 
 from .conftest import add_member, make_user, panel_client
@@ -157,3 +158,22 @@ def test_only_lock_permission_can_close(world, client, org_a, admin_b):
     panel_client(client, admin_b, admin_b.memberships.get().organization)
     assert client.post(url, {"ay": "2026-11"}).status_code == 404
     assert not MonthClose.objects.exists()
+
+
+@pytest.mark.django_db
+def test_overview_reminds_until_closed_or_mid_month(world, admin_a):
+    site, _ = world
+
+    def reminder(day):
+        found = [t for t in site_overview(site, today=day, can_bill=True)["todos"] if t.action == "Ay sonunu aç"]
+        return found[0].title if found else None
+
+    dues(site, DEC)
+    assert reminder(date(2026, 12, 3)) is None  # Kasım'da kayıt yok
+    dues(site, NOV)
+    assert reminder(date(2026, 12, 1)) == "Kasım 2026 raporu hazır" == reminder(date(2026, 12, 15))
+    assert reminder(date(2026, 12, 16)) is None and reminder(date(2026, 11, 30)) is None
+    bill(site, 30000, NOV, date(2026, 11, 20))
+    assert reminder(date(2026, 12, 3)) == "Kasım 2026 için 1 eksik iş var"
+    close_month(site, NOV, admin_a)
+    assert reminder(date(2026, 12, 3)) is None

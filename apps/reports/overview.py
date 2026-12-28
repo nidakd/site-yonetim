@@ -10,12 +10,16 @@ from django.urls import reverse
 from apps.core.charts import sparkline
 from apps.heating.models import HeatingPeriod
 from apps.heating.services import waiting_count
-from apps.ledger.models import Account
+from apps.ledger.models import Account, JournalEntry
 from domain.calendar import add_months
 from domain.money import format_try
 
 from . import analysis, charts
 from .figures import BILL_SOON_DAYS, OLD_DEBT_DAYS, Rate, SiteFigures, site_figures
+from .models import MonthClose
+from .month_end import month_gaps
+
+MONTH_END_DAYS = 15  # geçen ayın raporu bu güne kadar hatırlatılır
 
 
 @dataclass(frozen=True)
@@ -32,8 +36,28 @@ def _names(bills) -> str:
     return f"{text} ve {len(bills) - 2} fatura daha" if len(bills) > 2 else text
 
 
+def month_end_todo(site, *, today: date, can_bill: bool) -> Todo | None:
+    """Geçen ayın raporu: ayın ilk günlerinde, ay kapatılana kadar görünür. O aya dek kaydı olmayan sitede çıkmaz."""
+    this_month = today.replace(day=1)
+    month = add_months(this_month, -1)
+    if (
+        today.day > MONTH_END_DAYS
+        or MonthClose.objects.filter(site=site, month=month).exists()
+        or not JournalEntry.objects.filter(site=site, date__lt=this_month).exists()
+    ):
+        return None
+    name, gaps = charts.month_name(month), month_gaps(site, month, can_bill=can_bill)
+    return Todo(
+        False,
+        f"{name} için {len(gaps)} eksik iş var" if gaps else f"{name} raporu hazır",
+        "Tamamlayınca ayın raporlarını açın." if gaps else "Raporları açın, isterseniz ayı kapatın.",
+        f"{reverse('reports:month_end', args=[site.pk])}?ay={month:%Y-%m}",
+        "Ay sonunu aç",
+    )
+
+
 def todos(site, f: SiteFigures, *, today: date, can_bill: bool) -> list[Todo]:
-    """Önem sırasıyla: gecikmiş fatura, kesilmemiş aidat, eksik yakıt okuması, yaklaşan fatura, eski borç."""
+    """Önem sırasıyla: gecikmiş fatura, kesilmemiş aidat, eksik yakıt okuması, ay sonu, yaklaşan fatura, eski borç."""
     out = []
     month = charts.month_name(today)
     bills_url = reverse("expenses:bill_list", args=[site.pk])
@@ -68,6 +92,8 @@ def todos(site, f: SiteFigures, *, today: date, can_bill: bool) -> list[Todo]:
                 "Yakıtı aç",
             )
         )
+    if month_end := month_end_todo(site, today=today, can_bill=can_bill):
+        out.append(month_end)
     if f.soon_bills:
         out.append(
             Todo(
