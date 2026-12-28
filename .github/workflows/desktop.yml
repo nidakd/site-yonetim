@@ -41,7 +41,7 @@ jobs:
         run: |
           $setup = Get-ChildItem dist/*-kurulum.exe | Select-Object -First 1
           Start-Process $setup.FullName -ArgumentList "/S" -Wait
-          $app = Get-ChildItem "$env:LOCALAPPDATA/Programs" -Recurse -Filter SiteYonetim.exe | Select-Object -First 1
+          $app = Get-ChildItem "$env:LOCALAPPDATA/Programs" -Recurse -Filter Zilhane.exe | Select-Object -First 1
           if (-not $app) { throw "Kurulan uygulama bulunamadı" }
           node test/smoke.js $app.FullName
       - name: Mac'te diskten kopyala ve aç
