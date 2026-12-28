@@ -111,6 +111,7 @@ def test_late_payment_does_not_repair_the_old_month(world):
 
 @pytest.mark.django_db
 def test_opening_debts_are_receivable_but_not_in_the_rate(world):
+    site, units = world
     debt = opening.OpeningDebt(units[0], OCT, 50000, "Devreden")
     opening.post_opening(site, day=date(2026, 12, 1), debts=[debt], advances=[], user=None)
     assert figures(site).rate.due == 0 and figures(site).receivable == 50000
