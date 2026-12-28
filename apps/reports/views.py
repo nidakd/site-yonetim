@@ -11,7 +11,8 @@ from apps.property.search import block_filter, matching_units
 from apps.tenancy.permissions import site_view
 from domain.calendar import add_months
 
-from . import analysis, charts, services
+from . import analysis, charts, documents, services
+from .debts import building_report
 from .monthly import monthly_report, monthly_workbook
 
 LATE_OPTIONS = [("", "Tümü"), ("30", "30 günden fazla"), ("60", "60 günden fazla"), ("90", "90 günden fazla")]
@@ -163,6 +164,34 @@ def monthly_excel(request, site):
     )
     response["Content-Disposition"] = f'attachment; filename="yonetim-raporu-{month:%Y-%m}.xlsx"'
     return response
+
+
+def _download(content: bytes, content_type: str, filename: str) -> HttpResponse:
+    response = HttpResponse(content, content_type=content_type)
+    response["Content-Disposition"] = f'attachment; filename="{filename}"'
+    return response
+
+
+def _last_month() -> date:
+    return add_months(timezone.localdate(), -1)
+
+
+@site_view("finance.view")
+def building(request, site):
+    report = building_report(site, _month(request, _last_month()))
+    return render(request, "reports/building.html", {"site": site, "r": report})
+
+
+@site_view("finance.view")
+def building_pdf(request, site):
+    report = building_report(site, _month(request, _last_month()))
+    return _download(documents.building_pdf(site, report), "application/pdf", f"bina-raporu-{report.month:%Y-%m}.pdf")
+
+
+@site_view("finance.view")
+def building_png(request, site):
+    report = building_report(site, _month(request, _last_month()))
+    return _download(documents.building_png(site, report), "image/png", f"bina-raporu-{report.month:%Y-%m}.png")
 
 
 @site_view("finance.view")

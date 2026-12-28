@@ -1,10 +1,14 @@
 """Bina raporu, kişi bazlı borç ve mesaj: rakamlar defterle tutar, kişisel bilgi yanlış yere çıkmaz."""
 
 from datetime import date
+from io import BytesIO
 
+import pypdfium2
 import pytest
+from django.urls import reverse
 from hypothesis import given
 from hypothesis import strategies as st
+from PIL import Image
 
 from apps.billing import opening
 from apps.billing import services as billing
@@ -12,12 +16,14 @@ from apps.billing.models import ChargeBatch, ChargeType
 from apps.core.context import tenant_context
 from apps.payments import services as payments
 from apps.people.models import Occupancy, Person
+from apps.reports import documents
 from apps.reports.debts import Debt, building_report, debt_report
 from apps.reports.monthly import monthly_report
 from apps.reports.services import debtors, unit_balances
 from domain.allocation import OpenItem
 from domain.debts import split_net
 
+from .conftest import panel_client
 from .test_overview import build, dues, pay
 
 TODAY = date(2026, 12, 20)
@@ -169,3 +175,55 @@ def test_names_are_the_liable_people_of_that_month(world):
     names = lambda month: {r.unit.pk: r.names for r in debt_report(site, month, today=TODAY).rows}  # noqa: E731
     assert names(NOV)[units[0].pk] == "Eski Örnek" and names(DEC)[units[0].pk] == "Yeni Örnek"
     assert names(NOV)[units[1].pk] == "Sorumsuz Örnek" and names(NOV)[units[2].pk] == ""
+
+
+# --- sayfalar ve dosyalar ---------------------------------------------------------------------
+
+
+@pytest.fixture
+def web(client, admin_a, org_a, world):
+    panel_client(client, admin_a, org_a)
+
+    def get(name, query="?ay=2026-11"):
+        response = client.get(reverse(name, args=[world[0].pk]) + query)
+        assert response.status_code == 200, name
+        return response
+
+    return get
+
+
+def pdf_text(content: bytes) -> str:
+    pdf = pypdfium2.PdfDocument(content)
+    try:
+        return "\n".join(page.get_textpage().get_text_bounded() for page in pdf)
+    finally:
+        pdf.close()
+
+
+@pytest.mark.django_db
+def test_building_report_files_have_no_personal_data(web, world):
+    site, units = world
+    live(units[0], "Gizlenen", phone="05550000032")
+    dues(site, NOV)
+    charge(site, "Yakıt", NOV, 34567, unit=units[0])  # tek dairenin borcu: ancak blok toplamının içinde görünür
+    page = web("reports:building").content.decode()
+    pdf = web("reports:building_pdf")
+    assert 'filename="bina-raporu-2026-11.pdf"' in pdf["Content-Disposition"]
+    text = pdf_text(pdf.content)
+    for body in (page, text):
+        assert "Gizlenen" not in body and "0555" not in body
+        assert all(u.label not in body and f"No {u.number}" not in body for u in units)
+        assert "1.345,67" not in body  # dairenin kendi borcu
+        assert "4.345,67 ₺" in body and "3.000,00 ₺" in body and "7.345,67 ₺" in body
+    image = Image.open(BytesIO(web("reports:building_png").content))
+    assert image.format == "PNG" and image.width == documents.IMAGE_WIDTH * documents.IMAGE_SCALE
+
+
+@pytest.mark.django_db
+def test_building_image_stays_in_one_piece_with_many_blocks(site_a, org_a):
+    with tenant_context(org_a.pk):
+        for n in range(40):
+            build(site_a, 3, f"Uzun adlı blok {n:02}")
+        dues(site_a, NOV)
+        image = Image.open(BytesIO(documents.building_png(site_a, building_report(site_a, NOV))))
+    assert image.height > image.width
