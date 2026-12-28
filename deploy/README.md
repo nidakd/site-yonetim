@@ -11,7 +11,8 @@ yalnızca sunucudaki `/etc/site-yonetim/` altında durur.
 | `site-yonetim-yedek.service`, `.timer` | Her gece 03.30 şifreli yedek |
 | `site-yonetim-uyari.service` | Yedek alınamazsa `OPS_ALERT_EMAIL` adresine e-posta |
 
-Gerekenler: Python 3.13, PostgreSQL 16, Redis, Caddy. PostgreSQL ve Redis dışarıya kapalı olmalı.
+Gerekenler: Python 3.13, PostgreSQL 16, Redis, Caddy. `pg_dump` ve `pg_restore` da 16 olmalı; daha yeni araçla
+alınan yedek 16'ya geri yüklenmiyor. PostgreSQL ve Redis dışarıya kapalı olmalı.
 
 ## Veritabanı rolleri
 

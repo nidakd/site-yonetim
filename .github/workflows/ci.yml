@@ -74,6 +74,11 @@ jobs:
           RESTORE_DATABASE_URL: postgres://site_yonetim_app:ci@localhost:5432/geri_yukleme
           RESTORE_CHECK_DATABASE_URL: postgres://site_yonetim_yedek:ci@localhost:5432/geri_yukleme
         run: |
+          # Araçlar sunucuyla aynı ana sürüm olmalı; makinede hazır gelen daha yeni.
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y > /dev/null
+          sudo apt-get install -y -q postgresql-client-16 > /dev/null
+          export PATH="/usr/lib/postgresql/16/bin:$PATH"
+          pg_restore --version
           psql -h localhost -U postgres -c "CREATE ROLE site_yonetim_yedek LOGIN PASSWORD 'ci' BYPASSRLS" \
             -c "GRANT pg_read_all_data TO site_yonetim_yedek" \
             -c "CREATE DATABASE site_yonetim_demo OWNER site_yonetim_app" \
