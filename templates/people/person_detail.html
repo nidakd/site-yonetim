@@ -2,7 +2,7 @@
 {% load ui %}
 {% block title %}{{ person.full_name }}{% endblock %}
 {% block page_title %}{{ person.full_name }}{% endblock %}
-{% block page_subtitle %}{% site_can 'people.phone' as phones %}{% if phones and person.phone %}{{ person.phone }}{% endif %}{% if person.email %} · {{ person.email }}{% endif %}{% endblock %}
+{% block page_subtitle %}{% site_can 'people.contact' as contact %}{% if contact and person.phone %}{{ person.phone }}{% endif %}{% if contact and person.email %} · {{ person.email }}{% endif %}{% endblock %}
 {% block page_actions %}{% site_can 'people.manage' as pm %}{% if pm and not person.is_anonymized %}<a class="btn-secondary" href="{% url 'people:person_update' site.pk person.pk %}">Düzenle</a>{% endif %}{% endblock %}
 {% block content %}
 <div class="card overflow-x-auto">
@@ -18,7 +18,7 @@
     </tbody>
   </table>
 </div>
-{% if person.notes %}<div class="card card-body mt-6 text-sm"><h2 class="section-title">Not</h2>{{ person.notes|linebreaksbr }}</div>{% endif %}
+{% site_can 'people.contact' as contact %}{% if contact and person.notes %}<div class="card card-body mt-6 text-sm"><h2 class="section-title">Not</h2>{{ person.notes|linebreaksbr }}</div>{% endif %}
 {% site_can 'people.manage' as pm %}
 {% if person.is_anonymized %}<div class="alert-info mt-6">Bu kişi anonimleştirilmiş. İletişim bilgileri silindi; muhasebe kayıtları ve makbuzlar korunur.</div>
 {% elif pm %}

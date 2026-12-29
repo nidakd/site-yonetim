@@ -460,11 +460,17 @@ def test_paid_charges_are_not_listed_as_open(client, admin_a, org_a, setup):
 
 @pytest.mark.django_db
 @pytest.mark.parametrize(("role", "sees"), [(Role.FIELD_STAFF, False), (Role.ACCOUNTANT, True), (Role.AUDITOR, True)])
-def test_field_staff_cannot_see_or_search_phone_numbers(client, org_a, setup, role, sees):
+def test_field_staff_cannot_see_contact_details_or_search_by_phone(client, org_a, setup, role, sees):
     site = setup["site"]
     with tenant_context(org_a.pk):
         unit = Unit.objects.filter(site=site).first()
-        person = Person.objects.create(first_name="Numaralı", last_name="Sakin", phone="05559876543")
+        person = Person.objects.create(
+            first_name="Numaralı",
+            last_name="Sakin",
+            phone="05559876543",
+            email="numarali@example.test",
+            notes="Gizli kalacak not",
+        )
         Occupancy.objects.create(unit=unit, person=person, relation="owner", start_date=date(2020, 1, 1))
     user = make_user("rol@example.test")
     add_member(user, org_a, role, site=site)
@@ -478,6 +484,8 @@ def test_field_staff_cannot_see_or_search_phone_numbers(client, org_a, setup, ro
         page = client.get(address).content.decode()
         assert "Numaralı Sakin" in page
         assert ("05559876543" in page) is sees, address
+    page = client.get(reverse("people:person_detail", args=[site.pk, person.pk])).content.decode()
+    assert ("numarali@example.test" in page) is sees and ("Gizli kalacak not" in page) is sees
     for address in (people, units):  # numarayla arayıp kime ait olduğu da bulunamaz
         assert ("Numaralı Sakin" in client.get(address, {"q": "9876543"}).content.decode()) is sees, address
         assert "Numaralı Sakin" in client.get(address, {"q": "numaralı"}).content.decode()

@@ -64,7 +64,7 @@
       <div class="panel-head"><h2 class="panel-title">Malik ve kiracılar</h2>
         {% if pplm %}<a class="text-sm text-brand-700 hover:underline" href="{% url 'people:occupancy_create' site.pk unit.pk %}">Kişi ekle</a>{% endif %}</div>
       <ul class="divide-y divide-line">
-        {% site_can 'people.phone' as phones %}
+        {% site_can 'people.contact' as phones %}
         {% for o in current %}
         <li class="px-5 py-3 text-sm">
           <div class="flex items-start justify-between gap-2">

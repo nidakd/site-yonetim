@@ -31,7 +31,7 @@ def site_people(request, site):
 @site_view("people.view")
 def person_list(request, site):
     people = site_people(request, site)
-    phones = has_perm(request, "people.phone", site.pk)
+    phones = has_perm(request, "people.contact", site.pk)
     q = search_text(request)
     for word in q.split():  # "Ad Soyad" iki alana bölünür
         match = Q(first_name__icontains=word) | Q(last_name__icontains=word)

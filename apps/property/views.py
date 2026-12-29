@@ -38,7 +38,7 @@ def unit_list(request, site):
     from apps.reports.services import unit_balances
     from apps.tenancy.permissions import has_perm
 
-    phones = has_perm(request, "people.phone", site.pk)
+    phones = has_perm(request, "people.contact", site.pk)
     q = search_text(request)
     if q:
         units = units.filter(pk__in=matching_units(site, q, phones=phones))
