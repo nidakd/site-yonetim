@@ -1,0 +1,17 @@
+{% extends "layouts/website.html" %}
+{% block title %}İletişim · Zilhane{% endblock %}
+{% block og_title %}Zilhane ile iletişim{% endblock %}
+{% block description %}Fiyat, kurulum ve sorularınız için Zilhane'ye ulaşın. Yazarken daire ve blok sayınızı belirtin.{% endblock %}
+{% block content %}
+<div class="site-width max-w-3xl py-10 sm:py-16">
+  <h1 class="text-3xl font-semibold tracking-tight sm:text-5xl">İletişim</h1>
+  <p class="mt-4 max-w-xl text-lg text-muted">Fiyat, kurulum ya da aklınıza takılan başka bir şey için yazın.</p>
+  <dl class="mt-8 divide-y divide-line border-y border-line">
+    <div class="grid gap-1 py-5 sm:grid-cols-[10rem_1fr]"><dt class="text-muted">E-posta</dt><dd class="text-lg font-semibold">{% if email %}<a class="link" href="mailto:{{ email }}">{{ email }}</a>{% else %}<span class="placeholder-note">[E-posta adresi eklenecek]</span>{% endif %}</dd></div>
+    <div class="grid gap-1 py-5 sm:grid-cols-[10rem_1fr]"><dt class="text-muted">Telefon</dt><dd class="text-lg font-semibold">{% if phone %}<a class="link" href="tel:{{ phone|cut:' ' }}">{{ phone }}</a>{% else %}<span class="placeholder-note">[Telefon numarası eklenecek]</span>{% endif %}</dd></div>
+  </dl>
+  <section class="mt-10"><h2 class="site-title">Yazarken bunları belirtin</h2>
+    <ul class="mt-4 list-disc space-y-1.5 pl-5 text-muted"><li>Kaç daire ve kaç blok olduğu</li><li>Isınmanın merkezi olup olmadığı</li><li>Kayıtları bugün nerede tuttuğunuz: defter, Excel ya da başka bir program</li></ul>
+    <p class="mt-4 text-muted">Sakinlerin adını, telefonunu ya da borcunu göndermeyin; fiyat için gerekmez.</p></section>
+</div>
+{% endblock %}

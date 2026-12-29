@@ -21,7 +21,7 @@
     {% if listing.count %}<tfoot><tr class="font-semibold"><td class="w-8"></td><td>{{ listing.count }} daire</td><td class="max-md:hidden"></td><td class="max-sm:hidden"></td><td class="num">{{ total|tl }}</td></tr></tfoot>{% endif %}
   </table>
 </div>
-{% if listing.count %}<div class="sticky bottom-16 mt-4 flex flex-wrap items-center gap-3 lg:bottom-4">
+{% if listing.count %}<div class="action-bar">
   <button class="btn-primary" :disabled="!count" x-text="count ? `${count} daireye mesaj hazırla` : 'Mesaj hazırla'">Mesaj hazırla</button>
   <span class="text-sm text-muted" x-show="!count">Hatırlatma yazılacak daireleri işaretleyin.</span>
 </div>{% endif %}

@@ -48,6 +48,6 @@
     {% if not metered %}<tfoot><tr class="font-semibold"><td>Kayıtlı toplam{% if result.difference and result.total %}<span class="block text-xs font-normal text-amber-800">Fatura ile fark {{ result.difference|absval|tl }}</span>{% endif %}</td><td class="num">{{ result.total|tl }}</td></tr></tfoot>{% endif %}
   </table>
 </div>
-{% if can_manage %}<div class="sticky bottom-16 mt-4 flex justify-end gap-2 lg:bottom-4"><button class="btn-secondary shadow-sm">Kaydet</button><button class="btn-primary shadow-sm" name="onizle" value="1">Kaydet ve önizle</button></div>{% endif %}
+{% if can_manage %}<div class="action-bar justify-end"><button class="btn-secondary shadow-sm">Kaydet</button><button class="btn-primary shadow-sm" name="onizle" value="1">Kaydet ve önizle</button></div>{% endif %}
 </form>
 {% endblock %}

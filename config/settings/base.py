@@ -140,6 +140,10 @@ SIGNUP_CODES_PER_IP = 10  # saatte
 SIGNUP_ORGS_PER_IP = 5  # günde
 SIGNUP_ORGS_PER_USER = 3  # günde
 
+# Tanıtım sitesindeki iletişim bilgisi. Boşsa sayfada belirgin bir yer tutucu görünür.
+CONTACT_EMAIL = env("CONTACT_EMAIL", "")
+CONTACT_PHONE = env("CONTACT_PHONE", "")
+
 # İndirme sayfasındaki kurulum dosyalarının adresleri. Boşsa düğme yerine "Yakında" yazar.
 DESKTOP_MAC_ARM_URL = env("DESKTOP_MAC_ARM_URL", "")
 DESKTOP_MAC_INTEL_URL = env("DESKTOP_MAC_INTEL_URL", "")

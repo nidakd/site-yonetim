@@ -1,16 +1,17 @@
 from django.conf import settings
 from django.contrib import admin
 from django.urls import include, path
-from django.views.generic import RedirectView
 
 from apps.core import views as core_views
 from apps.core.admin_site import PlatformAdminSite
 from apps.tenancy import member_views, signup_views
+from apps.website import views as website_views
 
 admin.site.__class__ = PlatformAdminSite
 
 urlpatterns = [
-    path("", RedirectView.as_view(pattern_name="tenancy:dashboard", permanent=False)),
+    path("", website_views.home, name="home"),
+    path("", include("apps.website.urls")),
     path("", include("apps.accounts.urls")),
     path("davet/<str:token>/", member_views.join, name="join"),
     path("yeni-yonetim/", signup_views.start, name="signup"),

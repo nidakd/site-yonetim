@@ -1,0 +1,7 @@
+<section class="bg-board text-board-ink">
+  <div class="site-width flex flex-wrap items-center justify-between gap-6 py-12 sm:py-14">
+    <div class="max-w-xl"><h2 class="text-2xl font-semibold tracking-tight sm:text-3xl">Kendi apartmanınızla deneyin</h2>
+      <p class="mt-2">{% if signup_open %}E-posta adresinizle hesap açın, daireleri Excel'den yükleyin. İlk ayın aidatını onaylamadan kimse borçlanmaz.{% else %}Yeni hesaplar şu anda bizim aracılığımızla açılıyor.{% endif %}</p></div>
+    {% if signup_open %}<a class="btn-board" href="{% url 'signup' %}">Hesap aç</a>{% else %}<a class="btn-board" href="{% url 'website:contact' %}">İletişime geç</a>{% endif %}
+  </div>
+</section>

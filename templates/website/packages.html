@@ -1,0 +1,25 @@
+{% extends "layouts/website.html" %}
+{% block title %}Paketler: apartman, site ve yönetim firması · Zilhane{% endblock %}
+{% block og_title %}Zilhane paketleri{% endblock %}
+{% block description %}Tek apartman, çok bloklu site ya da birden çok site yöneten firma için Zilhane. Bugün her hesapta bütün özellikler açık. Fiyat için iletişime geçin.{% endblock %}
+{% block content %}
+<div class="site-width py-10 sm:py-16">
+  <h1 class="text-3xl font-semibold tracking-tight sm:text-5xl">Paketler</h1>
+  <p class="mt-4 max-w-2xl text-lg text-muted">Bugün her hesapta bütün özellikler açık. Aşağıdakiler, hangi büyüklükte en çok neyin kullanıldığını gösterir.</p>
+  <div class="mt-8 grid gap-px overflow-hidden rounded-xl bg-line ring-1 ring-line lg:grid-cols-3">
+<section class="bg-surface p-6 sm:p-7"><h2 class="text-xl font-semibold">Apartman</h2><p class="mt-1 text-muted">Tek binayı kendisi yöneten kişi için.</p>
+      <ul class="mt-5 space-y-2.5"><li class="flex gap-2.5">{% include "components/icon.html" with name="check" cls="mt-0.5 size-5 shrink-0 text-brand-600" %}<span>Daireler, malik ve kiracılar</span></li><li class="flex gap-2.5">{% include "components/icon.html" with name="check" cls="mt-0.5 size-5 shrink-0 text-brand-600" %}<span>Aidat, tahsilat ve makbuz</span></li><li class="flex gap-2.5">{% include "components/icon.html" with name="check" cls="mt-0.5 size-5 shrink-0 text-brand-600" %}<span>Borç takibi ve hatırlatma metni</span></li><li class="flex gap-2.5">{% include "components/icon.html" with name="check" cls="mt-0.5 size-5 shrink-0 text-brand-600" %}<span>Gider, kasa ve banka</span></li><li class="flex gap-2.5">{% include "components/icon.html" with name="check" cls="mt-0.5 size-5 shrink-0 text-brand-600" %}<span>Bina raporu</span></li></ul>
+      <p class="mt-6 border-t border-line pt-4 font-semibold"><a class="link" href="{% url 'website:contact' %}">Fiyat için iletişime geçin</a></p></section>
+<section class="bg-surface p-6 sm:p-7"><h2 class="text-xl font-semibold">Site</h2><p class="mt-1 text-muted">Birden çok blok, merkezi yakıt ya da ayrı muhasebeci varsa.</p>
+      <ul class="mt-5 space-y-2.5"><li class="flex gap-2.5">{% include "components/icon.html" with name="check" cls="mt-0.5 size-5 shrink-0 text-brand-600" %}<span>Apartmandaki her şey</span></li><li class="flex gap-2.5">{% include "components/icon.html" with name="check" cls="mt-0.5 size-5 shrink-0 text-brand-600" %}<span>Yakıt paylaşımı</span></li><li class="flex gap-2.5">{% include "components/icon.html" with name="check" cls="mt-0.5 size-5 shrink-0 text-brand-600" %}<span>Banka hareketlerini Excel'den yükleme</span></li><li class="flex gap-2.5">{% include "components/icon.html" with name="check" cls="mt-0.5 size-5 shrink-0 text-brand-600" %}<span>Muhasebeci, denetçi ve görevli hesapları</span></li><li class="flex gap-2.5">{% include "components/icon.html" with name="check" cls="mt-0.5 size-5 shrink-0 text-brand-600" %}<span>Ay kapatma ve yıl sonu raporu</span></li></ul>
+      <p class="mt-6 border-t border-line pt-4 font-semibold"><a class="link" href="{% url 'website:contact' %}">Fiyat için iletişime geçin</a></p></section>
+<section class="bg-surface p-6 sm:p-7"><h2 class="text-xl font-semibold">Yönetim firması</h2><p class="mt-1 text-muted">Birden çok siteyi yöneten ekipler için.</p>
+      <ul class="mt-5 space-y-2.5"><li class="flex gap-2.5">{% include "components/icon.html" with name="check" cls="mt-0.5 size-5 shrink-0 text-brand-600" %}<span>Sitedeki her şey</span></li><li class="flex gap-2.5">{% include "components/icon.html" with name="check" cls="mt-0.5 size-5 shrink-0 text-brand-600" %}<span>Bütün siteler tek hesapta</span></li><li class="flex gap-2.5">{% include "components/icon.html" with name="check" cls="mt-0.5 size-5 shrink-0 text-brand-600" %}<span>Çalışana yalnızca kendi sitesinin yetkisi</span></li><li class="flex gap-2.5">{% include "components/icon.html" with name="check" cls="mt-0.5 size-5 shrink-0 text-brand-600" %}<span>Kuruluş genelinde işlem geçmişi</span></li></ul>
+      <p class="mt-6 border-t border-line pt-4 font-semibold"><a class="link" href="{% url 'website:contact' %}">Fiyat için iletişime geçin</a></p></section>
+  </div>
+  <section class="mt-12 max-w-2xl"><h2 class="site-title">Zilhane'nin yapmadıkları</h2>
+    <p class="mt-3 text-muted">Kartla ödeme almaz, banka hesabınıza bağlanmaz, icra takibi ve bordro yapmaz. Sakinler ödemeyi bugünkü gibi apartmanın hesabına ya da elden yapar.</p>
+    <p class="mt-3"><a class="link" href="{% url 'website:faq' %}">Sık sorulan sorular</a></p></section>
+</div>
+{% include "website/_start.html" %}
+{% endblock %}
