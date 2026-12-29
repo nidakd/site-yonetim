@@ -6,6 +6,8 @@ import pytest
 from django.contrib.staticfiles import finders
 from django.urls import reverse
 
+from apps.website import pricing
+
 from .conftest import panel_client
 
 PAGES = ["home", "website:features", "website:packages", "website:faq", "website:contact"]
@@ -23,7 +25,9 @@ def test_public_page_has_title_description_and_share_image(client, name):
     assert f'<link rel="canonical" href="http://testserver{reverse(name)}">' in page
     assert 'property="og:image" content="http://testserver/static/img/site/paylasim.png"' in page
     # Dış kütüphane ve CDN yok: betik, biçem ve görseller kendi sunucumuzdan gelir.
-    sources = re.findall(r'(?:<script|<link rel="stylesheet"|<img|<source)[^>]*?(?:src|href|srcset)="([^"]+)"', page)
+    sources = re.findall(
+        r'(?:<script|<link rel="(?:stylesheet|preload)"|<img|<source)[^>]*?(?:src|href|srcset)="([^"]+)"', page
+    )
     assert sources and all(url.startswith("/static/") for url in sources)
     for url in sources:
         assert finders.find(url.removeprefix("/static/").split("?")[0]), url
@@ -72,10 +76,49 @@ def test_closed_signup_offers_contact_instead(client, settings):
 
 
 @pytest.mark.django_db
-def test_no_invented_price_or_promise(client):
+def test_nothing_is_promised_for_later(client):
     for name in PAGES:
         assert "akında" not in client.get(reverse(name)).content.decode()
-    assert client.get(reverse("website:packages")).content.decode().count("Fiyat için iletişime geçin") >= 3
+
+
+@pytest.mark.parametrize(
+    ("units", "company", "plan", "monthly"),
+    [
+        (1, False, "Apartman", 299_00),
+        (30, False, "Apartman", 299_00),
+        (31, False, "Site", 372_00),
+        (100, False, "Site", 1_200_00),
+        (100, True, "Yönetim firması", 1_490_00),  # en az tutar
+        (300, True, "Yönetim firması", 2_700_00),
+    ],
+)
+def test_price_depends_only_on_unit_count(units, company, plan, monthly):
+    found, amount = pricing.quote(units, company=company)
+    assert (found.name, amount) == (plan, monthly)
+
+
+def test_growing_never_makes_the_bill_smaller():
+    amounts = [pricing.quote(n)[1] for n in range(1, 500)]
+    assert amounts == sorted(amounts)
+    assert pricing.lira(1_490_00) == "1.490 ₺" and pricing.lira(12_50) == "12,50 ₺"
+
+
+@pytest.mark.django_db
+def test_prices_on_pages_come_from_one_place(client):
+    for name in ("home", "website:packages"):
+        page = client.get(reverse(name)).content.decode()
+        for text in ("299 ₺", "12 ₺", "9 ₺", "1.490 ₺", "KDV dahil"):
+            assert text in page, (name, text)
+    response = client.get(reverse("website:packages"))
+    assert response.context["example"]["monthly"] == "576 ₺" and response.context["example"]["yearly"] == "5.760 ₺"
+
+
+@pytest.mark.django_db
+def test_example_building_matches_its_total(client):
+    page = client.get("/").content.decode()
+    assert 'data-dues="2100"' in page  # 2.100 yazılırsa tarayıcı 2,1 okur
+    lit = page.count('class="win on"')
+    assert lit == 21 and pricing.lira(lit * 2_100_00) in page
 
 
 @pytest.mark.django_db

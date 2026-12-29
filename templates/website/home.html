@@ -1,92 +1,77 @@
 {% extends "layouts/website.html" %}
-{% load static ui %}
+{% load static ui l10n %}
 {% block title %}Zilhane: apartman ve site yönetimi, aidat takibi{% endblock %}
 {% block og_title %}Zilhane: kim ödedi, kim ödemedi, bakınca belli{% endblock %}
-{% block description %}Apartman ve site yöneticileri için aidat, tahsilat, gider ve yakıt takibi. Muhasebe bilgisi gerekmez. Dairelerinizi Excel'den yükleyip başlayın.{% endblock %}
+{% block description %}Apartman ve site yöneticileri için aidat, tahsilat, gider ve yakıt takibi. Muhasebe bilgisi gerekmez. {{ trial_days }} gün ücretsiz, 30 daireye kadar ayda {{ plans.0.price }}.{% endblock %}
 {% block content %}
-<section class="bg-board text-board-ink">
-  <div class="site-width grid items-center gap-10 py-10 sm:py-14 lg:grid-cols-[1fr_1.05fr] lg:gap-14 lg:py-20">
-    <div>
-      <h1 class="text-4xl font-semibold leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl">Kim ödedi, kim ödemedi, bakınca belli.</h1>
-      <p class="mt-5 max-w-lg text-lg">Zilhane, apartman ve site yöneticilerinin aidat, tahsilat, gider ve yakıt hesabını tuttuğu programdır. Muhasebe bilmeniz gerekmez.</p>
-      <div class="mt-7 flex flex-wrap gap-3">
-        {% if signup_open %}<a class="btn-board" href="{% url 'signup' %}">Hesap aç</a>{% else %}<a class="btn-board" href="{% url 'website:contact' %}">İletişime geç</a>{% endif %}
-        <a class="btn-board-quiet" href="{% url 'website:features' %}">Neler yapıyor?</a>
+<section class="hero">
+  {% include "website/_skyline.html" with cls="hero-far" far="#c3cdc9" near="#93a9a8" %}
+  <div class="wrap">
+    <div class="hero-text">
+      <h1>Kim ödedi, kim ödemedi, bakınca belli.</h1>
+      <p>Aidatı yazın, ödemeyi işleyin, raporu paylaşın. Zilhane apartmanınızın hesabını tutar; muhasebe bilmeniz gerekmez.</p>
+      <div class="hero-actions">{% if signup_open %}<a class="cta" href="{% url 'signup' %}">Ücretsiz hesap aç</a>{% else %}<a class="cta" href="{% url 'website:contact' %}">İletişime geç</a>{% endif %}<a class="cta quiet" href="#ozellikler">Neler yapıyor?</a></div>
+      <ul class="hero-facts">{% if signup_open %}<li>{% include "components/icon.html" with name="check" %}{{ trial_days }} gün ücretsiz</li><li>{% include "components/icon.html" with name="check" %}Kart istenmez</li>{% endif %}<li>{% include "components/icon.html" with name="check" %}Excel'den kurulum</li></ul>
+    </div>
+    <div class="house-area" data-house data-dues="{{ building.dues|unlocalize }}">
+      <div class="month">
+        <div class="month-row"><span data-day>Ay sonu</span><strong data-total>{{ building.total }}</strong></div>
+        <input type="range" min="0" max="30" value="30" aria-label="Ayın günü" data-slider>
+        <p class="month-note" data-note>{{ building.count }} daireden {{ building.paid }} tanesi ödedi. Işığı yanmayanlar borçlu.</p>
+      </div>
+      <div class="house" role="group" aria-label="Örnek apartman: ışığı yanan daire aidatını ödedi">
+        <div class="house-roof"></div>
+        <div class="house-front">{% for floor in building.floors %}<div class="floor">{% for f in floor %}<button type="button" class="win {% if f.day %}on{% endif %}" aria-pressed="false" aria-label="Daire {{ f.no }}" data-no="{{ f.no }}" data-paid="{{ f.day }}"><span>{{ f.no }}</span></button>{% endfor %}</div>{% endfor %}
+          <div class="ground" aria-hidden="true"><i></i><div class="door"></div><i></i></div></div>
       </div>
     </div>
-    <div class="door-panel" role="group" aria-label="Örnek zil panosu">
-      {% for b in bells %}{% if b.no == first %}
-      <div class="door-screen" aria-live="polite">
-        <p class="flex items-baseline justify-between gap-4"><span class="text-sm" data-screen="no">Daire {{ b.no }}</span><span class="text-xl font-semibold tabular-nums sm:text-2xl" data-screen="amount">{{ b.amount }}</span></p>
-        <p class="mt-1 min-h-10 text-sm text-bell/85 sm:min-h-5" data-screen="note">{{ b.note }}</p>
-      </div>{% endif %}{% endfor %}
-      <div class="mt-4 grid grid-cols-6 gap-2 sm:gap-3">
-        {% for b in bells %}<button type="button" class="bell door-bell {% if b.status %}bell-{{ b.status }}{% endif %}" aria-pressed="{% if b.no == first %}true{% else %}false{% endif %}" aria-label="Daire {{ b.no }}: {{ b.amount }}" data-no="{{ b.no }}" data-amount="{{ b.amount }}" data-note="{{ b.note }}">{{ b.no }}</button>{% endfor %}
-      </div>
-      <ul class="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-xs text-bell">
-        <li class="flex items-center gap-1.5"><span class="size-3 rounded bg-bell"></span>borcu yok</li>
-        <li class="flex items-center gap-1.5"><span class="size-3 rounded bg-debt"></span>borçlu</li>
-        <li class="flex items-center gap-1.5"><span class="size-3 rounded bg-late ring-1 ring-bell/40"></span>60 günü geçti</li>
-      </ul>
+  </div>
+</section>
+
+<section class="band" id="ozellikler">
+  <div class="wrap">
+    <div class="center rise"><h2>Yöneticinin bütün işi, tek yerde</h2><p class="lede">Aidattan yakıta, makbuzdan yıl sonu raporuna. Hepsi her pakette açık.</p></div>
+    <div class="bento">{% for f in features %}
+      <a class="tile rise {% if forloop.counter0 == 3 or forloop.counter0 == 4 %}half{% elif features|length == 9 and forloop.counter0 > 4 %}half{% endif %}" href="{% url 'website:features' %}#{{ f.key }}"><div><h3>{{ f.title }}</h3><p>{{ f.text }}</p></div>{% include "website/_mock.html" with kind=f.key %}</a>{% endfor %}
     </div>
   </div>
 </section>
 
-<section class="site-width py-14 sm:py-20">
-  <h2 class="site-title">Ayın işi dört adım</h2>
-  <ol class="mt-8 grid gap-x-8 gap-y-7 sm:grid-cols-2 lg:grid-cols-4">
-    <li class="flex gap-4 lg:block"><span class="step">1</span><div><h3 class="font-semibold lg:mt-4">Borçlandırın</h3><p class="mt-1 text-muted">Aidatı bir kez yazın, bütün dairelere işlensin. Onaylamadan önce listeyi görürsünüz.</p></div></li>
-    <li class="flex gap-4 lg:block"><span class="step">2</span><div><h3 class="font-semibold lg:mt-4">Tahsil edin</h3><p class="mt-1 text-muted">Daireyi ve tutarı girin. En eski borçtan düşer, makbuz hazır olur.</p></div></li>
-    <li class="flex gap-4 lg:block"><span class="step">3</span><div><h3 class="font-semibold lg:mt-4">Gideri yazın</h3><p class="mt-1 text-muted">Elektrik, asansör, temizlik. Günü yaklaşan faturayı özet sayfası hatırlatır.</p></div></li>
-    <li class="flex gap-4 lg:block"><span class="step">4</span><div><h3 class="font-semibold lg:mt-4">Hesap verin</h3><p class="mt-1 text-muted">Ay sonu raporu hazır. Bina özetini resim olarak indirip gruba atın.</p></div></li>
-  </ol>
-  <figure class="mt-12">
-    {% include "website/_shot.html" with wide="img/site/ozet.webp" mobile="img/site/ozet-m.webp" w=1600 h=1067 mw=780 mh=1440 alt="Site özeti: bugün yapılacaklar listesi ve 24 dairelik zil panosu, üç daire borçlu" %}
-    <figcaption class="mt-3 text-sm text-muted">Açılış ekranı. Üstte bugün yapılacaklar, altında daireler.</figcaption>
-  </figure>
-</section>
-
-<section class="border-y border-line bg-surface">
-  <div class="site-width grid items-center gap-8 py-14 sm:py-20 lg:grid-cols-[1fr_1.35fr] lg:gap-14">
-    <div>
-      <h2 class="site-title">Borçlu listesini asansöre asmayın</h2>
-      <p class="mt-4 text-muted">Kişisel Verileri Koruma Kurulu, borçlu daireleri asansöre ya da girişe asmayı <a class="link underline" href="https://www.kvkk.gov.tr/Icerik/8719/toplu-yapilarda-apartman-site-sakinlerine-ait-borc-bilgilerinin-ortak-yerlere-asilmasi-hakkinda-kamuoyu-duyurusu" rel="noopener">hukuka aykırı buluyor</a>.</p>
-      <p class="mt-3 text-muted">Zilhane'nin bina raporunda ad ve daire numarası yoktur, yalnızca blok toplamları görünür. Resim ya da PDF olarak indirip paylaşırsınız.</p>
-      <p class="mt-3 text-muted">Borçluya ayrıca yazmak için daireleri işaretleyin. Tutarlı mesaj metni hazırlanır, siz kopyalayıp gönderirsiniz.</p>
+<section class="band night">
+  <div class="wrap">
+    <div class="rise"><h2>Ayın işi dört adım</h2><p class="lede">Aşağıdakiler uygulamanın kendi ekranları. Site ve kişiler uydurma.</p></div>
+    <div class="tour" data-tour>
+      <div class="tour-tabs">{% for t in tour %}<div class="tour-tab" data-tab="ekran-{{ t.key }}"><b>{{ t.name }}</b><span>{{ t.text }}</span></div>{% endfor %}</div>
+      <div>{% for t in tour %}<div class="screen" id="ekran-{{ t.key }}">{% include "website/_shot.html" with wide=t.wide mobile=t.mobile w=1440 h=900 mw=780 mh=1440 alt=t.alt %}</div>{% endfor %}</div>
     </div>
-    {% include "website/_shot.html" with wide="img/site/bina-raporu.webp" mobile="img/site/bina-raporu-m.webp" w=1400 h=831 mw=780 mh=1440 alt="Kasım bina raporu: tahsilat oranı ve blokların toplam borcu, kişi adı yok" %}
   </div>
-</section>
-
-<section class="site-width py-14 sm:py-20">
-  <div class="max-w-2xl">
-    <h2 class="site-title">Yakıt faturasını tartışmasız paylaştırın</h2>
-    <p class="mt-4 text-muted">Merkezi ısıtmada faturayı ve daire okumalarını girin. Zilhane sabit payı m²'ye, kalanı tüketime göre böler. Eksik okuma sıfır sayılmaz, size sorulur. Dağıtılan toplam faturayı tutmuyorsa farkı kabul etmeden onaylayamazsınız.</p>
-  </div>
-  <div class="mt-8">{% include "website/_shot.html" with wide="img/site/yakit.webp" mobile="img/site/yakit-m.webp" w=1400 h=949 mw=780 mh=1400 alt="Ekim yakıt dağıtımı: her dairenin ilk ve son değeri, m² payı, tüketim payı ve borcu" %}</div>
 </section>
 
 {% if resident_login %}
-<section class="border-y border-line bg-surface">
-  <div class="site-width grid items-center gap-10 py-14 sm:grid-cols-[1.2fr_1fr] sm:py-20">
-    <div class="max-w-lg">
-      <h2 class="site-title">"Benim borcum ne kadar?" telefonu azalsın</h2>
-      <p class="mt-4 text-muted">Sakin, telefonunun tarayıcısından girer. Yönetimde kayıtlı numarasına gelen kodu yazar; uygulama kurmaz.</p>
-      <p class="mt-3 text-muted">Yalnızca kendi dairesinin borcunu, ödemelerini ve makbuzlarını görür. Kasa toplamı ya da giderler gibi genel bilgileri paylaşıp paylaşmamak size kalmış.</p>
-    </div>
-    <img class="shot mx-auto w-full max-w-72" src="{% static_v 'img/site/sakin-m.webp' %}" width="780" height="1520" alt="Sakin ekranı: dairenin durumu, ödemeler ve makbuz bağlantıları" loading="lazy" decoding="async">
+<section class="band sand">
+  <div class="wrap split">
+    <div class="rise"><h2>"Borcum ne kadar?" telefonları azalsın</h2><p class="lede">Sakin, telefonuna gelen kodla girer ve yalnızca kendi dairesini görür. Uygulama kurması gerekmez.</p>
+      <ul class="ticks"><li>{% include "components/icon.html" with name="check" %}<span>Kalan borç ve son ödeme günü</span></li><li>{% include "components/icon.html" with name="check" %}<span>Geçmiş ödemeler ve makbuzlar</span></li><li>{% include "components/icon.html" with name="check" %}<span>Taşınmadan önceki borç ayrı satırda</span></li></ul></div>
+    <div class="phone rise"><img src="{% static_v 'img/site/sakin-borc.webp' %}" width="780" height="1520" alt="Sakin ekranı: kalan borç, son iki ayın aidatı ve önceki dönemden kalan toplam" loading="lazy" decoding="async"></div>
   </div>
 </section>
 {% endif %}
 
-<section class="site-width py-14 sm:py-20">
-  <h2 class="site-title">Devralan yönetici de anlasın</h2>
-  <dl class="mt-8 grid gap-x-10 gap-y-7 sm:grid-cols-2">
-    <div><dt class="font-semibold">Excel'den başlarsınız</dt><dd class="mt-1 text-muted">Daireler, kişiler ve eski borçlar tek dosyadan yüklenir. Önizlemeyi onaylamadan hiçbir kayıt değişmez.</dd></div>
-    <div><dt class="font-semibold">Kayıt sessizce silinmez</dt><dd class="mt-1 text-muted">Yanlış tahsilat iptal edilir, nedeniyle birlikte görünür. Kim, ne zaman, ne yaptı; işlem geçmişinde durur.</dd></div>
-    <div><dt class="font-semibold">Herkes işi kadarını görür</dt><dd class="mt-1 text-muted">Muhasebeci, denetçi ve görevli için ayrı yetki. Denetçi yalnızca bakar, görevli borç listelerini görmez.</dd></div>
-    <div><dt class="font-semibold">Verileriniz sizde kalır</dt><dd class="mt-1 text-muted">Aylık rapor, yıl sonu ve borç listesi Excel olarak iner.</dd></div>
-  </dl>
+<section class="band">
+  <div class="wrap split flip">
+    <div class="rise"><h2>Borçlu listesini asansöre asmayın</h2><p class="lede">Kişisel Verileri Koruma Kurulu bunu <a class="link underline" href="https://www.kvkk.gov.tr/Icerik/8719/toplu-yapilarda-apartman-site-sakinlerine-ait-borc-bilgilerinin-ortak-yerlere-asilmasi-hakkinda-kamuoyu-duyurusu" rel="noopener">hukuka aykırı buluyor</a>. Zilhane'nin bina raporunda ad ve daire numarası yoktur; yalnızca blok toplamları görünür.</p>
+      <ul class="ticks"><li>{% include "components/icon.html" with name="check" %}<span>Resim ya da PDF olarak indirin, gruba atın</span></li><li>{% include "components/icon.html" with name="check" %}<span>Borçluya ayrıca, kendi tutarıyla yazın</span></li></ul></div>
+    <div class="stage rise">{% include "website/_shot.html" with wide="img/site/bina-raporu.webp" mobile="img/site/bina-raporu-m.webp" w=1400 h=831 mw=780 mh=1440 alt="Kasım bina raporu: tahsilat oranı ve blokların toplam borcu, kişi adı yok" %}</div>
+  </div>
 </section>
+
+<section class="band sand" id="fiyatlar">
+  <div class="wrap"><div class="center rise"><h2>Fiyatı baştan belli</h2><p class="lede">KDV dahil. Yıllık ödemede iki ay ücretsiz. Özellikler paketten pakete değişmez.</p></div>
+    {% include "website/_plans.html" %}
+    <p class="center mt-10"><a class="cta quiet" href="{% url 'website:packages' %}">Dairenize göre hesaplayın</a></p></div>
+</section>
+
+<section class="band"><div class="wrap" style="max-width:54rem"><h2 class="rise">Aklınıza takılanlar</h2>{% include "website/_faq.html" with items=home_faq %}
+  <p class="mt-8"><a class="link font-semibold" href="{% url 'website:faq' %}">Bütün sorular</a></p></div></section>
 {% include "website/_start.html" %}
 {% endblock %}

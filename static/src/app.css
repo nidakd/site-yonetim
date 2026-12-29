@@ -164,19 +164,11 @@
 
 /* Sayfalar arasında kısa, yumuşak geçiş (destekleyen tarayıcıda) */
 /* Tanıtım sitesi */
-@utility site-width { @apply mx-auto w-full max-w-6xl px-4 sm:px-6; }
-@utility site-title { @apply text-2xl font-semibold tracking-tight sm:text-3xl; }
 @utility site-link { @apply flex min-h-10 items-center rounded-lg px-3 text-sm font-medium text-side-ink transition-colors duration-150 hover:bg-black/5 hover:text-ink aria-[current=page]:text-brand-700 aria-[current=page]:font-semibold; }
 @utility shot { @apply h-auto w-full rounded-xl ring-1 ring-line; }
 @utility step { @apply grid size-10 shrink-0 place-items-center rounded-lg bg-board text-base font-semibold text-board-ink tabular-nums; }
-@utility btn-board { @apply btn min-h-12 bg-board-ink px-6 text-base text-bell hover:bg-ink focus-visible:outline-board-ink; }
-@utility btn-board-quiet { @apply btn min-h-12 px-6 text-base text-board-ink ring-1 ring-board-ink/40 hover:bg-board-ink/10 focus-visible:outline-board-ink; }
 @utility placeholder-note { @apply rounded bg-amber-100 px-2 py-0.5 text-amber-900; }
-@utility door-panel { @apply rounded-2xl bg-brand-700 p-4 sm:p-6; }
-@utility door-screen { @apply rounded-lg bg-board-ink px-4 py-3 text-bell; }
 @layer components {
-  .door-bell { @apply min-h-12 cursor-pointer text-base transition-transform duration-150 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bell sm:min-h-14; }
-  .door-bell[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--color-brand-700), 0 0 0 4px var(--color-bell); }
   .site-menu > summary { list-style: none; }
   .site-menu > summary::-webkit-details-marker { display: none; }
 }

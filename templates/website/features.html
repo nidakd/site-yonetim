@@ -1,70 +1,16 @@
 {% extends "layouts/website.html" %}
 {% block title %}Özellikler: aidat, tahsilat, gider, yakıt ve raporlar · Zilhane{% endblock %}
 {% block og_title %}Zilhane'nin özellikleri{% endblock %}
-{% block description %}Zilhane'de bugün çalışan özellikler: toplu borçlandırma, tahsilat ve makbuz, borç takibi, gider ve fatura, yakıt paylaşımı, raporlar ve Excel'den kurulum.{% endblock %}
+{% block description %}Toplu borçlandırma, tahsilat ve makbuz, borç takibi, gider ve fatura, yakıt paylaşımı, raporlar ve Excel'den kurulum. Hepsi her pakette açık.{% endblock %}
 {% block content %}
-<div class="site-width pt-10 sm:pt-16">
-  <h1 class="max-w-2xl text-3xl font-semibold tracking-tight sm:text-5xl">Yöneticinin her ay yaptığı işler, tek yerde</h1>
-  <p class="mt-4 max-w-xl text-lg text-muted">Bu sayfada yalnızca bugün çalışan özellikler yazar.</p>
-  <nav class="mt-6" aria-label="Bu sayfada"><ul class="flex flex-wrap gap-x-6 gap-y-1"><li><a class="site-link px-0 text-brand-700 hover:bg-transparent hover:underline" href="#borclandirma">Aidat ve borçlandırma</a></li><li><a class="site-link px-0 text-brand-700 hover:bg-transparent hover:underline" href="#tahsilat">Tahsilat ve makbuz</a></li><li><a class="site-link px-0 text-brand-700 hover:bg-transparent hover:underline" href="#borclular">Borç takibi</a></li><li><a class="site-link px-0 text-brand-700 hover:bg-transparent hover:underline" href="#giderler">Gider, fatura, kasa ve banka</a></li><li><a class="site-link px-0 text-brand-700 hover:bg-transparent hover:underline" href="#yakit">Yakıt ve ısınma paylaşımı</a></li><li><a class="site-link px-0 text-brand-700 hover:bg-transparent hover:underline" href="#raporlar">Raporlar</a></li>{% if resident_login %}<li><a class="site-link px-0 text-brand-700 hover:bg-transparent hover:underline" href="#sakin">Sakin ekranı</a></li>{% endif %}<li><a class="site-link px-0 text-brand-700 hover:bg-transparent hover:underline" href="#ekip">Ekip, yetki ve güvenlik</a></li><li><a class="site-link px-0 text-brand-700 hover:bg-transparent hover:underline" href="#kurulum">Kurulum</a></li></ul></nav>
-  <div class="mt-4"><section id="borclandirma" class="scroll-mt-6 border-t border-line py-10 first:border-t-0 sm:py-14">
-  <div class="grid gap-x-12 gap-y-5 lg:grid-cols-[1fr_1.6fr]">
-    <div><h2 class="site-title">Aidat ve borçlandırma</h2><p class="mt-3 text-muted">Bir kez yazarsınız, bütün dairelere işler.</p></div>
-    <ul class="text-[0.95rem] leading-relaxed"><li class="border-t border-line py-3">Her daireye aynı tutar ya da daire tipine göre farklı aidat.</li><li class="border-t border-line py-3">Asansör onarımı gibi toplu giderleri eşit, arsa payına ya da m²'ye göre bölme.</li><li class="border-t border-line py-3">Kapıcı dairesi gibi muaf, indirimli ya da özel tutarlı daireler.</li><li class="border-t border-line py-3">Bütün site, tek blok ya da tek daire için borçlandırma.</li><li class="border-t border-line py-3">Onaydan önce daire daire önizleme. Yanlışsa toplu iptal.</li></ul>
-  </div>
-</section>
-<section id="tahsilat" class="scroll-mt-6 border-t border-line py-10 first:border-t-0 sm:py-14">
-  <div class="grid gap-x-12 gap-y-5 lg:grid-cols-[1fr_1.6fr]">
-    <div><h2 class="site-title">Tahsilat ve makbuz</h2><p class="mt-3 text-muted">Ödeme en eski borçtan düşer. Artan tutar sonraki borca sayılır.</p></div>
-    <ul class="text-[0.95rem] leading-relaxed"><li class="border-t border-line py-3">Nakit, havale ve diğer ödeme şekilleri. Para kasaya mı bankaya mı girdi, belli olur.</li><li class="border-t border-line py-3">Numaralı makbuz; yazdırılır ya da PDF olarak kaydedilir.</li><li class="border-t border-line py-3">Bankadan indirdiğiniz Excel hesap hareketlerini yükleme. Zilhane daireyi önerir, siz onaylarsınız.</li><li class="border-t border-line py-3">Yanlış girilen tahsilat iptal edilir, borç yeniden açılır.</li></ul>
-  </div>
-</section>
-<section id="borclular" class="scroll-mt-6 border-t border-line py-10 first:border-t-0 sm:py-14">
-  <div class="grid gap-x-12 gap-y-5 lg:grid-cols-[1fr_1.6fr]">
-    <div><h2 class="site-title">Borç takibi</h2><p class="mt-3 text-muted">Kim, ne kadar, kaç gündür borçlu.</p></div>
-    <ul class="text-[0.95rem] leading-relaxed"><li class="border-t border-line py-3">Zil panosunda her daire bir zil: sarı borçlu, kırmızı 60 günü geçmiş.</li><li class="border-t border-line py-3">Bloğa ve gecikme süresine göre süzme.</li><li class="border-t border-line py-3">Seçtiğiniz dairelere tutarlı hatırlatma metni. Metni siz gönderirsiniz.</li><li class="border-t border-line py-3">Her dairenin borç ve ödemelerini baştan sona gösteren hesap dökümü.</li></ul>
-  </div>
-  <div class="mt-8">{% include "website/_shot.html" with wide="img/site/borclular.webp" mobile="img/site/borclular-m.webp" w=1400 h=771 mw=780 mh=1440 alt="Borçlu daireler listesi: üç daire seçili, mesaj hazırlama düğmesi" %}</div>
-</section>
-<section id="giderler" class="scroll-mt-6 border-t border-line py-10 first:border-t-0 sm:py-14">
-  <div class="grid gap-x-12 gap-y-5 lg:grid-cols-[1fr_1.6fr]">
-    <div><h2 class="site-title">Gider, fatura, kasa ve banka</h2><p class="mt-3 text-muted">Paranın nereye gittiği her zaman gösterilebilir.</p></div>
-    <ul class="text-[0.95rem] leading-relaxed"><li class="border-t border-line py-3">Gider kalemleri ve tedarikçiler.</li><li class="border-t border-line py-3">Ödenecek faturalar ve son ödeme günleri; yaklaşanlar özet sayfasında.</li><li class="border-t border-line py-3">Kasa ve banka bakiyeleri, hesaplar arası aktarma.</li><li class="border-t border-line py-3">Yanlış gider nedeniyle birlikte iptal edilir, izi kalır.</li></ul>
-  </div>
-</section>
-<section id="yakit" class="scroll-mt-6 border-t border-line py-10 first:border-t-0 sm:py-14">
-  <div class="grid gap-x-12 gap-y-5 lg:grid-cols-[1fr_1.6fr]">
-    <div><h2 class="site-title">Yakıt ve ısınma paylaşımı</h2><p class="mt-3 text-muted">Merkezi ısıtmalı binalar için.</p></div>
-    <ul class="text-[0.95rem] leading-relaxed"><li class="border-t border-line py-3">Pay ölçer okumalarıyla: sabit pay m²'ye, kalanı tüketime göre.</li><li class="border-t border-line py-3">Eşit, m²'ye göre ya da daire daire tutar listesiyle.</li><li class="border-t border-line py-3">Okumaları Excel'den yapıştırma.</li><li class="border-t border-line py-3">Eksik ya da olağandışı okumada uyarı.</li><li class="border-t border-line py-3">Önizleme, onay ve sezon karşılaştırması.</li></ul>
-  </div>
-  <div class="mt-8">{% include "website/_shot.html" with wide="img/site/yakit.webp" mobile="img/site/yakit-m.webp" w=1400 h=949 mw=780 mh=1400 alt="Yakıt dağıtımı: dairelerin okumaları, payları ve borçları" %}</div>
-</section>
-<section id="raporlar" class="scroll-mt-6 border-t border-line py-10 first:border-t-0 sm:py-14">
-  <div class="grid gap-x-12 gap-y-5 lg:grid-cols-[1fr_1.6fr]">
-    <div><h2 class="site-title">Raporlar</h2><p class="mt-3 text-muted">Ay sonunda ne eksik, önce onu söyler.</p></div>
-    <ul class="text-[0.95rem] leading-relaxed"><li class="border-t border-line py-3">Bina raporu: ad ve daire numarası yok; resim ya da PDF olarak iner.</li><li class="border-t border-line py-3">Aylık yönetim raporu: tahsilat oranı, gelir, gider, kasa ve banka.</li><li class="border-t border-line py-3">Yıl sonu raporu: PDF ve Excel.</li><li class="border-t border-line py-3">Kim ne kadar borçlu: yalnızca yönetim için; PDF ve Excel.</li><li class="border-t border-line py-3">Biten ayı kapatma: geçmiş aya sonradan kayıt girilemez.</li></ul>
-  </div>
-</section>
-{% if resident_login %}<section id="sakin" class="scroll-mt-6 border-t border-line py-10 first:border-t-0 sm:py-14">
-  <div class="grid gap-x-12 gap-y-5 lg:grid-cols-[1fr_1.6fr]">
-    <div><h2 class="site-title">Sakin ekranı</h2><p class="mt-3 text-muted">Sakin kendi dairesini telefonunun tarayıcısından görür.</p></div>
-    <ul class="text-[0.95rem] leading-relaxed"><li class="border-t border-line py-3">Kayıtlı cep telefonuna gelen kodla ya da şifreyle giriş. Uygulama kurmak gerekmez.</li><li class="border-t border-line py-3">Kalan borç, son ödeme günleri, ödemeler ve makbuzlar.</li><li class="border-t border-line py-3">Başka dairenin bilgisi görünmez.</li><li class="border-t border-line py-3">Tahsilat oranı, kasa toplamı ve giderleri paylaşmak isteğe bağlı.</li></ul>
-  </div>
-</section>
-{% endif %}
-<section id="ekip" class="scroll-mt-6 border-t border-line py-10 first:border-t-0 sm:py-14">
-  <div class="grid gap-x-12 gap-y-5 lg:grid-cols-[1fr_1.6fr]">
-    <div><h2 class="site-title">Ekip, yetki ve güvenlik</h2><p class="mt-3 text-muted">Birden çok siteyi tek hesaptan yönetebilirsiniz.</p></div>
-    <ul class="text-[0.95rem] leading-relaxed"><li class="border-t border-line py-3">Yönetici, muhasebe, denetçi ve görevli için ayrı yetki; istenirse tek siteyle sınırlı.</li><li class="border-t border-line py-3">Denetçi her hesabı görür, hiçbirini değiştiremez.</li><li class="border-t border-line py-3">Yönetim hesaplarında iki adımlı doğrulama zorunludur.</li><li class="border-t border-line py-3">İşlem geçmişi: kim, ne zaman, ne yaptı.</li></ul>
-  </div>
-</section>
-<section id="kurulum" class="scroll-mt-6 border-t border-line py-10 first:border-t-0 sm:py-14">
-  <div class="grid gap-x-12 gap-y-5 lg:grid-cols-[1fr_1.6fr]">
-    <div><h2 class="site-title">Kurulum</h2><p class="mt-3 text-muted">Elinizdeki Excel ile başlarsınız.</p></div>
-    <ul class="text-[0.95rem] leading-relaxed"><li class="border-t border-line py-3">Hazır şablon: bloklar, daireler, malik ve kiracılar, eski borçlar.</li><li class="border-t border-line py-3">Aylık aidat çizelgenizi yükleme; ödenmeyen aylar borç olarak gelir.</li><li class="border-t border-line py-3">Hatalı satırlar tek tek gösterilir. Onaylamadan hiçbir kayıt değişmez.</li></ul>
-  </div>
-</section>
-</div>
+<div class="wrap center" style="padding-block:clamp(3rem,6vw,5.5rem)"><h1>Her ay yaptığınız işler, daha az uğraşla</h1><p class="lede">Bütün özellikler her pakette açık. Bu sayfada yalnızca bugün çalışanlar var.</p></div>
+<nav class="chips" aria-label="Özellikler"><div class="wrap"><ul>{% for f in features %}<li><a href="#{{ f.key }}">{% include "components/icon.html" with name=f.icon %}{{ f.name }}</a></li>{% endfor %}</ul></div></nav>
+<div>{% for f in features %}
+  <section class="feature" id="{{ f.key }}"><div class="wrap split {% cycle '' 'flip' %}">
+    <div class="rise"><span class="feature-icon">{% include "components/icon.html" with name=f.icon cls="size-6" %}</span><h2>{{ f.title }}</h2><p class="lede">{{ f.text }}</p>
+      <ul class="ticks">{% for p in f.points %}<li>{% include "components/icon.html" with name="check" %}<span>{{ p }}</span></li>{% endfor %}</ul></div>
+    <div class="stage rise">{% include "website/_mock.html" with kind=f.key %}</div>
+  </div></section>{% endfor %}
 </div>
 {% include "website/_start.html" %}
 {% endblock %}

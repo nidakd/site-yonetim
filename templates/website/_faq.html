@@ -1,0 +1,1 @@
+<div class="faq">{% for f in items %}<details><summary>{{ f.q }}{% include "components/icon.html" with name="plus" cls="size-6" %}</summary><p>{{ f.a }}</p></details>{% endfor %}</div>
