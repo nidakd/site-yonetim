@@ -5,10 +5,10 @@
 {% block page_subtitle %}{{ batch.charge_type.name }} · {{ batch.period|period }} · son ödeme {{ batch.due_date|tr_date }} · {{ batch.get_method_display }}{% if batch.amount %} ({{ batch.amount|tl }}){% endif %} · {{ batch.scope_label }}{% endblock %}
 {% block content %}
 {% if batch.status == 'draft' %}
-  <div class="mb-4 grid gap-4 sm:grid-cols-3">
-    <div class="card card-body"><p class="stat-label">Borçlandırılacak daire</p><p class="stat-value">{{ preview.charged_rows|length }}</p></div>
-    <div class="card card-body"><p class="stat-label">Toplam</p><p class="stat-value">{{ preview.total|tl }}</p></div>
-    <div class="card card-body"><p class="stat-label">Durum</p><p class="mt-2"><span class="badge-amber">Taslak · henüz kimseye borç yazılmadı</span></p></div>
+  <div class="stat-strip">
+    <div><p class="stat-label">Borçlandırılacak daire</p><p class="stat-value">{{ preview.charged_rows|length }}</p></div>
+    <div><p class="stat-label">Toplam</p><p class="stat-value">{{ preview.total|tl }}</p></div>
+    <div><p class="stat-label">Durum</p><p class="mt-2"><span class="badge-amber">Taslak · henüz kimseye borç yazılmadı</span></p></div>
   </div>
   {% for e in preview.errors %}<div class="alert-error mb-3">{{ e }}</div>{% endfor %}
   {% if can_manage %}
@@ -23,7 +23,7 @@
       <thead><tr><th>Daire</th><th>Sorumlu</th><th class="max-sm:hidden">Not</th><th class="num max-md:hidden">Pay</th><th class="num">Borç</th></tr></thead>
       <tbody>
       {% for r in preview.rows %}
-        <tr class="{% if r.skipped %}text-muted{% endif %}"><td class="font-medium">{{ r.unit.label }}</td>
+        <tr class="{% if r.skipped %}text-muted{% endif %}"><td class="whitespace-nowrap font-medium">{{ r.unit.label }}</td>
           <td>{% for p in r.responsible %}<span class="block">{{ p.name }} <span class="text-xs text-muted">{{ p.relation }}</span></span>{% empty %}<span class="text-amber-700">Sorumlu kişi yok</span>{% endfor %}</td>
           <td class="text-xs max-sm:hidden">{% if r.skipped %}{{ r.skipped }}{% elif r.agreement %}<span class="badge-blue">{{ r.agreement.get_kind_display }}{% if r.agreement.kind == 'discount' %} %{{ r.agreement.discount_percent }}{% endif %}</span>{% endif %}</td>
           <td class="num max-md:hidden">{% if not r.skipped %}{{ r.base|tl }}{% endif %}</td>
@@ -34,10 +34,10 @@
     </table>
   </div>
 {% else %}
-  <div class="mb-4 grid gap-4 sm:grid-cols-3">
-    <div class="card card-body"><p class="stat-label">Borçlandırılan daire</p><p class="stat-value">{{ batch.unit_count }}</p></div>
-    <div class="card card-body"><p class="stat-label">Toplam</p><p class="stat-value">{{ batch.total|tl }}</p></div>
-    <div class="card card-body"><p class="stat-label">Durum</p>
+  <div class="stat-strip">
+    <div><p class="stat-label">Borçlandırılan daire</p><p class="stat-value">{{ batch.unit_count }}</p></div>
+    <div><p class="stat-label">Toplam</p><p class="stat-value">{{ batch.total|tl }}</p></div>
+    <div><p class="stat-label">Durum</p>
       {% if batch.status == 'approved' %}<p class="mt-2"><span class="badge-green">Onaylı</span></p><p class="mt-1 text-xs text-muted">{{ batch.approved_at|date:"d.m.Y H:i" }} · {{ batch.approved_by.full_name }}</p>
       {% else %}<p class="mt-2"><span class="badge-gray">İptal</span></p><p class="mt-1 text-xs text-muted">{{ batch.cancelled_at|date:"d.m.Y H:i" }} · {{ batch.cancelled_by.full_name }} · {{ batch.cancel_reason }}</p>{% endif %}</div>
   </div>
@@ -46,7 +46,7 @@
       <thead><tr><th>Daire</th><th>Sorumlu</th><th class="max-sm:hidden">Not</th><th class="num">Borç</th></tr></thead>
       <tbody>
       {% for c in charges %}
-        <tr class="{% if c.is_cancelled %}text-muted line-through{% endif %}"><td class="font-medium"><a class="text-brand-700 hover:underline" href="{% url 'property:unit_detail' site.pk c.unit_id %}">{{ c.unit.label }}</a></td>
+        <tr class="{% if c.is_cancelled %}text-muted line-through{% endif %}"><td class="whitespace-nowrap font-medium"><a class="text-brand-700 hover:underline" href="{% url 'property:unit_detail' site.pk c.unit_id %}">{{ c.unit.label }}</a></td>
           <td>{% for p in c.responsible %}<span class="block">{{ p.name }} <span class="text-xs text-muted">{{ p.relation }}</span></span>{% empty %}—{% endfor %}</td>
           <td class="text-xs max-sm:hidden">{% if c.agreement %}<span class="badge-blue">{{ c.agreement.get_kind_display }}</span> {{ c.base_amount|tl }} yerine{% endif %}</td>
           <td class="num font-semibold">{{ c.amount|tl }}</td></tr>

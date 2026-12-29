@@ -6,10 +6,10 @@
 {% block page_actions %}{% if not payment.is_opening %}<a class="btn-secondary" href="{% url 'payments:receipt' site.pk payment.pk %}" target="_blank">Makbuzu yazdır</a>{% endif %}
 <a class="btn-ghost" href="{% url 'property:unit_detail' site.pk payment.unit_id %}">Daireye git</a>{% endblock %}
 {% block content %}
-<div class="grid gap-4 sm:grid-cols-3">
-  <div class="card card-body"><p class="stat-label">Tutar</p><p class="stat-value">{{ payment.amount|tl }}</p></div>
-  <div class="card card-body"><p class="stat-label">Ödeyen</p><p class="mt-1 font-semibold">{{ payment.payer_name|default:"—" }}</p>{% if payment.reference %}<p class="text-xs text-muted">Dekont no: {{ payment.reference }}</p>{% endif %}</div>
-  <div class="card card-body"><p class="stat-label">Fazla ödeme olarak kalan</p><p class="stat-value">{{ unallocated|tl }}</p></div>
+<div class="stat-strip">
+  <div><p class="stat-label">Tutar</p><p class="stat-value">{{ payment.amount|tl }}</p></div>
+  <div><p class="stat-label">Ödeyen</p><p class="mt-1 font-semibold">{{ payment.payer_name|default:"—" }}</p>{% if payment.reference %}<p class="text-xs text-muted">Dekont no: {{ payment.reference }}</p>{% endif %}</div>
+  <div><p class="stat-label">Fazla ödeme olarak kalan</p><p class="stat-value">{{ unallocated|tl }}</p></div>
 </div>
 <section class="card mt-6 overflow-x-auto">
   <h2 class="border-b border-line px-5 py-3 font-semibold">Kapattığı borçlar</h2>

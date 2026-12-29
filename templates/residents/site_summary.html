@@ -26,4 +26,5 @@
   </table>
 </section>
 {% endif %}
+{% if not overview.collection and overview.cash_total is None and overview.expenses is None %}<p class="card empty-state">Yönetim henüz genel bilgi paylaşmadı.</p>{% endif %}
 {% endblock %}

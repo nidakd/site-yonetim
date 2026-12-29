@@ -12,9 +12,9 @@
 {% if difference %}<div class="alert-warning mb-4">Fatura ile dağıtılan arasında {{ difference|absval|tl }} fark var; onaylarken kabul edildi.</div>{% endif %}
 <div class="card overflow-x-auto">
   <table class="data-table">
-    <thead><tr><th>Daire</th>{% if metered %}<th class="num">İlk değer</th><th class="num">Son değer</th><th class="num">Tüketim</th><th class="num">m² payı</th><th class="num">Tüketim payı</th>{% endif %}<th class="num">Borç</th></tr></thead>
+    <thead><tr><th>Daire</th>{% if metered %}<th class="num max-md:hidden">İlk değer</th><th class="num max-md:hidden">Son değer</th><th class="num">Tüketim</th><th class="num max-md:hidden">m² payı</th><th class="num max-md:hidden">Tüketim payı</th>{% endif %}<th class="num">Borç</th></tr></thead>
     <tbody>{% for r in rows %}<tr {% if period.status == 'cancelled' %}class="text-muted"{% endif %}><td class="whitespace-nowrap"><a class="font-medium text-brand-700 hover:underline" href="{% url 'property:unit_detail' site.pk r.unit_id %}">{{ r.unit.label }}</a></td>
-      {% if metered %}<td class="num">{{ r.first_value|quantity }}</td><td class="num">{{ r.last_value|quantity }}</td><td class="num">{{ r.consumption|quantity }}{% if r.is_estimated %}<span class="block text-xs text-muted">Tahmini</span>{% endif %}</td><td class="num">{{ r.fixed_amount|tl }}</td><td class="num">{{ r.variable_amount|tl }}</td>{% endif %}
+      {% if metered %}<td class="num max-md:hidden">{{ r.first_value|quantity }}</td><td class="num max-md:hidden">{{ r.last_value|quantity }}</td><td class="num">{{ r.consumption|quantity }}{% if r.is_estimated %}<span class="block text-xs text-muted">Tahmini</span>{% endif %}</td><td class="num max-md:hidden">{{ r.fixed_amount|tl }}</td><td class="num max-md:hidden">{{ r.variable_amount|tl }}</td>{% endif %}
       <td class="num font-semibold">{{ r.amount|tl }}</td></tr>{% endfor %}</tbody>
   </table>
 </div>

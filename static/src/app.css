@@ -151,6 +151,8 @@
   svg [fill="#d97706"] { fill: var(--color-chart-out); }
 }
 
+/* Yan yana rakamlar: ayrı kartlar yerine tek kart. Telefonda iki sütun. */
+@utility stat-strip { @apply card mb-4 grid grid-cols-2 gap-px overflow-hidden bg-line sm:auto-cols-fr sm:grid-flow-col sm:grid-cols-none [&>div]:bg-surface [&>div]:p-4 sm:[&>div]:p-5 [&>div:last-child:nth-child(odd)]:max-sm:col-span-2; }
 @utility stat-label { @apply text-sm text-muted; }
 @utility stat-value { @apply mt-1 whitespace-nowrap text-xl font-semibold tracking-tight tabular-nums xl:text-2xl; }
 @utility num { @apply whitespace-nowrap text-right tabular-nums; }
