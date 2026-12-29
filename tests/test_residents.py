@@ -206,6 +206,39 @@ def test_resident_sees_only_own_unit_and_own_period(client, world):
 
 
 @pytest.mark.django_db
+def test_debt_before_moving_in_is_one_total_with_details_on_request(client, world):
+    with tenant_context(world["org"].pk):
+        site = world["site"]
+        august = ChargeBatch.objects.create(
+            site=site,
+            charge_type=ChargeType.objects.get(site=site, name="Aidat"),
+            period=date(2026, 8, 1),
+            due_date=date(2026, 8, 10),
+            method="per_unit",
+            amount=70000,
+            description="08.2026 aidatı",
+        )
+        billing.approve(august, None)
+    login(client)
+    response = client.get(reverse("residents:unit_detail", args=[world["a1"].pk]))
+    ctx, page = response.context, response.content.decode()
+    # Ev sahibi 01.10.2026'da başladı: ağustos borcu önceki dönemin (eylül ödenmiş), ekim ve kasım kendisinin.
+    assert [c.description for c in ctx["earlier"]] == ["08.2026 aidatı"]
+    assert "08.2026 aidatı" not in [c.description for c in ctx["charges"]]
+    assert ctx["earlier_total"] + sum(c.remaining for c in ctx["charges"]) == ctx["balance"]  # toplam değişmez
+    assert "Önceki dönemden kalan" in page and "01.10.2026 öncesine ait 1 borç" in page
+    hidden = page[page.index('<details class="group">') : page.index("</details>")]
+    assert page.count("08.2026 aidatı") == hidden.count("08.2026 aidatı") == 1  # yalnızca açılınca
+
+
+@pytest.mark.django_db
+def test_no_earlier_line_when_all_debt_is_own(client, world):
+    login(client, TENANT)
+    page = client.get(reverse("residents:unit_detail", args=[world["a2"].pk])).content.decode()
+    assert "Ödenmemiş borçlar" in page and "Önceki dönemden kalan" not in page
+
+
+@pytest.mark.django_db
 def test_statement_starts_with_carried_balance(client, world):
     login(client)
     page = client.get(reverse("residents:unit_detail", args=[world["a1"].pk])).content.decode()

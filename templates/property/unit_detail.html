@@ -64,12 +64,13 @@
       <div class="panel-head"><h2 class="panel-title">Malik ve kiracılar</h2>
         {% if pplm %}<a class="text-sm text-brand-700 hover:underline" href="{% url 'people:occupancy_create' site.pk unit.pk %}">Kişi ekle</a>{% endif %}</div>
       <ul class="divide-y divide-line">
+        {% site_can 'people.phone' as phones %}
         {% for o in current %}
         <li class="px-5 py-3 text-sm">
           <div class="flex items-start justify-between gap-2">
             <div><a class="font-medium hover:underline" href="{% url 'people:person_detail' site.pk o.person_id %}">{{ o.person.full_name }}</a>
               <p class="text-xs text-muted">{{ o.get_relation_display }}{% if o.share_percent %} · %{{ o.share_percent }}{% endif %} · {{ o.start_date|tr_date }}'den beri{% if o.is_liable %} · borç sorumlusu{% endif %}</p>
-              {% if o.person.phone %}<a class="text-sm text-brand-700" href="tel:{{ o.person.phone }}">{{ o.person.phone }}</a>{% endif %}</div>
+              {% if phones and o.person.phone %}<a class="text-sm text-brand-700" href="tel:{{ o.person.phone }}">{{ o.person.phone }}</a>{% endif %}</div>
             {% if pplm %}<a class="shrink-0 text-xs text-muted hover:underline" href="{% url 'people:occupancy_end' site.pk o.pk %}">Sonlandır</a>{% endif %}
           </div>
         </li>

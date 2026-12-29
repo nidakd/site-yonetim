@@ -8,16 +8,16 @@ from domain.paste import unit_key
 from .models import Block, Unit
 
 
-def matching_units(site, text: str) -> set[int]:
+def matching_units(site, text: str, *, phones: bool = True) -> set[int]:
+    """`phones=False`: numarayı göremeyen kullanıcı numarayla arayarak da kime ait olduğunu bulamaz."""
     from apps.people.models import Occupancy, active_on
 
     people = Occupancy.objects.filter(active_on(timezone.localdate()), unit__site=site)
     for word in text.split():  # "Ad Soyad" iki alana bölünür
-        people = people.filter(
-            Q(person__first_name__icontains=word)
-            | Q(person__last_name__icontains=word)
-            | Q(person__phone__icontains=word)
-        )
+        match = Q(person__first_name__icontains=word) | Q(person__last_name__icontains=word)
+        if phones:
+            match |= Q(person__phone__icontains=word)
+        people = people.filter(match)
     found = set(people.values_list("unit_id", flat=True))
     key = unit_key(text)
     if key:

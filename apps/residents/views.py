@@ -233,6 +233,9 @@ def unit_detail(request, unit_id: int):
     charges = open_charges(unit)
     for c in charges:
         c.percent = round(100 * c.paid / c.amount) if c.amount else 0
+    # Sakin başlamadan önceki ayların borcu dairenindir ve toplamda durur; ama tek satırda, ayrıntısı istenince.
+    earlier = [c for c in charges if c.period < ru.visible_from]
+    own = [c for c in charges if c.period >= ru.visible_from]
     payments = (
         Payment.objects.filter(unit=unit, date__gte=ru.visible_from)
         .prefetch_related("allocations__charge")
@@ -247,8 +250,9 @@ def unit_detail(request, unit_id: int):
             "resident": request.resident,
             "ru": ru,
             "unit": unit,
-            "charges": charges,
-            "debt": sum(c.remaining for c in charges),
+            "charges": own,
+            "earlier": earlier,
+            "earlier_total": sum(c.remaining for c in earlier),
             "balance": unit_balances(unit.site, [unit.pk]).get(unit.pk, 0),
             "payments": payments,
             "fuel": fuel,

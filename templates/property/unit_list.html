@@ -7,7 +7,7 @@
 <a class="btn-secondary" href="{% url 'property:unit_bulk_create' site.pk %}">Toplu ekle</a>
 <a class="btn-primary" href="{% url 'property:unit_create' site.pk %}{% if block_id %}?blok={{ block_id|stringformat:'d' }}{% endif %}">{% include "components/icon.html" with name="plus" cls="h-4 w-4" %} Yeni daire</a>{% endif %}{% endblock %}
 {% block content %}
-{% if listing.count or filtered %}{% include "components/filters.html" with placeholder="Daire, ad ya da telefon" %}{% endif %}
+{% if listing.count or filtered %}{% include "components/filters.html" with placeholder=search_hint %}{% endif %}
 {% if listing.count %}
 <div class="card overflow-x-auto">
   <table class="data-table">

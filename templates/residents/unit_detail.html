@@ -9,7 +9,7 @@
   <span aria-hidden="true" class="bell size-16 shrink-0 text-2xl {% if balance > 0 %}bell-debt{% endif %}">{{ unit.number }}</span>
   <div><p class="text-sm">{% if balance < 0 %}Fazla ödemeniz{% elif balance > 0 %}Kalan borç{% else %}Borcunuz yok{% endif %}</p>
     <p class="text-3xl font-semibold tracking-tight tabular-nums">{{ balance|absval|tl }}</p>
-    {% if charges %}<p class="text-sm">{{ charges|length }} ödenmemiş borç</p>{% endif %}</div>
+    {% if charges %}<p class="text-sm">{{ charges|length }} ödenmemiş borç{% if earlier %} ve önceki dönemden kalan{% endif %}</p>{% elif earlier %}<p class="text-sm">Önceki dönemden kalan borç</p>{% endif %}</div>
 </section>
 
 <section class="card mt-5">
@@ -21,7 +21,20 @@
       <p class="text-xs text-muted">Son ödeme {{ c.due_date|tr_date }} · tutar {{ c.amount|tl }}{% if c.paid %} · ödenen {{ c.paid|tl }}{% endif %}</p>
       {% if c.paid %}<div class="mt-2 h-1.5 rounded-full bg-line" role="progressbar" aria-valuenow="{{ c.percent }}" aria-valuemin="0" aria-valuemax="100" aria-label="Ödenen oran"><div class="h-1.5 rounded-full bg-brand-600" style="width: {{ c.percent }}%"></div></div>{% endif %}
     </li>
-  {% empty %}<li class="px-4 py-6 text-center text-sm text-muted">Ödenmemiş borcunuz yok.</li>{% endfor %}
+  {% empty %}{% if not earlier %}<li class="px-4 py-6 text-center text-sm text-muted">Ödenmemiş borcunuz yok.</li>{% endif %}{% endfor %}
+  {% if earlier %}
+    <li><details class="group">
+      <summary class="cursor-pointer list-none px-4 py-3 [&::-webkit-details-marker]:hidden">
+        <span class="flex items-baseline justify-between gap-3"><span class="font-medium">Önceki dönemden kalan</span><span class="num font-semibold">{{ earlier_total|tl }}</span></span>
+        <span class="mt-0.5 flex items-center justify-between gap-3 text-xs text-muted"><span>{{ ru.visible_from|tr_date }} öncesine ait {{ earlier|length }} borç</span>
+          <span class="shrink-0 text-brand-700"><span class="group-open:hidden">Ayrıntıyı göster</span><span class="hidden group-open:inline">Ayrıntıyı gizle</span></span></span>
+      </summary>
+      <ul class="divide-y divide-line rounded-b-xl border-t border-line bg-canvas">
+      {% for c in earlier %}<li class="px-4 py-2.5 text-sm"><div class="flex items-baseline justify-between gap-3"><span>{{ c.description }}</span><span class="num">{{ c.remaining|tl }}</span></div>
+        <p class="text-xs text-muted">Son ödeme {{ c.due_date|tr_date }}</p></li>{% endfor %}
+      </ul>
+    </details></li>
+  {% endif %}
   </ul>
 </section>
 

@@ -456,3 +456,28 @@ def test_paid_charges_are_not_listed_as_open(client, admin_a, org_a, setup):
     with tenant_context(org_a.pk):
         assert [(c.period.month, c.paid, c.remaining) for c in billing.open_charges(unit)] == [(12, 50000, 100000)]
         assert len(billing.open_charges(site=site)) == 3
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(("role", "sees"), [(Role.FIELD_STAFF, False), (Role.ACCOUNTANT, True), (Role.AUDITOR, True)])
+def test_field_staff_cannot_see_or_search_phone_numbers(client, org_a, setup, role, sees):
+    site = setup["site"]
+    with tenant_context(org_a.pk):
+        unit = Unit.objects.filter(site=site).first()
+        person = Person.objects.create(first_name="Numaralı", last_name="Sakin", phone="05559876543")
+        Occupancy.objects.create(unit=unit, person=person, relation="owner", start_date=date(2020, 1, 1))
+    user = make_user("rol@example.test")
+    add_member(user, org_a, role, site=site)
+    panel_client(client, user, org_a)
+    people, units = url("people:person_list", site), url("property:unit_list", site)
+    for address in (
+        people,
+        reverse("people:person_detail", args=[site.pk, person.pk]),
+        reverse("property:unit_detail", args=[site.pk, unit.pk]),
+    ):
+        page = client.get(address).content.decode()
+        assert "Numaralı Sakin" in page
+        assert ("05559876543" in page) is sees, address
+    for address in (people, units):  # numarayla arayıp kime ait olduğu da bulunamaz
+        assert ("Numaralı Sakin" in client.get(address, {"q": "9876543"}).content.decode()) is sees, address
+        assert "Numaralı Sakin" in client.get(address, {"q": "numaralı"}).content.decode()

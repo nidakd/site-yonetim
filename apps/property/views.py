@@ -35,12 +35,13 @@ def unit_list(request, site):
     block_id = number(request, "blok")
     if block_id:
         units = units.filter(block_id=block_id)
-    q = search_text(request)
-    if q:
-        units = units.filter(pk__in=matching_units(site, q))
     from apps.reports.services import unit_balances
     from apps.tenancy.permissions import has_perm
 
+    phones = has_perm(request, "people.phone", site.pk)
+    q = search_text(request)
+    if q:
+        units = units.filter(pk__in=matching_units(site, q, phones=phones))
     finance = has_perm(request, "finance.view", site.pk)
     status = choice(request, "bakiye", {"borclu", "avansli"}) if finance else ""
     units = list(units)
@@ -76,6 +77,7 @@ def unit_list(request, site):
             "site": site,
             "listing": listing,
             "finance": finance,
+            "search_hint": "Daire, ad ya da telefon" if phones else "Daire ya da ad",
             "filters": [f for f in filters if f],
             "filtered": bool(q or block_id or status or archived),
             "q": q,

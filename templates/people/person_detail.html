@@ -2,7 +2,7 @@
 {% load ui %}
 {% block title %}{{ person.full_name }}{% endblock %}
 {% block page_title %}{{ person.full_name }}{% endblock %}
-{% block page_subtitle %}{% if person.phone %}{{ person.phone }}{% endif %}{% if person.email %} · {{ person.email }}{% endif %}{% endblock %}
+{% block page_subtitle %}{% site_can 'people.phone' as phones %}{% if phones and person.phone %}{{ person.phone }}{% endif %}{% if person.email %} · {{ person.email }}{% endif %}{% endblock %}
 {% block page_actions %}{% site_can 'people.manage' as pm %}{% if pm and not person.is_anonymized %}<a class="btn-secondary" href="{% url 'people:person_update' site.pk person.pk %}">Düzenle</a>{% endif %}{% endblock %}
 {% block content %}
 <div class="card overflow-x-auto">
