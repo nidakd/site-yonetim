@@ -2,11 +2,12 @@
 {% load ui %}
 {% block title %}Giderler · {{ site.name }}{% endblock %}
 {% block page_title %}Giderler{% endblock %}
-{% block page_subtitle %}Ödenen faturalar ve harcamalar. Yanlış girişi iptal edin; ters kayıt atılır.{% endblock %}
+{% block page_subtitle %}Parası çıkmış harcamalar.{% endblock %}
+{% block page_actions %}{% if can_manage %}<button type="button" class="btn-primary" data-open="gider-ekle">{% include "components/icon.html" with name="plus" cls="h-4 w-4" %} Yeni gider</button>{% endif %}{% endblock %}
 {% block content %}
 {% if can_manage %}
-<details class="card mb-6" {% if form.errors or vendor_form.errors %}open{% endif %}>
-  <summary class="cursor-pointer px-5 py-4 font-semibold">Gider kaydet</summary>
+<details id="gider-ekle" class="add-panel card mb-6" {% if form.errors or vendor_form.errors %}open{% endif %}>
+  <summary class="px-5 py-4 font-semibold">Yeni gider</summary>
   <form method="post" class="space-y-4 border-t border-line p-5" novalidate>{% csrf_token %}
     {% include "components/form_errors.html" %}
     <div class="grid gap-4 sm:grid-cols-3">{% include "components/field.html" with field=form.date %}{% include "components/field.html" with field=form.category %}{% include "components/field.html" with field=form.amount %}</div>
@@ -14,30 +15,27 @@
     <div class="grid gap-4 sm:grid-cols-3">{% include "components/field.html" with field=form.paid_from %}{% include "components/field.html" with field=form.vendor %}{% include "components/field.html" with field=form.document_number %}</div>
     <div class="flex justify-end"><button class="btn-primary">Gideri kaydet</button></div>
   </form>
-  <form method="post" class="flex flex-wrap items-end gap-2 border-t border-line bg-gray-50 p-5" novalidate>{% csrf_token %}
-    <p class="w-full text-sm font-medium">Yeni tedarikçi</p>
+  <details class="border-t border-line"{% if vendor_form.errors %} open{% endif %}><summary class="cursor-pointer px-5 py-3 text-sm font-medium text-brand-700">Listede olmayan tedarikçi ekle</summary>
+  <form method="post" class="flex flex-wrap items-end gap-2 px-5 pb-5" novalidate>{% csrf_token %}
     {% with form=vendor_form %}{% include "components/form_errors.html" %}{% endwith %}
     <div class="grow">{% include "components/field.html" with field=vendor_form.name %}</div>
     <div>{% include "components/field.html" with field=vendor_form.tax_number %}</div>
     <div>{% include "components/field.html" with field=vendor_form.phone %}</div>
     <button class="btn-secondary">Ekle</button>
-  </form>
+  </form></details>
 </details>
 {% endif %}
 {% include "components/filters.html" with placeholder="Açıklama, tedarikçi ya da belge no" %}
 <div class="card overflow-x-auto">
   <table class="data-table">
-    <thead><tr>{% sort_th listing "tarih" "Tarih" %}<th>Açıklama</th>{% sort_th listing "kalem" "Kalem" %}<th>Hesap</th>{% sort_th listing "tutar" "Tutar" "num" %}{% if can_manage %}<th></th>{% endif %}</tr></thead>
+    <thead><tr>{% sort_th listing "tarih" "Tarih" "max-sm:hidden" %}<th>Açıklama</th>{% sort_th listing "kalem" "Kalem" "max-md:hidden" %}<th class="max-lg:hidden">Hesap</th>{% sort_th listing "tutar" "Tutar" "num" %}{% if can_manage %}<th></th>{% endif %}</tr></thead>
     <tbody>
     {% for e in listing.page %}
-      <tr class="{% if e.status == 'cancelled' %}text-muted{% endif %}"><td class="whitespace-nowrap">{{ e.date|tr_date }}</td>
-        <td>{{ e.description }}{% if e.status == 'cancelled' %} <span class="badge-gray">İptal</span>{% endif %}<span class="block text-xs text-muted">{% if e.vendor %}{{ e.vendor.name }}{% endif %}{% if e.document_number %} · belge {{ e.document_number }}{% endif %}{% if e.cancel_reason %} · {{ e.cancel_reason }}{% endif %}</span></td>
-        <td>{{ e.category.name }}</td><td>{{ e.paid_from.name }}</td>
+      <tr class="{% if e.status == 'cancelled' %}text-muted{% endif %}"><td class="whitespace-nowrap max-sm:hidden">{{ e.date|tr_date }}</td>
+        <td>{{ e.description }}{% if e.status == 'cancelled' %} <span class="badge-gray">İptal</span>{% endif %}<span class="block text-xs text-muted"><span class="sm:hidden">{{ e.date|tr_date }}{% if e.vendor %} · {% endif %}</span>{% if e.vendor %}{{ e.vendor.name }}{% endif %}{% if e.document_number %} · belge {{ e.document_number }}{% endif %}{% if e.cancel_reason %}<span class="block">Neden: {{ e.cancel_reason }}</span>{% endif %}</span></td>
+        <td class="max-md:hidden">{{ e.category.name }}</td><td class="max-lg:hidden">{{ e.paid_from.name }}</td>
         <td class="num font-semibold {% if e.status == 'cancelled' %}line-through{% endif %}">{{ e.amount|tl }}</td>
-        {% if can_manage %}<td class="text-right">{% if e.status == 'valid' %}
-          <details class="relative inline-block text-left"><summary class="cursor-pointer text-xs text-muted hover:underline">İptal</summary>
-            <form method="post" action="{% url 'expenses:expense_cancel' site.pk e.pk %}" class="card absolute right-0 z-10 mt-1 flex w-72 gap-2 p-3">{% csrf_token %}
-              <input class="input py-1.5" name="reason" placeholder="İptal nedeni" required aria-label="İptal nedeni"><button class="btn-danger px-3 py-1.5">İptal</button></form></details>{% endif %}</td>{% endif %}
+        {% if can_manage %}<td class="text-right whitespace-nowrap">{% if e.status == 'valid' %}{% url 'expenses:expense_cancel' site.pk e.pk as cancel_url %}{% with pid=e.pk|stringformat:"d" %}{% include "components/cancel_popover.html" with id="iptal-"|add:pid url=cancel_url title="Gideri iptal et" %}{% endwith %}{% endif %}</td>{% endif %}
       </tr>
     {% empty %}<tr><td colspan="6" class="py-10 text-center text-muted">{% if filtered %}Aramaya uyan gider yok.{% else %}Henüz gider yok.{% endif %}</td></tr>{% endfor %}
     </tbody>

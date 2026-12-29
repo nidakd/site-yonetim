@@ -10,7 +10,7 @@
   {% if errors %}<div class="alert-error mb-4">{{ errors }} hata var. Excel'de düzeltip dosyayı yeniden yükleyin; bu hâliyle uygulanamaz.</div>
   {% else %}<div class="alert-info mb-4">Önizleme. Henüz hiçbir kayıt değişmedi. Kontrol edip onaylayın.</div>{% endif %}
 {% elif job.status == 'applied' %}
-  <div class="alert-success mb-4">Uygulandı: {{ job.applied_at|date:"d.m.Y H:i" }} · {{ job.applied_by.full_name }}. Düzeltme gerekirse tahakkuk/tahsilat iptaliyle (ters kayıt) yapılır.</div>
+  <div class="alert-success mb-4">Uygulandı: {{ job.applied_at|date:"d.m.Y H:i" }} · {{ job.applied_by.full_name }}. Düzeltme gerekirse borçlandırma ya da tahsilat iptaliyle yapılır.</div>
 {% else %}
   <div class="alert-warning mb-4">Bu dosyadan vazgeçildi; hiçbir kayıt değişmedi.</div>
 {% endif %}
@@ -29,7 +29,7 @@
   <div class="card card-body"><p class="stat-label">Kişi</p><p class="stat-value">{{ summary.yeni_kisi }}</p><p class="text-xs text-muted">yeni · {{ summary.eslesen_kisi }} kayıtlı kişiyle eşleşti · {{ summary.iliski }} malik/kiracı ilişkisi</p></div>
   {% endif %}
   <div class="card card-body"><p class="stat-label">Açılış borcu</p><p class="stat-value">{{ summary.acilis_borc_toplam|tl }}</p><p class="text-xs text-muted">{{ summary.acilis_borc_kalemi }} kalem (ay ay)</p></div>
-  <div class="card card-body"><p class="stat-label">Açılış avansı</p><p class="stat-value">{{ summary.acilis_avans_toplam|tl }}</p><p class="text-xs text-muted">{{ summary.acilis_avans_bolum }} daire</p></div>
+  <div class="card card-body"><p class="stat-label">Önceki fazla ödeme</p><p class="stat-value">{{ summary.acilis_avans_toplam|tl }}</p><p class="text-xs text-muted">{{ summary.acilis_avans_bolum }} daire</p></div>
 </div>
 {% endif %}
 
@@ -78,7 +78,7 @@
 <section class="card mt-6 overflow-x-auto">
   <h2 class="border-b border-line px-5 py-3 font-semibold">Çizelgeden çıkan bakiyeler</h2>
   <table class="data-table">
-    <thead><tr><th>Satır</th><th>Çizelgede</th><th>Daire</th><th class="num">Aylık</th><th class="num">Beklenen</th><th class="num">Ödenen</th><th class="num">Borç</th><th class="num">Avans</th></tr></thead>
+    <thead><tr><th>Satır</th><th>Çizelgede</th><th>Daire</th><th class="num">Aylık</th><th class="num">Beklenen</th><th class="num">Ödenen</th><th class="num">Borç</th><th class="num">Fazla ödeme</th></tr></thead>
     <tbody>
     {% for r in plan.grid_rows %}
       <tr class="{% if not r.unit %}text-muted{% endif %}"><td>{{ r.row }}</td><td>{{ r.label }}</td><td class="font-medium">{{ r.unit.label|default:"eşleşmedi" }}</td>

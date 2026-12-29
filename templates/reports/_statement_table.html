@@ -1,0 +1,13 @@
+{% comment %}Daire hesap hareketleri. Bağlam: rows; links verilirse tahsilatlar makbuza bağlanır. Telefonda borç ve ödeme tek sütunda toplanır.{% endcomment %}
+{% load ui %}
+<div class="overflow-x-auto"><table class="data-table">
+  <thead><tr><th class="max-sm:hidden print:table-cell">Tarih</th><th>Açıklama</th><th class="num max-sm:hidden print:table-cell">Borç</th><th class="num max-sm:hidden print:table-cell">Ödeme</th><th class="num sm:hidden print:hidden">Tutar</th><th class="num">Kalan borç</th></tr></thead>
+  <tbody>
+  {% for r in rows %}<tr><td class="whitespace-nowrap text-muted max-sm:hidden print:table-cell">{{ r.date|tr_date }}</td>
+    <td>{% if links and r.source_type == 'payment' and r.source_id %}<a class="link font-normal" href="{% url 'payments:payment_detail' site.pk r.source_id %}">{{ r.description }}</a>{% else %}{{ r.description }}{% endif %}<span class="block text-xs text-muted sm:hidden print:hidden">{{ r.date|tr_date }}</span></td>
+    <td class="num max-sm:hidden print:table-cell">{% if r.debit %}{{ r.debit|tl }}{% endif %}</td><td class="num text-emerald-700 max-sm:hidden print:table-cell">{% if r.credit %}{{ r.credit|tl }}{% endif %}</td>
+    <td class="num sm:hidden print:hidden">{% if r.credit %}<span class="text-emerald-700">−{{ r.credit|tl }}</span>{% else %}{{ r.debit|tl }}{% endif %}</td>
+    <td class="num font-medium">{{ r.balance|tl }}</td></tr>
+  {% empty %}<tr><td colspan="6" class="py-10 text-center text-muted">Hareket yok.</td></tr>{% endfor %}
+  </tbody>
+</table></div>

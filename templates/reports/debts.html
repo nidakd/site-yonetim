@@ -1,8 +1,8 @@
 {% extends "layouts/site.html" %}
 {% load ui %}
-{% block title %}{{ r.name }} kişi bazlı borç · {{ site.name }}{% endblock %}
+{% block title %}{{ r.name }}: kim ne kadar borçlu · {{ site.name }}{% endblock %}
 {% block breadcrumb %}<a class="back-link" href="{% url 'reports:index' site.pk %}">Raporlar</a>{% endblock %}
-{% block page_title %}{{ r.name }} kişi bazlı borç{% endblock %}
+{% block page_title %}{{ r.name }}: kim ne kadar borçlu{% endblock %}
 {% block page_subtitle %}{{ r.as_of|tr_date }} itibarıyla. Yalnızca yönetim içindir; sakinlerle paylaşılmaz.{% endblock %}
 {% block page_actions %}{% if r.rows %}<a class="btn-secondary" href="{% url 'reports:debts_pdf' site.pk %}?ay={{ r.month|date:'Y-m' }}">PDF indir</a>
 <a class="btn-secondary" href="{% url 'reports:debts_excel' site.pk %}?ay={{ r.month|date:'Y-m' }}">Excel indir</a>{% endif %}{% endblock %}
@@ -17,11 +17,11 @@
   </div>
   <div class="card overflow-x-auto">
     <table class="data-table">
-      <thead><tr><th><input type="checkbox" class="size-5" aria-label="Tümünü seç" @change="$root.querySelectorAll('[name=daire]').forEach(c => c.checked = $el.checked)"></th><th>Daire</th><th>Ad</th>{% for label in labels %}<th class="num">{{ label }}</th>{% endfor %}<th class="num">Toplam</th></tr></thead>
+      <thead><tr><th><input type="checkbox" class="size-5" aria-label="Tümünü seç" @change="$root.querySelectorAll('[name=daire]').forEach(c => c.checked = $el.checked)"></th><th>Daire</th><th>Ad</th>{% for label in labels %}<th class="num max-md:hidden">{{ label }}</th>{% endfor %}<th class="num">Toplam</th></tr></thead>
       <tbody>{% for row in rows %}<tr><td><input type="checkbox" class="size-5" name="daire" value="{{ row.unit.pk }}" aria-label="{{ row.unit.label }} seç"></td>
-        <td class="whitespace-nowrap font-medium"><a class="text-brand-700 hover:underline" href="{% url 'property:unit_detail' site.pk row.unit.pk %}">{{ row.unit.label }}</a></td><td>{{ row.names|default:"—" }}<span class="block whitespace-nowrap font-semibold sm:hidden">{{ row.total|tl }}</span></td>
-        {% for amount in row.amounts %}<td class="num">{% if amount %}{{ amount|tl }}{% else %}<span class="text-muted">–</span>{% endif %}</td>{% endfor %}<td class="num font-semibold">{{ row.total|tl }}</td></tr>{% endfor %}</tbody>
-      <tfoot><tr class="font-semibold"><td class="border-t border-line px-4 py-3"></td><td colspan="2" class="border-t border-line px-4 py-3">{{ r.rows|length }} daire</td>{% for amount in totals %}<td class="num border-t border-line px-4 py-3">{{ amount|tl }}</td>{% endfor %}<td class="num border-t border-line px-4 py-3">{{ r.total.total|tl }}</td></tr></tfoot>
+        <td class="whitespace-nowrap font-medium"><a class="text-brand-700 hover:underline" href="{% url 'property:unit_detail' site.pk row.unit.pk %}">{{ row.unit.label }}</a></td><td>{{ row.names|default:"—" }}</td>
+        {% for amount in row.amounts %}<td class="num max-md:hidden">{% if amount %}{{ amount|tl }}{% else %}<span class="text-muted">–</span>{% endif %}</td>{% endfor %}<td class="num font-semibold">{{ row.total|tl }}</td></tr>{% endfor %}</tbody>
+      <tfoot><tr class="font-semibold"><td></td><td colspan="2">{{ r.rows|length }} daire</td>{% for amount in totals %}<td class="num max-md:hidden">{{ amount|tl }}</td>{% endfor %}<td class="num">{{ r.total.total|tl }}</td></tr></tfoot>
     </table>
   </div>
 </form>

@@ -10,6 +10,7 @@ class SiteForm(forms.ModelForm):
     class Meta:
         model = Site
         fields = ["name", "city", "district", "address"]
+        labels = {"city": "İl", "district": "İlçe"}
         widgets = {"address": forms.Textarea(attrs={"rows": 3})}
 
     def clean_name(self) -> str:

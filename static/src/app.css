@@ -125,6 +125,10 @@
   .account > summary::-webkit-details-marker { display: none; }
   .account:not([open]) > summary svg { transform: none; }
   .account[open] > summary svg { transform: rotate(180deg); }
+  /* Sayfa başındaki düğmeyle açılan ekleme formu; JS yoksa satır olarak görünür */
+  .js .add-panel:not([open]) { display: none; }
+  .js .add-panel > summary { list-style: none; cursor: default; }
+  .js .add-panel > summary::-webkit-details-marker { display: none; }
   .more > summary { @apply cursor-pointer px-4 py-3 text-sm font-medium text-brand-700; }
 
   /* Sunucu yanıtı beklenirken üstte ince çizgi */

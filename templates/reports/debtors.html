@@ -2,21 +2,29 @@
 {% load ui %}
 {% block title %}Borçlular · {{ site.name }}{% endblock %}
 {% block page_title %}Borçlu daireler{% endblock %}
-{% block page_subtitle %}Yalnızca yönetim içindir; sakinlere ve panolara borçlu listesi paylaşılmaz (KVKK).{% endblock %}
-{% block page_actions %}<a class="btn-secondary" href="{% url 'reports:aging' site.pk %}">Borç yaşlandırma</a>{% endblock %}
+{% block page_subtitle %}Yalnızca yönetim içindir; bu liste sakinlerle paylaşılmaz (KVKK).{% endblock %}
+{% block page_actions %}<a class="btn-secondary" href="{% url 'reports:aging' site.pk %}">Gecikme süresine göre</a>{% endblock %}
 {% block content %}
 {% include "components/filters.html" with placeholder="Daire, ad ya da telefon" %}
+<form method="post" action="{% url 'reports:reminders' site.pk %}" x-data="{ count: 0, recount() { this.count = this.$root.querySelectorAll('[name=daire]:checked').length } }" x-init="recount()" @pageshow.window="recount()" @change="recount()">
+{% csrf_token %}<input type="hidden" name="ay" value="{% now 'Y-m' %}">
 <div class="card overflow-x-auto">
   <table class="data-table">
-    <thead><tr>{% sort_th listing "daire" "Daire" %}<th>En eski açık borç</th>{% sort_th listing "gecikme" "Gecikme" "num" %}{% sort_th listing "bakiye" "Bakiye" "num" %}</tr></thead>
+    <thead><tr><th class="w-8 pr-0 sm:pr-0"><input type="checkbox" class="size-5 accent-brand-600" aria-label="Tümünü seç" @change="$root.querySelectorAll('[name=daire]').forEach(c => c.checked = $el.checked)"></th>{% sort_th listing "daire" "Daire" %}<th class="max-md:hidden">En eski borç</th>{% sort_th listing "gecikme" "Gecikme" "num max-sm:hidden" %}{% sort_th listing "bakiye" "Borç" "num" %}</tr></thead>
     <tbody>
-    {% for r in listing.page %}<tr><td class="font-medium"><a class="text-brand-700 hover:underline" href="{% url 'property:unit_detail' site.pk r.unit.pk %}">{{ r.unit.label }}</a></td>
-      <td>{{ r.oldest_due|tr_date }}</td><td class="num">{% if r.days_late %}<span class="{% if r.days_late > 60 %}badge-amber{% else %}text-muted{% endif %}">{{ r.days_late }} gün</span>{% else %}<span class="text-muted">Vadesi gelmedi</span>{% endif %}</td>
+    {% for r in listing.page %}<tr><td class="w-8 pr-0 sm:pr-0"><input type="checkbox" class="size-5 accent-brand-600" name="daire" value="{{ r.unit.pk|stringformat:'d' }}" aria-label="{{ r.unit.label }} seç"></td>
+      <td><a class="link" href="{% url 'property:unit_detail' site.pk r.unit.pk %}">{{ r.unit.label }}</a><span class="block text-xs text-muted sm:hidden">{% if r.days_late %}{{ r.days_late }} gün gecikti{% else %}Son ödeme günü gelmedi{% endif %}</span></td>
+      <td class="max-md:hidden">{{ r.oldest_due|tr_date }}</td><td class="num max-sm:hidden">{% if r.days_late %}<span class="{% if r.days_late > 60 %}badge-amber{% else %}text-muted{% endif %}">{{ r.days_late }} gün</span>{% else %}<span class="text-muted">Günü gelmedi</span>{% endif %}</td>
       <td class="num font-semibold text-red-700">{{ r.balance|tl }}</td></tr>
-    {% empty %}<tr><td colspan="4" class="py-10 text-center text-muted">{% if filtered %}Aramaya uyan borçlu daire yok.{% else %}Borçlu daire yok.{% endif %}</td></tr>{% endfor %}
+    {% empty %}<tr><td colspan="5" class="py-10 text-center text-muted">{% if filtered %}Aramaya uyan borçlu daire yok.{% else %}Borçlu daire yok.{% endif %}</td></tr>{% endfor %}
     </tbody>
-    {% if listing.count %}<tfoot><tr class="font-semibold"><td colspan="3" class="border-t border-line px-4 py-3">{{ listing.count }} daire</td><td class="num border-t border-line px-4 py-3">{{ total|tl }}</td></tr></tfoot>{% endif %}
+    {% if listing.count %}<tfoot><tr class="font-semibold"><td class="w-8"></td><td>{{ listing.count }} daire</td><td class="max-md:hidden"></td><td class="max-sm:hidden"></td><td class="num">{{ total|tl }}</td></tr></tfoot>{% endif %}
   </table>
 </div>
+{% if listing.count %}<div class="sticky bottom-16 mt-4 flex flex-wrap items-center gap-3 lg:bottom-4">
+  <button class="btn-primary" :disabled="!count" x-text="count ? `${count} daireye mesaj hazırla` : 'Mesaj hazırla'">Mesaj hazırla</button>
+  <span class="text-sm text-muted" x-show="!count">Hatırlatma yazılacak daireleri işaretleyin.</span>
+</div>{% endif %}
+</form>
 {% include "components/pager.html" %}
 {% endblock %}

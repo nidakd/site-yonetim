@@ -13,7 +13,7 @@
         <legend class="label">{{ form.kind.label }}</legend>
         <div class="mt-1 grid gap-3 sm:grid-cols-3">
           {% for choice in form.kind %}
-          <label class="flex cursor-pointer gap-3 rounded-lg border border-line p-3 has-[:checked]:border-brand-600 has-[:checked]:bg-brand-50">
+          <label class="flex cursor-pointer items-start gap-3 rounded-lg border [&_input]:mt-1 [&_input]:accent-brand-600 border-line p-3 has-[:checked]:border-brand-600 has-[:checked]:bg-brand-50">
             {{ choice.tag }}
             <span><span class="block font-medium">{{ choice.choice_label }}</span>
               <span class="block text-xs text-muted">{% if choice.data.value == 'setup' %}Bloklar, daireler, malik/kiracılar ve açılış bakiyeleri (bu sitenin şablonu).{% elif choice.data.value == 'grid' %}Satırlarda daireler, sütunlarda aylar, hücrelerde ödenen tutar. Açılış bakiyesi çıkarılır.{% else %}BLOK, DAIRE, AD, SOYAD ve ay sütunları; hücrede ödeme tarihi, "muaf", biriken borç ya da tutar/tarih. Geçmiş borçlar ve ödemeler aktarılır.{% endif %}</span></span>
@@ -56,7 +56,7 @@
       <ol class="mt-2 list-decimal space-y-1 pl-5 text-muted">
         <li>Şablonla daireleri ve kişileri yükleyin.</li>
         <li>Açılış borçlarını aynı dosyada ya da eski aylık çizelgenizden yükleyin.</li>
-        <li>Daireler ve borçlular sayfasından kontrol edin; ardından ilk ayın tahakkukunu yapın.</li>
+        <li>Daireler ve borçlular sayfasından kontrol edin; ardından ilk ayın aidatını borçlandırın.</li>
       </ol>
       <p class="mt-3 text-xs text-muted">Dosya sunucuda saklanmaz. Önizleme için okunan satırlar, onay ya da vazgeçme sonrası silinir.</p>
     </div>

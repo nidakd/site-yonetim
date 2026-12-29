@@ -25,7 +25,7 @@
 <details class="card card-body mt-6 max-w-xl">
   <summary class="cursor-pointer font-medium text-red-700">Kişiyi anonimleştir (KVKK)</summary>
   {% if can_anonymize %}
-  <p class="mt-2 text-sm text-muted">Ad, telefon, e-posta ve not kalıcı olarak silinir; sakin portalı erişimi kapanır. Tahakkuk ve tahsilat kayıtları bozulmaz; makbuzlardaki ödeyen adı yasal saklama gereği kalır. Geri alınamaz.</p>
+  <p class="mt-2 text-sm text-muted">Ad, telefon, e-posta ve not kalıcı olarak silinir; sakin ekranına erişimi kapanır. Borç ve tahsilat kayıtları bozulmaz; makbuzlardaki ödeyen adı yasal saklama gereği kalır. Geri alınamaz.</p>
   <form method="post" action="{% url 'people:person_anonymize' site.pk person.pk %}" class="mt-4 space-y-3">{% csrf_token %}
     <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="confirm" value="1" class="size-4 rounded border-line accent-brand-600"> Geri alınamayacağını biliyorum</label>
     <button class="btn-danger">Anonimleştir</button></form>

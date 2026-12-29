@@ -14,14 +14,14 @@ class UploadForm(forms.Form):
         label="Açılış tarihi",
         required=False,
         widget=DateInput(),
-        help_text="Devreden borç ve avanslar bu tarihe yazılır; genellikle sisteme geçmeden önceki son gün.",
+        help_text="Geçmişten kalan borçlar bu tarihe yazılır; genellikle sisteme geçmeden önceki son gün.",
     )
     start_date = forms.DateField(
         label="Malik/kiracı başlangıç tarihi",
         widget=DateInput(),
         help_text="Dosyadaki kişilerin daireyle ilişkisi bu tarihten başlar. Sonradan daire sayfasından değişebilir.",
     )
-    lock = forms.BooleanField(label="Açılış tarihine kadar olan dönemi kilitle", required=False, initial=True)
+    lock = forms.BooleanField(label="Açılış tarihinden öncesini kilitle", required=False, initial=True)
     unit_column = forms.CharField(
         label="Daire numarası sütununun başlığı", max_length=60, required=False, initial="Daire No"
     )

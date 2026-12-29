@@ -57,9 +57,10 @@ class PortalSettingsForm(forms.ModelForm):
         model = PortalSettings
         fields = ["portal_enabled", "show_collection_rate", "show_cash_balance", "show_expenses", "contact_note"]
         labels = {
-            "portal_enabled": "Sakin portalı açık",
+            "portal_enabled": "Sakin ekranı açık",
             "show_collection_rate": "Bu ayın tahsilat oranı",
             "show_cash_balance": "Kasa ve banka toplamı",
-            "show_expenses": "Giderler (kategori toplamları)",
+            "show_expenses": "Giderlerin toplamı",
             "contact_note": "İletişim notu",
         }
+        help_texts = {"show_collection_rate": "O ay yazılan borcun yüzde kaçı ödendi."}

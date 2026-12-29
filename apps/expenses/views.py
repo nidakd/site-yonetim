@@ -115,7 +115,7 @@ def expense_cancel(request, site, expense_id: int):
     if form.is_valid():
         try:
             services.cancel_expense(expense, request.user, form.cleaned_data["reason"])
-            messages.success(request, "Gider iptal edildi; ters kayıt atıldı.")
+            messages.success(request, "Gider iptal edildi.")
         except services.ExpenseError as exc:
             messages.error(request, str(exc))
     else:
@@ -150,7 +150,7 @@ def cash_bank(request, site):
                 except services.ExpenseError as exc:
                     transfer_form.add_error(None, str(exc))
                 else:
-                    messages.success(request, "Virman kaydedildi.")
+                    messages.success(request, "Para aktarıldı.")
                     return redirect("expenses:cash_bank", site_id=site.pk)
         else:
             account_form = AccountForm(request.POST, prefix="hes")
@@ -288,7 +288,7 @@ def bill_cancel(request, site, bill_id: int):
     if form.is_valid():
         try:
             services.cancel_bill(bill, request.user, form.cleaned_data["reason"])
-            messages.success(request, "Fatura iptal edildi; ters kayıt atıldı.")
+            messages.success(request, "Fatura iptal edildi.")
         except services.ExpenseError as exc:
             messages.error(request, str(exc))
     else:
@@ -305,7 +305,7 @@ def bill_payment_cancel(request, site, payment_id: int):
     if form.is_valid():
         try:
             services.cancel_bill_payment(payment, request.user, form.cleaned_data["reason"])
-            messages.success(request, "Ödeme iptal edildi; ters kayıt atıldı.")
+            messages.success(request, "Ödeme iptal edildi.")
         except services.ExpenseError as exc:
             messages.error(request, str(exc))
     else:

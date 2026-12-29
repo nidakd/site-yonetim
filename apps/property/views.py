@@ -58,7 +58,7 @@ def unit_list(request, site):
             "name": "bakiye",
             "label": "Bakiye",
             "value": status,
-            "options": [("", "Tümü"), ("borclu", "Borçlu"), ("avansli", "Avanslı")],
+            "options": [("", "Tümü"), ("borclu", "Borçlu"), ("avansli", "Fazla ödemesi olan")],
         }
         if finance
         else None,
@@ -177,7 +177,7 @@ def unit_detail(request, site, unit_id: int):
             "open_charges": open_charges,
             "balance": balance,
             "bell": bell_status(balance, any(is_late(c.due_date, today) for c in open_charges)),
-            "statement": unit_statement(unit, limit=12),
+            "statement": unit_statement(unit, limit=12)[::-1],
             "today": today,
             "fuel": unit_history(unit, limit=14) if has_perm(request, "finance.view", site.pk) else [],
             "notifications": unit.notifications.select_related("created_by")[:5],
@@ -209,7 +209,7 @@ def unit_archive(request, site, unit_id: int):
 
     if not unit.is_archived and unit_balances(site, [unit.pk]).get(unit.pk):
         # Arşivli daireye tahsilat girilemez; borcu ya da avansı arşivde sıkışıp kalırdı.
-        messages.error(request, "Dairenin borcu ya da avansı var. Önce hesabı kapatın, sonra arşivleyin.")
+        messages.error(request, "Dairenin borcu ya da fazla ödemesi var. Önce hesabı kapatın, sonra arşivleyin.")
         return redirect("property:unit_detail", site_id=site.pk, unit_id=unit.pk)
     with transaction.atomic():
         unit.is_archived = not unit.is_archived

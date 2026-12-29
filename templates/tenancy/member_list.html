@@ -16,11 +16,11 @@
 {% endif %}
 <div class="card overflow-x-auto">
   <table class="data-table">
-    <thead><tr><th>Kişi</th><th>Yetki</th><th>Hangi sitede</th><th aria-label="İşlem"></th></tr></thead>
+    <thead><tr><th>Kişi</th><th class="max-sm:hidden">Yetki</th><th class="max-sm:hidden">Hangi sitede</th><th aria-label="İşlem"></th></tr></thead>
     <tbody>
     {% for m in memberships %}
-      <tr><td><span class="font-medium">{{ m.user.full_name }}</span>{% if m.user_id == request.user.pk %} <span class="badge-gray">Siz</span>{% endif %}<span class="block text-xs text-muted">{{ m.user.email }}</span></td>
-        <td>{{ m.get_role_display }}</td><td>{{ m.site.name|default:"Bütün siteler" }}</td>
+      <tr><td><span class="font-medium">{{ m.user.full_name }}</span>{% if m.user_id == request.user.pk %} <span class="badge-gray">Siz</span>{% endif %}<span class="block text-xs text-muted">{{ m.user.email }}</span><span class="block text-sm sm:hidden">{{ m.get_role_display }}, {{ m.site.name|default:"bütün siteler" }}</span></td>
+        <td class="max-sm:hidden">{{ m.get_role_display }}</td><td class="max-sm:hidden">{{ m.site.name|default:"Bütün siteler" }}</td>
         <td class="text-right"><a class="text-brand-700 hover:underline" href="{% url 'tenancy:member_update' m.pk %}" aria-label="{{ m.user.full_name }} yetkisini değiştir">Değiştir</a></td></tr>
     {% endfor %}
     </tbody>
@@ -30,11 +30,11 @@
 <section class="card mt-6 overflow-x-auto">
   <h2 class="border-b border-line px-5 py-3 font-semibold">Bekleyen davetler</h2>
   <table class="data-table">
-    <thead><tr><th>Kişi</th><th>Yetki</th><th>Hangi sitede</th><th>Son gün</th><th aria-label="İşlem"></th></tr></thead>
+    <thead><tr><th>Kişi</th><th class="max-sm:hidden">Yetki</th><th class="max-sm:hidden">Hangi sitede</th><th>Son gün</th><th aria-label="İşlem"></th></tr></thead>
     <tbody>
     {% for i in invitations %}
-      <tr><td><span class="font-medium">{{ i.full_name }}</span><span class="block text-xs text-muted">{{ i.email }}</span></td>
-        <td>{{ i.get_role_display }}</td><td>{{ i.site.name|default:"Bütün siteler" }}</td>
+      <tr><td><span class="font-medium">{{ i.full_name }}</span><span class="block text-xs text-muted">{{ i.email }}</span><span class="block text-sm sm:hidden">{{ i.get_role_display }}, {{ i.site.name|default:"bütün siteler" }}</span></td>
+        <td class="max-sm:hidden">{{ i.get_role_display }}</td><td class="max-sm:hidden">{{ i.site.name|default:"Bütün siteler" }}</td>
         <td>{% if i.is_expired %}Süresi doldu{% else %}{{ i.expires_at|date:"d.m.Y" }}{% endif %}</td>
         <td class="text-right"><form method="post" action="{% url 'tenancy:invite_revoke' i.pk %}">{% csrf_token %}<button class="text-red-700 hover:underline" aria-label="{{ i.full_name }} davetini iptal et">İptal et</button></form></td></tr>
     {% endfor %}

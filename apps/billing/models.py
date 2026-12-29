@@ -129,7 +129,7 @@ class ChargeBatch(TenantModel):
             return self.unit.label
         if self.block_id:
             return self.block.name
-        return "Tüm site"
+        return "Bütün daireler"
 
     def __str__(self) -> str:
         return self.description

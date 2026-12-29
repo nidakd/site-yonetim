@@ -6,9 +6,9 @@ Makbuz no: {{ payment.receipt_no }} ({{ payment.get_channel_display }})
 Kapattığı borçlar:
 {% for a in allocations %}- {{ a.charge.description }}: {{ a.amount|tl }}
 {% endfor %}{% endif %}{% if advance > 0 %}
-Avans olarak ayrılan: {{ advance|tl }} (sonraki borçlara otomatik mahsup edilir)
+Fazla ödeme olarak ayrılan: {{ advance|tl }} (sonraki borçlardan kendiliğinden düşülür)
 {% endif %}
-Makbuzu ve hesap ekstrenizi sakin portalından görebilirsiniz (yönetimde kayıtlı cep telefonunuzla giriş):
+Makbuzu ve hesap dökümünüzü sakin ekranından görebilirsiniz (yönetimde kayıtlı cep telefonunuzla giriş):
 {{ portal_url }}
 
 {{ site.name }} yönetimi

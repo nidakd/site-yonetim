@@ -188,3 +188,12 @@ def test_person_create_requires_permission(client, org_a, site):
     panel_client(client, auditor, org_a)
     assert client.get(url("people:person_create", site)).status_code == 403
     assert client.post(url("property:block_list", site), {"blok-name": "X"}).status_code == 403
+
+
+def test_audit_text_is_readable():
+    """İşlem geçmişi sözlük değil, okunur metin gösterir; iç numaralar yazılmaz."""
+    from apps.core.templatetags.ui import audit_text
+
+    text = audit_text({"makbuz": "2026-000001", "tutar": 173000, "donem": "2026-11-01", "kisi": 7, "avans": 0})
+    assert text == "Makbuz: 2026-000001 · Tutar: 1.730,00 ₺ · Ay: Kasım 2026"
+    assert audit_text(None) == "" and audit_text({"tarih": "bozuk"}) == "Tarih: bozuk"

@@ -135,7 +135,7 @@ def test_names_and_conflicts():
 
 def test_overpayment_and_no_debt_need_a_look():
     assert not guess_unit("A-12", 100001, UNITS).sure
-    assert "avans" in guess_unit("A-12", 100, [UnitInfo("x", "A", "12")]).reason
+    assert "fazla ödeme" in guess_unit("A-12", 100, [UnitInfo("x", "A", "12")]).reason
 
 
 def test_block_d_and_numeric_blocks_stay_ambiguous():

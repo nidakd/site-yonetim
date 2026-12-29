@@ -1,9 +1,10 @@
 {% extends "base.html" %}
 {% block body %}
+<a class="skip-link" href="#icerik">İçeriğe geç</a>
 <div class="min-h-full bg-canvas">
   <header class="border-b border-line bg-side">
     <div class="mx-auto flex max-w-3xl items-center justify-between gap-3 px-4 py-3">
-      <a href="{% url 'residents:home' %}" class="flex items-center gap-2 font-semibold">{% include "components/logo.html" with cls="size-8" %}<span>Sakin portalı</span></a>
+      <a href="{% url 'residents:home' %}" class="flex items-center gap-2 font-semibold">{% include "components/logo.html" with cls="size-8" %}<span>Dairem</span></a>
       {% if resident %}
       <div class="flex items-center gap-2 text-sm">
         <span class="hidden text-muted sm:inline">{{ resident.masked_phone }}</span>
@@ -13,11 +14,11 @@
       {% endif %}
     </div>
   </header>
-  <main class="mx-auto max-w-3xl px-4 py-6">
+  <main id="icerik" tabindex="-1" class="outline-none mx-auto max-w-3xl px-4 py-6">
     {% include "components/messages.html" %}
     {% block crumb %}{% endblock %}
-    <h1 class="text-xl font-bold sm:text-2xl">{% block page_title %}{% endblock %}</h1>
-    <p class="mt-1 text-sm text-muted">{% block page_subtitle %}{% endblock %}</p>
+    <h1 class="page-title">{% block page_title %}{% endblock %}</h1>
+    <p class="page-lead">{% block page_subtitle %}{% endblock %}</p>
     <div class="mt-5">{% block content %}{% endblock %}</div>
   </main>
   <footer class="mx-auto max-w-3xl px-4 pb-8 text-xs text-muted">Bu sayfada yalnızca size ait dairelerin bilgileri gösterilir. Bir yanlışlık görürseniz site yönetiminize bildirin.</footer>

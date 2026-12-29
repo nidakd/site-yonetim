@@ -3,10 +3,10 @@
 {% block title %}Bloklar · {{ site.name }}{% endblock %}
 {% block page_title %}Bloklar{% endblock %}
 {% block page_subtitle %}{{ blocks|length }} blok{% endblock %}
-{% block page_actions %}{% if can_manage %}<button type="button" class="btn-primary" onclick="document.getElementById('blok-ekle').open = true; document.getElementById('id_blok-name').focus()">{% include "components/icon.html" with name="plus" cls="h-4 w-4" %} Blok ekle</button>{% endif %}{% endblock %}
+{% block page_actions %}{% if can_manage %}<button type="button" class="btn-primary" data-open="blok-ekle">{% include "components/icon.html" with name="plus" cls="h-4 w-4" %} Blok ekle</button>{% endif %}{% endblock %}
 {% block content %}
 {% if can_manage %}
-<details id="blok-ekle" class="card mb-6" {% if open_form %}open{% endif %}>
+<details id="blok-ekle" class="add-panel card mb-6" {% if open_form %}open{% endif %}>
   <summary class="cursor-pointer px-5 py-3 font-semibold">Yeni blok</summary>
   <form method="post" class="border-t border-line" novalidate>{% csrf_token %}
     <div class="card-body space-y-4">

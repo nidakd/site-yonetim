@@ -16,15 +16,15 @@
     {% for r in result.rows %}
       <tr><td class="whitespace-nowrap font-medium">{{ r.unit.label }}</td>
         <td>{% for p in r.responsible %}<span class="block">{{ p.name }} <span class="text-xs text-muted">{{ p.relation }}</span></span>{% empty %}<span class="text-amber-800">Sorumlu kişi yok</span>{% endfor %}</td>
-        {% if metered %}<td class="num">{{ r.consumption|quantity }}{% if r.basis %}<span class="block text-xs text-muted">{{ r.basis_label }}</span>{% elif r.issue == 'unusual' %}<span class="block text-xs text-amber-800">Geçen dönem {{ r.previous|quantity }}</span>{% endif %}</td>
+        {% if metered %}<td class="num">{{ r.consumption|quantity }}{% if r.basis %}<span class="block text-xs text-muted">{{ r.basis_label }}</span>{% elif r.issue == 'unusual' %}<span class="block text-xs text-amber-800">Geçen ay {{ r.previous|quantity }}</span>{% endif %}</td>
         <td class="num">{% if not result.errors %}{{ r.fixed|tl }}{% endif %}</td><td class="num">{% if not result.errors %}{{ r.variable|tl }}{% endif %}</td>
         {% elif period.method == 'area' %}<td class="num">{{ r.unit.gross_area|quantity }}</td>{% endif %}
         <td class="num font-semibold">{% if r.amount %}{{ r.amount|tl }}{% else %}<span class="font-normal text-muted">—</span>{% endif %}</td></tr>
     {% endfor %}
     </tbody>
-    <tfoot><tr class="font-semibold"><td class="border-t border-line px-4 py-3" colspan="2">{{ result.charged|length }} daire</td>
-      {% if metered %}<td class="num border-t border-line px-4 py-3">{{ result.total_consumption|quantity }}</td><td class="border-t border-line" colspan="2"></td>{% elif period.method == 'area' %}<td class="border-t border-line"></td>{% endif %}
-      <td class="num border-t border-line px-4 py-3">{{ result.total|tl }}</td></tr></tfoot>
+    <tfoot><tr class="font-semibold"><td colspan="2">{{ result.charged|length }} daire</td>
+      {% if metered %}<td class="num">{{ result.total_consumption|quantity }}</td><td colspan="2"></td>{% elif period.method == 'area' %}<td></td>{% endif %}
+      <td class="num">{{ result.total|tl }}</td></tr></tfoot>
   </table>
 </div>
 {% if can_manage and not result.errors %}

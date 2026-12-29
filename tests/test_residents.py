@@ -197,7 +197,7 @@ def test_resident_sees_only_own_unit_and_own_period(client, world):
     login(client)
     a1, a2 = world["a1"], world["a2"]
     page = client.get(reverse("residents:unit_detail", args=[a1.pk])).content.decode()
-    assert "Açık borçlar" in page
+    assert "Ödenmemiş borçlar" in page
     assert "05.10.2026" in page and "05.09.2026" not in page  # eski malikin ödemesi görünmez
     assert client.get(reverse("residents:unit_detail", args=[a2.pk])).status_code == 404
     assert client.get(reverse("residents:receipt", args=[world["new"].pk])).status_code == 200

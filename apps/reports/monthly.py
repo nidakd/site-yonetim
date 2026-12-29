@@ -101,7 +101,7 @@ def monthly_workbook(site, report: dict) -> bytes:
             ["Gider", money(flow.expense)],
             ["Fark", money(flow.net)],
             ["Ay sonu kasa ve banka", money(report["cash_total"]["closing"])],
-            ["Ay sonu açık alacak", money(report["receivable"])],
+            ["Ay sonu toplanacak borç", money(report["receivable"])],
             ["Borçlu daire sayısı", report["debtors"]],
             ["Ay sonu bekleyen fatura", money(report["payable"])],
         ],

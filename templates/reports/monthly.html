@@ -11,15 +11,15 @@
 {% include "reports/_month_form.html" with label="Ay" value=r.month %}
 <dl class="card grid grid-cols-2 divide-line lg:grid-cols-4 lg:divide-x print:grid-cols-4">
   <div class="p-5 print:p-3"><dt class="stat-label">Tahsilat oranı</dt><dd class="stat-value">{% if r.flow.rate is None %}—{% else %}%{{ r.flow.rate }}{% endif %}</dd><dd class="mt-1 text-xs text-muted">Vadesi gelen {{ r.flow.due|tl }}, ay içinde ödenen {{ r.flow.due_paid|tl }}</dd></div>
-  <div class="p-5 print:p-3"><dt class="stat-label">Gelen ödeme</dt><dd class="stat-value">{{ r.flow.received|tl }}</dd><dd class="mt-1 text-xs text-muted">Eski borç ve avanslar dahil</dd></div>
-  <div class="p-5 print:p-3"><dt class="stat-label">Açık alacak</dt><dd class="stat-value">{{ r.receivable|tl }}</dd><dd class="mt-1 text-xs text-muted">{{ r.debtors }} borçlu daire{% if r.advance %}, avans {{ r.advance|tl }}{% endif %}</dd></div>
+  <div class="p-5 print:p-3"><dt class="stat-label">Gelen ödeme</dt><dd class="stat-value">{{ r.flow.received|tl }}</dd><dd class="mt-1 text-xs text-muted">Eski borç ve fazla ödemeler dahil</dd></div>
+  <div class="p-5 print:p-3"><dt class="stat-label">Toplanacak borç</dt><dd class="stat-value">{{ r.receivable|tl }}</dd><dd class="mt-1 text-xs text-muted">{{ r.debtors }} borçlu daire{% if r.advance %}, fazla ödeme {{ r.advance|tl }}{% endif %}</dd></div>
   <div class="p-5 print:p-3"><dt class="stat-label">Bekleyen fatura</dt><dd class="stat-value">{{ r.payable|tl }}</dd></div>
 </dl>
 <section class="card mt-6 overflow-x-auto print:mt-3">
   <h2 class="px-5 py-3 font-semibold print:py-1.5">Kasa ve banka</h2>
   <table class="data-table"><thead><tr><th>Hesap</th><th class="num">Ay başı</th><th class="num">Giren</th><th class="num">Çıkan</th><th class="num">Ay sonu</th></tr></thead>
     <tbody>{% for c in r.cash %}<tr><td>{{ c.name }}</td><td class="num">{{ c.opening|tl }}</td><td class="num">{{ c.into|tl }}</td><td class="num">{{ c.out|tl }}</td><td class="num font-semibold">{{ c.closing|tl }}</td></tr>{% endfor %}</tbody>
-    <tfoot><tr class="font-semibold"><td class="border-t border-line px-4 py-3 print:py-1">Toplam</td><td class="num border-t border-line px-4 py-3 print:py-1">{{ r.cash_total.opening|tl }}</td><td class="num border-t border-line px-4 py-3 print:py-1">{{ r.cash_total.into|tl }}</td><td class="num border-t border-line px-4 py-3 print:py-1">{{ r.cash_total.out|tl }}</td><td class="num border-t border-line px-4 py-3 print:py-1">{{ r.cash_total.closing|tl }}</td></tr></tfoot></table>
+    <tfoot><tr class="font-semibold"><td class="print:py-1">Toplam</td><td class="num print:py-1">{{ r.cash_total.opening|tl }}</td><td class="num print:py-1">{{ r.cash_total.into|tl }}</td><td class="num print:py-1">{{ r.cash_total.out|tl }}</td><td class="num print:py-1">{{ r.cash_total.closing|tl }}</td></tr></tfoot></table>
 </section>
 <div class="mt-6 grid items-start gap-6 lg:grid-cols-2 print:mt-3 print:grid-cols-2 print:gap-3">
   <div class="grid gap-6 print:gap-3">

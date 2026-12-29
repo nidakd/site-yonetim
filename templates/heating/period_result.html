@@ -7,7 +7,7 @@
 {% block page_actions %}<a class="btn-secondary" href="{% url 'billing:batch_detail' site.pk period.batch_id %}">Borçlandırma kaydı</a>
 {% if can_manage and period.status == 'cancelled' %}<form method="post" action="{% url 'heating:period_copy' site.pk period.pk %}">{% csrf_token %}<button class="btn-primary">Yeni taslak olarak aç</button></form>{% endif %}{% endblock %}
 {% block content %}
-{% if period.status == 'cancelled' %}<div class="alert-info mb-4">Bu borçlandırma iptal edildi: {{ period.batch.cancel_reason }}. Borçlar kaldırıldı, ödemeler avansa döndü.</div>{% endif %}
+{% if period.status == 'cancelled' %}<div class="alert-info mb-4">Bu borçlandırma iptal edildi: {{ period.batch.cancel_reason }}. Borçlar kaldırıldı, yapılmış ödemeler dairelerin diğer borçlarına sayıldı ya da fazla ödeme olarak kaldı.</div>{% endif %}
 {% include "heating/_facts.html" %}
 {% if difference %}<div class="alert-warning mb-4">Fatura ile dağıtılan arasında {{ difference|absval|tl }} fark var; onaylarken kabul edildi.</div>{% endif %}
 <div class="card overflow-x-auto">
@@ -21,7 +21,7 @@
 {% if period.status == 'approved' and can_manage %}
 <details class="card card-body mt-6 max-w-xl">
   <summary class="cursor-pointer font-medium text-red-700">Yakıt borçlandırmasını iptal et</summary>
-  <p class="mt-2 text-sm text-muted">Ters kayıt atılır. Bu borçlara yapılmış ödemeler avansa döner ve dairenin diğer açık borçlarını kapatır. Fatura gideri etkilenmez. Sonra girdileri düzeltip yeniden onaylayabilirsiniz.</p>
+  <p class="mt-2 text-sm text-muted">Borçlar dairelerden kaldırılır. Yapılmış ödemeler kaybolmaz: dairenin diğer borçlarına sayılır, artanı fazla ödeme olarak kalır. Fatura gideri etkilenmez. Sonra girdileri düzeltip yeniden onaylayabilirsiniz.</p>
   <form method="post" action="{% url 'heating:period_cancel' site.pk period.pk %}" class="mt-4 flex flex-wrap items-end gap-2">{% csrf_token %}
     <div class="grow">{% include "components/field.html" with field=cancel_form.reason %}</div><button class="btn-danger">İptal et</button></form>
 </details>

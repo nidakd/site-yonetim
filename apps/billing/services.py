@@ -153,7 +153,7 @@ def compute_preview(batch: ChargeBatch) -> Preview:
     units = target_units(batch)
     errors: list[str] = []
     if not units:
-        return Preview([], ["Kapsamda borçlandırılacak aktif daire yok."])
+        return Preview([], ["Seçiminizde borçlandırılacak aktif daire yok."])
 
     already: set[int] = set()
     if batch.charge_type.once_per_period:
@@ -202,7 +202,7 @@ def compute_preview(batch: ChargeBatch) -> Preview:
     for u in units:
         row = PreviewRow(unit=u, responsible=responsible.get(u.pk, []), agreement=agreements.get(u.pk))
         if u.pk in already:
-            row.skipped = "Bu dönem bu türden zaten borçlandırılmış"
+            row.skipped = "Bu ay bu türden zaten borçlandırılmış"
         elif u.pk in shares:
             row.base, row.amount = shares[u.pk].base, shares[u.pk].amount
         rows.append(row)
@@ -216,7 +216,7 @@ def approve(batch: ChargeBatch, user) -> ChargeBatch:
         ledger.lock_site(batch.site)
         batch = ChargeBatch.objects.select_for_update().select_related("charge_type", "site").get(pk=batch.pk)
         if batch.status != ChargeBatch.Status.DRAFT:
-            raise BillingError("Yalnızca taslak tahakkuk onaylanabilir.")
+            raise BillingError("Yalnızca taslak borçlandırma onaylanabilir.")
         preview = compute_preview(batch)
         if preview.errors:
             raise BillingError(" ".join(preview.errors))
@@ -277,7 +277,7 @@ def cancel(batch: ChargeBatch, user, reason: str, day: date | None = None) -> Ch
         ledger.lock_site(batch.site)
         batch = ChargeBatch.objects.select_for_update().select_related("site").get(pk=batch.pk)
         if batch.status != ChargeBatch.Status.APPROVED:
-            raise BillingError("Yalnızca onaylı tahakkuk iptal edilebilir.")
+            raise BillingError("Yalnızca onaylı borçlandırma iptal edilebilir.")
         site = batch.site
         receivables = ledger.system_account(site, Account.Role.RECEIVABLES)
         advances = ledger.system_account(site, Account.Role.ADVANCES)

@@ -205,7 +205,7 @@ def debt_pdf(site, report: DebtReport) -> bytes:
     each = 0.62 / (len(columns) + 1)
     story = [
         _text(site.name, "sub"),
-        _text(f"{report.name} kişi bazlı borç raporu", "title"),
+        _text(f"{report.name} kim ne kadar borçlu", "title"),
         Spacer(1, 3),
         _text(
             f"{_day(report.as_of)} itibarıyla, hazırlanma {_day(timezone.localdate())}. "
@@ -221,7 +221,7 @@ def debt_pdf(site, report: DebtReport) -> bytes:
             texts=2,
         ),
     ]
-    return _pdf(story, page, f"{report.name} kişi bazlı borç raporu")
+    return _pdf(story, page, f"{report.name} kim ne kadar borçlu")
 
 
 def debt_workbook(site, report: DebtReport) -> bytes:
@@ -234,7 +234,7 @@ def debt_workbook(site, report: DebtReport) -> bytes:
 
     rows = [
         [site.name],
-        [f"{report.name} kişi bazlı borç raporu"],
+        [f"{report.name} kim ne kadar borçlu"],
         [f"{_day(report.as_of)} itibarıyla. Yalnızca yönetim içindir."],
         [],
         ["Daire", "Ad", *(f"{label} (TL)" for _, label in columns), "Toplam (TL)"],

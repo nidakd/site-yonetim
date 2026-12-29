@@ -1,0 +1,15 @@
+<section class="card" aria-labelledby="yapilacaklar">
+  <h2 class="panel-head panel-title" id="yapilacaklar">Bugün yapılacaklar</h2>
+  {% if todos %}
+  <ul class="divide-y divide-line">
+    {% for t in todos %}
+    <li class="flex items-start gap-3 px-5 py-3.5">
+      <span aria-hidden="true" class="mt-1.5 size-2.5 shrink-0 rounded-full {% if t.urgent %}bg-late{% else %}bg-debt{% endif %}"></span>
+      <div class="min-w-0 flex-1"><p class="font-medium">{% if t.urgent %}<span class="sr-only">Öncelikli: </span>{% endif %}{{ t.title }}</p>
+        <p class="text-sm text-muted">{{ t.detail }}</p>
+        <a class="link mt-1 inline-block text-sm" href="{{ t.url }}">{{ t.action }}</a></div>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}<p class="px-5 py-6 text-sm text-muted">Bugün bekleyen iş yok.</p>{% endif %}
+</section>

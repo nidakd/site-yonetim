@@ -1,10 +1,9 @@
 {% extends "layouts/site.html" %}
 {% load ui %}
 {% block title %}Borç mesajları · {{ site.name }}{% endblock %}
-{% block breadcrumb %}<a class="back-link" href="{% url 'reports:debts' site.pk %}?ay={{ r.month|date:'Y-m' }}">{{ r.name }} kişi bazlı borç</a>{% endblock %}
+{% block breadcrumb %}<a class="back-link" href="{% url 'reports:debts' site.pk %}?ay={{ r.month|date:'Y-m' }}">{{ r.name }} borçları</a>{% endblock %}
 {% block page_title %}Borç mesajları{% endblock %}
 {% block page_subtitle %}Metni kopyalayıp kişiye siz gönderirsiniz; buradan mesaj gitmez. Her metni yalnızca kendi dairesine gönderin.{% endblock %}
-{% block page_actions %}<a class="btn-secondary" href="{% url 'reports:debts' site.pk %}?ay={{ r.month|date:'Y-m' }}">Listeye dön</a>{% endblock %}
 {% block content %}
 <div class="grid items-start gap-6 lg:grid-cols-2">
 {% for m in reminders %}<section class="card card-body" x-data="{ copied: false }">

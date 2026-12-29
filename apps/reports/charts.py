@@ -44,7 +44,7 @@ def aging_chart(aging: Aging) -> Chart:
         for (label, _, _), amount, count in zip(AGING, aging.buckets, aging.counts, strict=True)
     ]
     return bars(
-        "Borç yaşlandırma",
+        "Geciken borçlar",
         items if aging.total else [],
         subtitle="Açık borçlar, son ödeme tarihinden bugüne geçen güne göre",
         head="Gecikme",

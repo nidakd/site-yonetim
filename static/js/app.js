@@ -1,7 +1,10 @@
 // Küçük ortak davranışlar. JS çalışmazsa bütün formlar ve bağlantılar yine çalışır.
 (() => {
   const root = document.documentElement;
+  root.classList.add("js");
   document.addEventListener("DOMContentLoaded", () => {
+    const tab = document.querySelector(".tab[aria-current]");
+    if (tab) tab.parentElement.scrollLeft = tab.offsetLeft - 24;
     document.body.append(Object.assign(document.createElement("div"), { className: "loading-bar" }));
   });
 
@@ -22,6 +25,14 @@
   });
   document.addEventListener("htmx:beforeRequest", () => root.classList.add("is-loading"));
   document.addEventListener("htmx:afterRequest", () => root.classList.remove("is-loading"));
+
+  // Ödeme şekli değişince uygun hesap seçilir (nakit: kasa, diğerleri: banka); elle değiştirilebilir.
+  document.addEventListener("change", (event) => {
+    const accounts = event.target.dataset?.accounts;
+    const target = accounts && event.target.form.elements.account;
+    const fit = target && JSON.parse(accounts)[event.target.value];
+    if (fit?.length && !fit.includes(Number(target.value))) target.value = fit[0];
+  });
 
   // data-open="kimlik": kapalı bölümü açar ve ilk alanına gider.
   document.addEventListener("click", (event) => {

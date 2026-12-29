@@ -1,16 +1,16 @@
 {% extends "layouts/site.html" %}
 {% load ui %}
-{% block title %}Yevmiye · {{ site.name }}{% endblock %}
-{% block page_title %}Yevmiye defteri{% endblock %}
-{% block page_subtitle %}Her işlemin otomatik ürettiği çift taraflı kayıtlar. Değiştirilemez; düzeltme ters kayıtla yapılır.{% endblock %}
-{% block page_actions %}<a class="btn-secondary" href="{% url 'ledger:trial_balance' site.pk %}">Mizan</a>{% endblock %}
+{% block title %}Bütün kayıtlar · {{ site.name }}{% endblock %}
+{% block page_title %}Bütün kayıtlar{% endblock %}
+{% block page_subtitle %}Muhasebedeki adıyla yevmiye defteri. Kayıtlar silinmez; yanlış işlem iptal edilince iptal kaydı eklenir.{% endblock %}
+{% block page_actions %}<a class="btn-secondary" href="{% url 'ledger:trial_balance' site.pk %}">Hesap bakiyeleri</a>{% endblock %}
 {% block content %}
 <div class="space-y-4">
 {% for e in page %}
   <section class="card overflow-x-auto">
     <div class="flex flex-wrap items-baseline justify-between gap-2 border-b border-line px-5 py-2.5 text-sm">
       <span><span class="font-semibold">#{{ e.pk }}</span> · {{ e.date|tr_date }} · {{ e.description }}</span>
-      {% if e.reverses_id %}<span class="badge-gray">#{{ e.reverses_id }} kaydının tersi</span>{% endif %}
+      {% if e.reverses_id %}<span class="badge-gray">#{{ e.reverses_id }} kaydının iptali</span>{% endif %}
     </div>
     <table class="data-table"><tbody>
       {% for ln in e.lines.all %}<tr><td class="w-1/2 {% if ln.credit %}pl-10{% endif %}">{{ ln.account.code }} {{ ln.account.name }}{% if ln.unit %} <span class="text-xs text-muted">· {{ ln.unit.label }}</span>{% endif %}</td>

@@ -193,7 +193,7 @@ def test_pages_new_site_and_active_site(client, admin_a, org_a, world):
     assert "Siteyi kurmaya başlayın" not in page and page.count("<figure") == 4
     assert "Bugün bekleyen iş yok." in page and tl(400000) in page
     home = client.get(reverse("tenancy:dashboard")).content.decode()
-    assert tl(400000) in home and "Toplam alacak" in home
+    assert tl(400000) in home and "Toplanacak borç" in home
 
 
 @pytest.mark.django_db
@@ -219,7 +219,7 @@ def test_figures_of_forbidden_sites_never_appear(client, org_a, world):
     add_member(staff, org_a, Role.FIELD_STAFF)
     panel_client(client, staff, org_a)
     page = client.get(reverse("tenancy:dashboard")).content.decode()
-    assert "Toplam alacak" not in page and "₺" not in page
+    assert "Toplanacak borç" not in page and "₺" not in page
 
 
 @pytest.mark.django_db

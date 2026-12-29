@@ -1,2 +1,2 @@
-{% if can_manage %}<a class="btn-secondary" href="{% url 'heating:period_update' site.pk period.pk %}">Dönemi düzenle</a>
+{% if can_manage %}<a class="btn-secondary" href="{% url 'heating:period_update' site.pk period.pk %}">Fatura bilgisini düzenle</a>
 <form method="post" action="{% url 'heating:period_delete' site.pk period.pk %}" onsubmit="return confirm('Taslak ve girilen değerler silinsin mi?')">{% csrf_token %}<button class="btn-ghost">Taslağı sil</button></form>{% endif %}

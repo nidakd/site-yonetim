@@ -1,3 +1,5 @@
+from datetime import date
+
 from django import template
 
 register = template.Library()
@@ -173,6 +175,58 @@ def site_menu(context):
         # Ayrıntı sayfasında sekme yerine geri bağlantısı çizilir.
         item["at_top"] = request.path in {item["url"], *(t["url"] for t in item["tabs"])}
     return menu
+
+
+# İşlem geçmişinde gösterilen alanlar: anahtar → (etiket, tür). Burada olmayan alanlar (iç kayıt numaraları) yazılmaz.
+AUDIT_FIELDS = {
+    "makbuz": ("Makbuz", ""),
+    "name": ("Ad", ""),
+    "ad": ("Ad", ""),
+    "no": ("Daire", ""),
+    "blok": ("Blok", ""),
+    "ilk": ("İlk no", ""),
+    "son": ("Son no", ""),
+    "donem": ("Ay", "month"),
+    "tutar": ("Tutar", "money"),
+    "toplam": ("Toplam", "money"),
+    "aidat": ("Aidat", "money"),
+    "avans": ("Fazla ödeme", "money"),
+    "fark": ("Fark", "money"),
+    "daire": ("Daire sayısı", ""),
+    "kalem": ("Gider kalemi", ""),
+    "hesap": ("Hesap", ""),
+    "cikan": ("Çıkan hesap", ""),
+    "giren": ("Giren hesap", ""),
+    "tarih": ("Tarih", "date"),
+    "baslangic": ("Başlangıç", "date"),
+    "bitis": ("Bitiş", "date"),
+    "satir": ("Satır", ""),
+    "dosya": ("Dosya", ""),
+    "telefon": ("Telefon", ""),
+    "site": ("Site", ""),
+    "yetki": ("Yetki", ""),
+    "neden": ("Neden", ""),
+}
+
+
+@register.filter
+def audit_text(changes) -> str:
+    """İşlem ayrıntısını okunur metne çevirir: {"tutar": 173000} → "Tutar: 1.730,00 ₺"."""
+    parts = []
+    for key, value in (changes or {}).items():
+        label, kind = AUDIT_FIELDS.get(key, (None, ""))
+        if label is None or value in (None, "", 0) or isinstance(value, (dict, list)):
+            continue
+        try:
+            if kind == "money":
+                value = tl(value)
+            elif kind:
+                day = date.fromisoformat(str(value))
+                value = period(day) if kind == "month" else tr_date(day)
+        except (TypeError, ValueError):
+            pass  # eski ya da beklenmedik değer olduğu gibi gösterilir
+        parts.append(f"{label}: {value}")
+    return " · ".join(parts)
 
 
 @register.simple_tag

@@ -1,25 +1,25 @@
 {% extends "layouts/site.html" %}
 {% load ui %}
-{% block title %}{% if payment.is_opening %}Açılış avansı{% else %}Makbuz {{ payment.receipt_no }}{% endif %}{% endblock %}
-{% block page_title %}{% if payment.is_opening %}Açılış avansı{% else %}Makbuz {{ payment.receipt_no }}{% endif %}{% if payment.status == 'cancelled' %} <span class="badge-gray align-middle">İptal</span>{% endif %}{% endblock %}
+{% block title %}{% if payment.is_opening %}Önceki dönemden fazla ödeme{% else %}Makbuz {{ payment.receipt_no }}{% endif %}{% endblock %}
+{% block page_title %}{% if payment.is_opening %}Önceki dönemden fazla ödeme{% else %}Makbuz {{ payment.receipt_no }}{% endif %}{% if payment.status == 'cancelled' %} <span class="badge-gray align-middle">İptal</span>{% endif %}{% endblock %}
 {% block page_subtitle %}{{ payment.unit.label }} · {{ payment.date|tr_date }} · {{ payment.get_channel_display }} · {{ payment.account.name }}{% endblock %}
 {% block page_actions %}{% if not payment.is_opening %}<a class="btn-secondary" href="{% url 'payments:receipt' site.pk payment.pk %}" target="_blank">Makbuzu yazdır</a>{% endif %}
 <a class="btn-ghost" href="{% url 'property:unit_detail' site.pk payment.unit_id %}">Daireye git</a>{% endblock %}
 {% block content %}
 <div class="grid gap-4 sm:grid-cols-3">
   <div class="card card-body"><p class="stat-label">Tutar</p><p class="stat-value">{{ payment.amount|tl }}</p></div>
-  <div class="card card-body"><p class="stat-label">Ödeyen</p><p class="mt-1 font-semibold">{{ payment.payer_name|default:"—" }}</p>{% if payment.reference %}<p class="text-xs text-muted">Ref: {{ payment.reference }}</p>{% endif %}</div>
-  <div class="card card-body"><p class="stat-label">Avansa kalan</p><p class="stat-value">{{ unallocated|tl }}</p></div>
+  <div class="card card-body"><p class="stat-label">Ödeyen</p><p class="mt-1 font-semibold">{{ payment.payer_name|default:"—" }}</p>{% if payment.reference %}<p class="text-xs text-muted">Dekont no: {{ payment.reference }}</p>{% endif %}</div>
+  <div class="card card-body"><p class="stat-label">Fazla ödeme olarak kalan</p><p class="stat-value">{{ unallocated|tl }}</p></div>
 </div>
 <section class="card mt-6 overflow-x-auto">
   <h2 class="border-b border-line px-5 py-3 font-semibold">Kapattığı borçlar</h2>
   <table class="data-table">
-    <thead><tr><th>Borç</th><th>Son ödeme</th><th>Nasıl</th><th class="num">Tutar</th></tr></thead>
+    <thead><tr><th>Borç</th><th class="max-sm:hidden">Son ödeme</th><th class="max-sm:hidden">Nasıl</th><th class="num">Tutar</th></tr></thead>
     <tbody>
     {% for a in allocations %}
-      <tr class="{% if not a.is_active %}text-muted line-through{% endif %}"><td>{{ a.charge.description }}</td><td>{{ a.charge.due_date|tr_date }}</td>
-        <td class="text-xs">{% if a.from_advance %}Sonradan avanstan mahsup{% else %}Ödeme anında{% endif %}{% if not a.is_active %} · geri alındı{% endif %}</td><td class="num">{{ a.amount|tl }}</td></tr>
-    {% empty %}<tr><td colspan="4" class="py-6 text-center text-muted">Borçla eşleşmedi; tamamı avans.</td></tr>{% endfor %}
+      <tr class="{% if not a.is_active %}text-muted line-through{% endif %}"><td>{{ a.charge.description }}</td><td class="max-sm:hidden">{{ a.charge.due_date|tr_date }}</td>
+        <td class="text-xs max-sm:hidden">{% if a.from_advance %}Sonradan, fazla ödemeden{% else %}Ödeme anında{% endif %}{% if not a.is_active %} · geri alındı{% endif %}</td><td class="num">{{ a.amount|tl }}</td></tr>
+    {% empty %}<tr><td colspan="4" class="py-6 text-center text-muted">Açık borç yoktu; tamamı fazla ödeme olarak duruyor.</td></tr>{% endfor %}
     </tbody>
   </table>
 </section>
@@ -40,7 +40,7 @@
 {% endif %}
 <details class="card card-body mt-6 max-w-xl">
   <summary class="cursor-pointer font-medium text-red-700">Tahsilatı iptal et</summary>
-  <p class="mt-2 text-sm text-muted">Geri dönen EFT, yanlış daireye giriş gibi durumlar için. Eşleşmeler geri alınır, borçlar yeniden açılır, kasa/banka bakiyesi düşer. Makbuz numarası "iptal" olarak kalır.</p>
+  <p class="mt-2 text-sm text-muted">Geri dönen EFT, yanlış daireye giriş gibi durumlar için. Kapattığı borçlar yeniden açılır, kasa ya da banka bakiyesi düşer. Makbuz numarası "iptal" olarak kalır.</p>
   <form method="post" action="{% url 'payments:payment_cancel' site.pk payment.pk %}" class="mt-4 flex flex-wrap items-end gap-2">{% csrf_token %}
     <div class="grow">{% include "components/field.html" with field=cancel_form.reason %}</div><button class="btn-danger">İptal et</button></form>
 </details>

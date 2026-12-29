@@ -13,7 +13,7 @@
         <p class="text-xs text-muted">{{ c.ru.unit.site.name }} · {{ c.ru.relations|join:", " }}</p></div>
     </div>
     {% if c.balance > 0 %}<p class="stat-label mt-3">Kalan borç</p><p class="stat-value">{{ c.balance|tl }}</p>
-    {% elif c.balance < 0 %}<p class="stat-label mt-3">Avans (fazla ödeme)</p><p class="stat-value text-green-700">{{ c.balance|absval|tl }}</p>
+    {% elif c.balance < 0 %}<p class="stat-label mt-3">Fazla ödemeniz</p><p class="stat-value text-green-700">{{ c.balance|absval|tl }}</p>
     {% else %}<p class="stat-label mt-3">Borç</p><p class="stat-value text-green-700">Borcunuz yok</p>{% endif %}
     <p class="mt-2 text-xs text-muted">Son ödeme: {% if c.last_payment %}{{ c.last_payment.date|tr_date }} · {{ c.last_payment.amount|tl }}{% else %}—{% endif %}</p>
   </a>

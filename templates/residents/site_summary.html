@@ -10,7 +10,7 @@
   {% if overview.collection %}
   <div class="card card-body"><p class="stat-label">{{ overview.month|period }} tahsilat oranı</p>
     <p class="stat-value">{% if overview.collection.rate is not None %}%{{ overview.collection.rate }}{% else %}—{% endif %}</p>
-    <p class="text-xs text-muted">Bu ay tahakkuk edilen {{ overview.collection.accrued|tl }}, ödenen {{ overview.collection.paid|tl }}</p></div>
+    <p class="text-xs text-muted">Bu ay yazılan borç {{ overview.collection.accrued|tl }}, ödenen {{ overview.collection.paid|tl }}</p></div>
   {% endif %}
   {% if overview.cash_total is not None %}
   <div class="card card-body"><p class="stat-label">Kasa ve banka toplamı</p><p class="stat-value">{{ overview.cash_total|tl }}</p></div>
