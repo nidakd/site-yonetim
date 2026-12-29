@@ -5,6 +5,8 @@
   document.addEventListener("DOMContentLoaded", () => {
     const tab = document.querySelector(".tab[aria-current]");
     if (tab) tab.parentElement.scrollLeft = tab.offsetLeft - 24;
+    // Yana kayan tablolar klavyeyle de kaydırılabilsin.
+    for (const box of document.querySelectorAll(".overflow-x-auto")) if (box.scrollWidth > box.clientWidth) box.tabIndex = 0;
     document.body.append(Object.assign(document.createElement("div"), { className: "loading-bar" }));
   });
 
