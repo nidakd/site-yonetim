@@ -21,6 +21,6 @@ def portal_settings(request, site):
         with transaction.atomic():
             obj = form.save()
             record("portal.updated", obj, changes(before, snapshot(obj, FIELDS)), site_id=site.pk)
-        messages.success(request, "Sakin portalı ayarları kaydedildi.")
+        messages.success(request, "Sakin ekranı ayarları kaydedildi.")
         return redirect("residents_panel:portal_settings", site_id=site.pk)
     return render(request, "residents/portal_settings.html", {"site": site, "form": form})

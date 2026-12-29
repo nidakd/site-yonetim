@@ -1,7 +1,7 @@
 {% extends "layouts/site.html" %}
 {% load ui %}
 {% block title %}{{ r.title }} · {{ site.name }}{% endblock %}
-{% block crumb_extra %} <span class="text-sm text-muted">/</span> <a class="text-sm text-muted hover:underline" href="{% url 'reports:index' site.pk %}">Raporlar</a>{% endblock %}
+{% block breadcrumb %}<a class="back-link" href="{% url 'reports:index' site.pk %}">Raporlar</a>{% endblock %}
 {% block page_title %}{{ r.title }}{% endblock %}
 {% block page_subtitle %}{{ r.as_of|tr_date }} itibarıyla. Kişi adı ve daire numarası içermez.{% endblock %}
 {% block page_actions %}<a class="btn-primary" href="{% url 'reports:yearly_pdf' site.pk %}?yil={{ r.year|stringformat:"d" }}">PDF indir</a>
@@ -15,20 +15,20 @@
   <div class="p-5"><dt class="stat-label">Tahsilat oranı</dt><dd class="stat-value">{% if r.rate.percent is None %}—{% else %}%{{ r.rate.percent }}{% endif %}</dd><dd class="mt-1 text-xs text-muted">Vadesi gelen {{ r.rate.due|tl }}, ödenen {{ r.rate.paid|tl }}</dd></div>
   <div class="p-5"><dt class="stat-label">{% if r.totals.net < 0 %}Gider fazlası{% else %}Gelir fazlası{% endif %}</dt><dd class="stat-value">{{ r.totals.net|absval|tl }}</dd><dd class="mt-1 text-xs text-muted">Gelir {{ r.totals.income|tl }}, gider {{ r.totals.expense|tl }}</dd></div>
   <div class="p-5"><dt class="stat-label">Kasa ve banka</dt><dd class="stat-value">{{ r.cash_total.closing|tl }}</dd><dd class="mt-1 text-xs text-muted">Yıl başında {{ r.cash_total.opening|tl }}</dd></div>
-  <div class="p-5"><dt class="stat-label">{{ r.carried_title }}</dt><dd class="stat-value">{{ r.balances.receivable|tl }}</dd><dd class="mt-1 text-xs text-muted">{{ r.balances.debtors }} borçlu daire{% if r.balances.advance %}, avans {{ r.balances.advance|tl }}{% endif %}</dd></div>
+  <div class="p-5"><dt class="stat-label">{{ r.carried_title }}</dt><dd class="stat-value">{{ r.balances.receivable|tl }}</dd><dd class="mt-1 text-xs text-muted">{{ r.balances.debtors }} borçlu daire{% if r.balances.advance %}, fazla ödeme {{ r.balances.advance|tl }}{% endif %}</dd></div>
 </dl>
 <div class="mt-6">{% include "components/chart.html" %}</div>
 <section class="card mt-6 overflow-x-auto">
   <h2 class="px-5 py-3 font-semibold">Aylar</h2>
   <table class="data-table"><thead><tr><th>Ay</th><th class="num">Gelir</th><th class="num">Gider</th><th class="num">Fark</th><th class="num">Gelen ödeme</th></tr></thead>
     <tbody>{% for m in r.flow %}<tr><td class="whitespace-nowrap"><a class="text-brand-700 hover:underline" href="{% url 'reports:monthly' site.pk %}?ay={{ m.month|date:'Y-m' }}">{{ m.month|period }}</a></td><td class="num">{{ m.income|tl }}</td><td class="num">{{ m.expense|tl }}</td><td class="num">{{ m.net|tl }}</td><td class="num">{{ m.received|tl }}</td></tr>{% endfor %}</tbody>
-    <tfoot><tr class="font-semibold"><td class="border-t border-line px-4 py-3">Toplam</td><td class="num border-t border-line px-4 py-3">{{ r.totals.income|tl }}</td><td class="num border-t border-line px-4 py-3">{{ r.totals.expense|tl }}</td><td class="num border-t border-line px-4 py-3">{{ r.totals.net|tl }}</td><td class="num border-t border-line px-4 py-3">{{ r.totals.received|tl }}</td></tr></tfoot></table>
+    <tfoot><tr class="font-semibold"><td>Toplam</td><td class="num">{{ r.totals.income|tl }}</td><td class="num">{{ r.totals.expense|tl }}</td><td class="num">{{ r.totals.net|tl }}</td><td class="num">{{ r.totals.received|tl }}</td></tr></tfoot></table>
 </section>
 <section class="card mt-6 overflow-x-auto">
   <h2 class="px-5 py-3 font-semibold">Kasa ve banka</h2>
   <table class="data-table"><thead><tr><th>Hesap</th><th class="num">Açılış</th><th class="num">Giren</th><th class="num">Çıkan</th><th class="num">Kapanış</th></tr></thead>
     <tbody>{% for c in r.cash %}<tr><td>{{ c.name }}</td><td class="num">{{ c.opening|tl }}</td><td class="num">{{ c.into|tl }}</td><td class="num">{{ c.out|tl }}</td><td class="num font-semibold">{{ c.closing|tl }}</td></tr>{% endfor %}</tbody>
-    <tfoot><tr class="font-semibold"><td class="border-t border-line px-4 py-3">Toplam</td><td class="num border-t border-line px-4 py-3">{{ r.cash_total.opening|tl }}</td><td class="num border-t border-line px-4 py-3">{{ r.cash_total.into|tl }}</td><td class="num border-t border-line px-4 py-3">{{ r.cash_total.out|tl }}</td><td class="num border-t border-line px-4 py-3">{{ r.cash_total.closing|tl }}</td></tr></tfoot></table>
+    <tfoot><tr class="font-semibold"><td>Toplam</td><td class="num">{{ r.cash_total.opening|tl }}</td><td class="num">{{ r.cash_total.into|tl }}</td><td class="num">{{ r.cash_total.out|tl }}</td><td class="num">{{ r.cash_total.closing|tl }}</td></tr></tfoot></table>
 </section>
 <div class="mt-6 grid items-start gap-6 xl:grid-cols-2">
   {% include "reports/_accounts.html" with title="Gelir" rows=r.income total=r.totals.income %}

@@ -283,7 +283,7 @@ def guess_unit(text: str, amount: int, units: Sequence[UnitInfo], known: Iterabl
     unit = common.pop()
     total = sum(by_id[unit].open_amounts)
     if amount > total:
-        over = "açık borcu yok, tamamı avans olur" if not total else "borcundan fazla, artanı avans olur"
+        over = "açık borcu yok, tamamı fazla ödeme olur" if not total else "borcundan fazla, artanı fazla ödeme olur"
         return Guess(unit, False, f"{names} uyuyor; {over}", frozenset([unit]))
     exact = " ve tutar" if fits(amount, by_id[unit].open_amounts) else ""
     return Guess(unit, True, f"{names}{exact} uyuyor", frozenset([unit]))

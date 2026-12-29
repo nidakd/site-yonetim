@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% load static ui %}
+{% block meta %}<meta name="description" content="{% block description %}{% endblock %}">
+  <link rel="canonical" href="{{ canonical }}">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Zilhane">
+  <meta property="og:locale" content="tr_TR">
+  <meta property="og:title" content="{% block og_title %}Zilhane{% endblock %}">
+  <meta property="og:url" content="{{ canonical }}">
+  <meta property="og:image" content="{{ share_image }}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Zilhane: ödeyen dairelerinin ışığı yanan bir apartman">
+  <meta name="twitter:card" content="summary_large_image">{% endblock %}
+{% block scripts %}<link rel="preload" href="{% static 'fonts/hanken-grotesk-latin-wght-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{% static_v 'css/site.css' %}">
+  <script>document.documentElement.classList.add("js")</script>
+  <script src="{% static_v 'js/site.js' %}" defer></script>{% endblock %}
+{% block body %}
+{% url 'home' as home_url %}{% url 'website:features' as features_url %}{% url 'website:packages' as packages_url %}{% url 'website:faq' as faq_url %}{% url 'website:contact' as contact_url %}
+<div class="site">
+<a class="skip-link" href="#icerik">İçeriğe geç</a>
+<header class="site-head">
+  <div class="wrap">
+    <a href="{{ home_url }}" class="site-logo">{% include "components/logo.html" with cls="size-10" %}Zilhane</a>
+    <nav class="ml-6 flex gap-1 max-lg:hidden" aria-label="Sayfalar">{% include "website/_nav.html" %}</nav>
+    <div class="ml-auto flex items-center gap-1">
+      <a class="site-link max-lg:hidden" href="{% url 'accounts:login' %}">Giriş yap</a>
+      {% if signup_open %}<a class="cta small" href="{% url 'signup' %}">Ücretsiz dene</a>{% else %}<a class="cta small" href="{{ contact_url }}">İletişime geç</a>{% endif %}
+      <details class="site-menu lg:hidden">
+        <summary class="btn-ghost min-h-11 px-3" aria-label="Menü">{% include "components/icon.html" with name="menu" cls="size-6" %}</summary>
+        <nav class="absolute inset-x-0 top-full z-20 grid gap-1 border-b border-line bg-canvas px-5 pb-5 pt-2" aria-label="Sayfalar">{% include "website/_nav.html" %}<a class="site-link" href="{% url 'accounts:login' %}">Giriş yap</a></nav>
+      </details>
+    </div>
+  </div>
+</header>
+<main id="icerik">{% block content %}{% endblock %}</main>
+<footer class="site-foot">
+  <div class="wrap grid gap-8 py-14 sm:grid-cols-[1.5fr_1fr_1fr]">
+    <div><p class="flex items-center gap-2 text-xl font-bold text-white">{% include "components/logo.html" with cls="size-7" %}Zilhane</p>
+      <p class="mt-2 max-w-xs ">Site ve apartman yönetimi. Görüntülerdeki kişi, site ve tutarlar uydurmadır.</p></div>
+    <nav aria-label="Tanıtım"><ul class="">
+      <li><a class="" href="{{ features_url }}">Özellikler</a></li>
+      <li><a class="" href="{{ packages_url }}">Fiyatlar</a></li>
+      <li><a class="" href="{{ faq_url }}">Sık sorulan sorular</a></li>
+      <li><a class="" href="{{ contact_url }}">İletişim</a></li></ul></nav>
+    <nav aria-label="Hesap"><ul class="">
+      <li><a class="" href="{% url 'accounts:login' %}">Yönetici girişi</a></li>
+      {% if resident_login %}<li><a class="" href="{% url 'residents:login' %}">Sakin girişi</a></li>{% endif %}
+      {% if signup_open %}<li><a class="" href="{% url 'signup' %}">Yeni yönetim oluştur</a></li>{% endif %}
+      <li><a class="" href="{% url 'download' %}">Bilgisayar uygulaması</a></li></ul></nav>
+  </div>
+</footer>
+</div>
+{% endblock %}

@@ -21,7 +21,7 @@
       <thead><tr><th>Karşılığı</th><th class="num">Tutar</th></tr></thead>
       <tbody>
         {% for a in allocations %}<tr><td>{{ a.charge.description }}</td><td class="num">{{ a.amount|tl }}</td></tr>{% endfor %}
-        {% if advance %}<tr><td>Avans (sonraki borçlara mahsup edilecek)</td><td class="num">{{ advance|tl }}</td></tr>{% endif %}
+        {% if advance %}<tr><td>Fazla ödeme (sonraki borçlardan düşülecek)</td><td class="num">{{ advance|tl }}</td></tr>{% endif %}
       </tbody>
     </table>
     <footer class="mt-10 flex justify-between text-sm"><span class="text-muted">Bu makbuz sistem tarafından üretilmiştir.</span><span class="border-t border-ink pt-1">Site yönetimi</span></footer>

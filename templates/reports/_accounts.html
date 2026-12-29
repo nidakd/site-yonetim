@@ -3,6 +3,6 @@
   <h2 class="px-5 py-3 font-semibold">{{ title }}</h2>
   <table class="data-table"><thead><tr><th>Hesap</th><th class="num">Tutar</th></tr></thead>
     <tbody>{% for r in rows %}<tr><td><a class="hover:underline" href="{% url 'ledger:account_detail' site.pk r.account_id %}">{{ r.name }}</a></td><td class="num">{{ r.amount|tl }}</td></tr>{% empty %}<tr><td colspan="2" class="py-6 text-center text-muted">Kayıt yok.</td></tr>{% endfor %}</tbody>
-    <tfoot><tr class="font-semibold"><td class="border-t border-line px-4 py-3">Toplam</td><td class="num border-t border-line px-4 py-3">{{ total|tl }}</td></tr></tfoot>
+    <tfoot><tr class="font-semibold"><td>Toplam</td><td class="num">{{ total|tl }}</td></tr></tfoot>
   </table>
 </section>

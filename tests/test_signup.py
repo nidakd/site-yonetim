@@ -153,3 +153,12 @@ def test_closed_signup(client, settings):
     assert START not in client.get(LOGIN).content.decode()
     for url in (START, CODE, DETAILS):
         assert client.post(url, FORM).status_code == 403
+
+
+@pytest.mark.django_db
+def test_single_building_name_is_not_asked_twice(client, admin_a, org_a):
+    panel_client(client, admin_a, org_a)
+    Organization.objects.filter(pk=org_a.pk).update(kind=Organization.Kind.SINGLE_SITE)
+    assert 'value="Kuruluş A"' in client.get(reverse("tenancy:site_create")).content.decode()
+    Organization.objects.filter(pk=org_a.pk).update(kind=Organization.Kind.MANAGEMENT_COMPANY)
+    assert 'value="Kuruluş A"' not in client.get(reverse("tenancy:site_create")).content.decode()

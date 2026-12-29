@@ -116,7 +116,9 @@ def period_create(request, site):
     if period := _save_form(request, form):
         messages.success(request, "Yakıt taslağı açıldı. Şimdi daireleri doldurup önizleyin.")
         return redirect("heating:period_detail", site_id=site.pk, period_id=period.pk)
-    return render(request, "heating/period_form.html", {"site": site, "form": form, "title": "Yeni yakıt dönemi"})
+    return render(
+        request, "heating/period_form.html", {"site": site, "form": form, "title": "Yakıt faturasını paylaştır"}
+    )
 
 
 @site_view("billing.manage")
@@ -127,7 +129,7 @@ def period_update(request, site, period_id: int):
         return redirect("heating:period_detail", site_id=site.pk, period_id=period.pk)
     form = _bound_period(request, site, instance=period)
     if saved := _save_form(request, form):
-        messages.success(request, "Dönem güncellendi.")
+        messages.success(request, "Fatura bilgisi güncellendi.")
         return redirect("heating:period_detail", site_id=site.pk, period_id=saved.pk)
     return render(
         request,
@@ -288,7 +290,7 @@ def period_cancel(request, site, period_id: int):
         except services.HeatingError as exc:
             messages.error(request, str(exc))
         else:
-            messages.success(request, "Yakıt borçlandırması iptal edildi; ters kayıt atıldı, ödemeler avansa döndü.")
+            messages.success(request, "Yakıt borçlandırması iptal edildi. Ödemeler diğer borçlara sayıldı.")
     return redirect("heating:period_detail", site_id=site.pk, period_id=period.pk)
 
 

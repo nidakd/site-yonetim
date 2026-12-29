@@ -15,6 +15,7 @@ class AgreementForm(forms.ModelForm):
         model = DuesAgreement
         fields = ["kind", "amount", "discount_percent", "valid_from", "valid_to", "decision_ref", "note"]
         widgets = {"valid_from": DateInput(), "valid_to": DateInput()}
+        labels = {"discount_percent": "İndirim (%)", "decision_ref": "Karar no"}
         help_texts = {"decision_ref": "Ör. 12.03.2026 tarihli genel kurul kararı, madde 4"}
 
     def __init__(self, *args, unit, **kwargs):
@@ -52,14 +53,14 @@ class AgreementForm(forms.ModelForm):
 
 
 class BatchForm(forms.ModelForm):
-    SCOPES = [("site", "Tüm site"), ("block", "Bir blok"), ("unit", "Tek daire")]
+    SCOPES = [("site", "Bütün daireler"), ("block", "Bir blok"), ("unit", "Tek daire")]
 
     charge_type = forms.ModelChoiceField(ChargeType.unscoped.none(), label="Borç türü")
     block = forms.ModelChoiceField(Block.unscoped.none(), label="Blok", required=False)
     unit = forms.ModelChoiceField(Unit.unscoped.none(), label="Daire", required=False)
-    period = MonthField(label="Dönem")
+    period = MonthField(label="Hangi ay")
     amount = MoneyField(label="Tutar", required=False)
-    scope = forms.ChoiceField(label="Kapsam", choices=SCOPES, initial="site")
+    scope = forms.ChoiceField(label="Kime", choices=SCOPES, initial="site")
 
     class Meta:
         model = ChargeBatch
@@ -75,7 +76,8 @@ class BatchForm(forms.ModelForm):
             "decision_ref",
         ]
         widgets = {"due_date": DateInput()}
-        help_texts = {"description": "Sakinin ekstresinde görünür. Boş bırakırsanız tür ve dönemden oluşturulur."}
+        labels = {"method": "Nasıl paylaşılsın", "due_date": "Son ödeme günü", "decision_ref": "Karar no"}
+        help_texts = {"description": "Sakinin hesap dökümünde görünür. Boş bırakırsanız tür ve aydan oluşturulur."}
 
     def __init__(self, *args, site, **kwargs):
         super().__init__(*args, **kwargs)
@@ -111,7 +113,7 @@ class BatchForm(forms.ModelForm):
             data["unit"] = None
         period, due = data.get("period"), data.get("due_date")
         if period and due and due < period:
-            self.add_error("due_date", "Son ödeme tarihi dönemden önce olamaz.")
+            self.add_error("due_date", "Son ödeme günü borcun ayından önce olamaz.")
         if not data.get("description") and data.get("charge_type") and period:
             from apps.core.templatetags.ui import period as period_label
 

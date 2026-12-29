@@ -2,20 +2,23 @@
 
 from __future__ import annotations
 
+from calendar import monthrange
 from dataclasses import dataclass, field
 from datetime import date
 from fractions import Fraction
 
 from django.db import transaction
-from django.db.models import Q, Sum
+from django.db.models import BigIntegerField, F, Q, Sum, Value
+from django.db.models.functions import Cast, Coalesce
 from django.utils import timezone
 
 from apps.audit.services import record
 from apps.ledger import services as ledger
 from apps.ledger.models import Account
 from apps.people.models import Occupancy, active_on
-from apps.property.models import Unit
+from apps.property.models import Unit, UnitType
 from apps.tenancy.models import Site
+from domain.calendar import add_months
 from domain.distribution import Agreement, AgreementKind, DistributionError, distribute_total, per_unit
 
 from .models import Charge, ChargeBatch, ChargeType, DuesAgreement
@@ -150,7 +153,7 @@ def compute_preview(batch: ChargeBatch) -> Preview:
     units = target_units(batch)
     errors: list[str] = []
     if not units:
-        return Preview([], ["Kapsamda borçlandırılacak aktif daire yok."])
+        return Preview([], ["Seçiminizde borçlandırılacak aktif daire yok."])
 
     already: set[int] = set()
     if batch.charge_type.once_per_period:
@@ -199,7 +202,7 @@ def compute_preview(batch: ChargeBatch) -> Preview:
     for u in units:
         row = PreviewRow(unit=u, responsible=responsible.get(u.pk, []), agreement=agreements.get(u.pk))
         if u.pk in already:
-            row.skipped = "Bu dönem bu türden zaten borçlandırılmış"
+            row.skipped = "Bu ay bu türden zaten borçlandırılmış"
         elif u.pk in shares:
             row.base, row.amount = shares[u.pk].base, shares[u.pk].amount
         rows.append(row)
@@ -213,7 +216,7 @@ def approve(batch: ChargeBatch, user) -> ChargeBatch:
         ledger.lock_site(batch.site)
         batch = ChargeBatch.objects.select_for_update().select_related("charge_type", "site").get(pk=batch.pk)
         if batch.status != ChargeBatch.Status.DRAFT:
-            raise BillingError("Yalnızca taslak tahakkuk onaylanabilir.")
+            raise BillingError("Yalnızca taslak borçlandırma onaylanabilir.")
         preview = compute_preview(batch)
         if preview.errors:
             raise BillingError(" ".join(preview.errors))
@@ -274,7 +277,7 @@ def cancel(batch: ChargeBatch, user, reason: str, day: date | None = None) -> Ch
         ledger.lock_site(batch.site)
         batch = ChargeBatch.objects.select_for_update().select_related("site").get(pk=batch.pk)
         if batch.status != ChargeBatch.Status.APPROVED:
-            raise BillingError("Yalnızca onaylı tahakkuk iptal edilebilir.")
+            raise BillingError("Yalnızca onaylı borçlandırma iptal edilebilir.")
         site = batch.site
         receivables = ledger.system_account(site, Account.Role.RECEIVABLES)
         advances = ledger.system_account(site, Account.Role.ADVANCES)
@@ -328,11 +331,42 @@ def open_charges(unit=None, *, site=None):
         qs = qs.filter(unit=unit)
     if site is not None:
         qs = qs.filter(site=site)
-    qs = qs.annotate(paid=Sum("allocations__amount", filter=Q(allocations__is_active=True)))
-    rows = []
-    for c in qs.select_related("charge_type", "unit", "unit__block"):
-        c.paid = c.paid or 0
+    # Ödenmiş borçlar veritabanında elenir; geçmiş büyüdükçe liste yavaşlamaz.
+    paid = Coalesce(Sum("allocations__amount", filter=Q(allocations__is_active=True)), Value(0))
+    qs = qs.annotate(paid=Cast(paid, BigIntegerField())).filter(amount__gt=F("paid"))
+    rows = list(qs.select_related("charge_type", "unit", "unit__block"))
+    for c in rows:
         c.remaining = c.amount - c.paid
-        if c.remaining > 0:
-            rows.append(c)
     return rows
+
+
+def suggested_dues(site, today: date) -> dict:
+    """Aidat formunun başlangıç değerleri: son aidat nasıl yazıldıysa sıradaki ay da öyle önerilir.
+
+    Yalnızca öneridir; kullanıcı önizleyip onaylamadan borç yazılmaz."""
+    month = today.replace(day=1)
+    out = {"period": month, "due_date": month.replace(day=10), "method": ChargeBatch.Method.PER_UNIT}
+    last = (
+        ChargeBatch.objects.filter(
+            site=site,
+            status=ChargeBatch.Status.APPROVED,
+            charge_type__apply_agreements=True,
+            block=None,
+            unit=None,
+        )
+        .exclude(method__in=ChargeBatch.INTERNAL_METHODS)
+        .order_by("-period", "-id")
+        .first()
+    )
+    if last is None:
+        types = UnitType.objects.filter(site=site, units__is_archived=False).distinct()
+        if types and all(t.default_amount for t in types):
+            out["method"] = ChargeBatch.Method.UNIT_TYPE
+        return out
+    if last.period >= month:  # bu ayın aidatı yazılmış
+        out["period"] = month = add_months(last.period.replace(day=1), 1)
+    gap = (last.due_date.year - last.period.year) * 12 + last.due_date.month - last.period.month
+    due_month = add_months(month, gap)
+    out["due_date"] = due_month.replace(day=min(last.due_date.day, monthrange(due_month.year, due_month.month)[1]))
+    out |= {"method": last.method, "amount": last.amount, "charge_type": last.charge_type}
+    return out

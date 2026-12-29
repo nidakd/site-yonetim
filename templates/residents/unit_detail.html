@@ -1,19 +1,19 @@
 {% extends "layouts/resident.html" %}
 {% load ui %}
 {% block title %}{{ unit.label }}{% endblock %}
-{% block crumb %}<a class="text-sm text-muted hover:underline" href="{% url 'residents:home' %}">← Dairelerim</a>{% endblock %}
+{% block crumb %}<a class="back-link" href="{% url 'residents:home' %}">Dairelerim</a>{% endblock %}
 {% block page_title %}{{ unit.label }}{% endblock %}
 {% block page_subtitle %}{{ unit.site.name }} · {{ ru.relations|join:", " }} · {{ ru.visible_from|tr_date }} tarihinden beri{% endblock %}
 {% block content %}
 <section class="board flex items-center gap-4" aria-label="Borç durumu">
   <span aria-hidden="true" class="bell size-16 shrink-0 text-2xl {% if balance > 0 %}bell-debt{% endif %}">{{ unit.number }}</span>
-  <div><p class="text-sm">{% if balance < 0 %}Avans{% elif balance > 0 %}Kalan borç{% else %}Borcunuz yok{% endif %}</p>
-    <p class="text-2xl font-bold tabular-nums">{{ balance|absval|tl }}</p>
-    {% if charges %}<p class="text-sm">{{ charges|length }} açık borç kalemi</p>{% endif %}</div>
+  <div><p class="text-sm">{% if balance < 0 %}Fazla ödemeniz{% elif balance > 0 %}Kalan borç{% else %}Borcunuz yok{% endif %}</p>
+    <p class="text-3xl font-semibold tracking-tight tabular-nums">{{ balance|absval|tl }}</p>
+    {% if charges %}<p class="text-sm">{{ charges|length }} ödenmemiş borç{% if earlier %} ve önceki dönemden kalan{% endif %}</p>{% elif earlier %}<p class="text-sm">Önceki dönemden kalan borç</p>{% endif %}</div>
 </section>
 
 <section class="card mt-5">
-  <h2 class="border-b border-line px-4 py-3 font-semibold">Açık borçlar</h2>
+  <h2 class="border-b border-line px-4 py-3 font-semibold">Ödenmemiş borçlar</h2>
   <ul class="divide-y divide-line">
   {% for c in charges %}
     <li class="px-4 py-3">
@@ -21,24 +21,23 @@
       <p class="text-xs text-muted">Son ödeme {{ c.due_date|tr_date }} · tutar {{ c.amount|tl }}{% if c.paid %} · ödenen {{ c.paid|tl }}{% endif %}</p>
       {% if c.paid %}<div class="mt-2 h-1.5 rounded-full bg-line" role="progressbar" aria-valuenow="{{ c.percent }}" aria-valuemin="0" aria-valuemax="100" aria-label="Ödenen oran"><div class="h-1.5 rounded-full bg-brand-600" style="width: {{ c.percent }}%"></div></div>{% endif %}
     </li>
-  {% empty %}<li class="px-4 py-6 text-center text-sm text-muted">Açık borç yok.</li>{% endfor %}
+  {% empty %}{% if not earlier %}<li class="px-4 py-6 text-center text-sm text-muted">Ödenmemiş borcunuz yok.</li>{% endif %}{% endfor %}
+  {% if earlier %}
+    <li><details class="group">
+      <summary class="cursor-pointer list-none px-4 py-3 [&::-webkit-details-marker]:hidden">
+        <span class="flex items-baseline justify-between gap-3"><span class="font-medium">Önceki dönemden kalan</span><span class="num font-semibold">{{ earlier_total|tl }}</span></span>
+        <span class="mt-0.5 flex items-center justify-between gap-3 text-xs text-muted"><span>{{ ru.visible_from|tr_date }} öncesine ait {{ earlier|length }} borç</span>
+          <span class="shrink-0 text-brand-700"><span class="group-open:hidden">Ayrıntıyı göster</span><span class="hidden group-open:inline">Ayrıntıyı gizle</span></span></span>
+      </summary>
+      <ul class="divide-y divide-line rounded-b-xl border-t border-line bg-canvas">
+      {% for c in earlier %}<li class="px-4 py-2.5 text-sm"><div class="flex items-baseline justify-between gap-3"><span>{{ c.description }}</span><span class="num">{{ c.remaining|tl }}</span></div>
+        <p class="text-xs text-muted">Son ödeme {{ c.due_date|tr_date }}</p></li>{% endfor %}
+      </ul>
+    </details></li>
+  {% endif %}
   </ul>
 </section>
 
-{% if fuel %}
-<section class="card mt-5">
-  <div class="flex items-baseline justify-between gap-3 border-b border-line px-4 py-3"><h2 class="font-semibold">Yakıt</h2>
-    <p class="text-sm text-muted">{% if fuel_debt %}Kalan <span class="font-semibold text-ink">{{ fuel_debt|tl }}</span>{% else %}Yakıt borcunuz yok{% endif %}</p></div>
-  <ul class="divide-y divide-line">
-  {% for f in fuel %}
-    <li class="flex items-baseline justify-between gap-3 px-4 py-3 text-sm">
-      <div><p class="font-medium">{{ f.charge.period|period }}</p><p class="text-xs text-muted">{% if f.consumption is not None %}Tüketim {{ f.consumption|quantity }}{% if f.row.is_estimated %} (tahmini){% endif %} · {% endif %}{% if f.remaining %}kalan {{ f.remaining|tl }}{% else %}ödendi{% endif %}</p></div>
-      <span class="num font-semibold">{{ f.charge.amount|tl }}</span>
-    </li>
-  {% endfor %}
-  </ul>
-</section>
-{% endif %}
 
 <section class="card mt-5">
   <h2 class="border-b border-line px-4 py-3 font-semibold">Ödemeler</h2>
@@ -46,22 +45,31 @@
   {% for p in payments %}
     <li class="flex items-start justify-between gap-3 px-4 py-3 {% if p.status == 'cancelled' %}text-muted{% endif %}">
       <div><p class="font-medium">{{ p.date|tr_date }} · {{ p.amount|tl }}{% if p.status == 'cancelled' %} <span class="badge-gray">İptal</span>{% endif %}</p>
-        <p class="text-xs text-muted">{% if p.is_opening %}Açılış avansı (önceki dönemden fazla ödeme){% else %}{{ p.get_channel_display }}{% for a in p.allocations.all %}{% if a.is_active %}{% if forloop.first %} · kapattığı: {% endif %}{{ a.charge.description }}{% if not forloop.last %}, {% endif %}{% endif %}{% endfor %}{% endif %}</p></div>
+        <p class="text-xs text-muted">{% if p.is_opening %}Önceki dönemden fazla ödeme{% else %}{{ p.get_channel_display }}{% for a in p.allocations.all %}{% if a.is_active %}{% if forloop.first %} · kapattığı: {% endif %}{{ a.charge.description }}{% if not forloop.last %}, {% endif %}{% endif %}{% endfor %}{% endif %}</p></div>
       {% if not p.is_opening %}<a class="shrink-0 text-sm text-brand-700 hover:underline" href="{% url 'residents:receipt' p.pk %}" target="_blank">Makbuz</a>{% endif %}
     </li>
   {% empty %}<li class="px-4 py-6 text-center text-sm text-muted">Henüz ödeme yok.</li>{% endfor %}
   </ul>
 </section>
 
+{% if fuel %}
 <details class="card mt-5">
-  <summary class="cursor-pointer px-4 py-3 font-semibold">Hesap ekstresi</summary>
-  <div class="overflow-x-auto">
-  <table class="data-table">
-    <thead><tr><th>Tarih</th><th>Açıklama</th><th class="num">Borç</th><th class="num">Ödeme</th><th class="num">Bakiye</th></tr></thead>
-    <tbody>{% for r in statement %}<tr><td class="whitespace-nowrap">{{ r.date|tr_date }}</td><td>{{ r.description }}</td><td class="num">{% if r.debit %}{{ r.debit|tl }}{% endif %}</td><td class="num">{% if r.credit %}{{ r.credit|tl }}{% endif %}</td><td class="num">{{ r.balance|tl }}</td></tr>
-    {% empty %}<tr><td colspan="5" class="py-6 text-center text-muted">Hareket yok.</td></tr>{% endfor %}</tbody>
-  </table>
-  </div>
-  <p class="px-4 py-3 text-xs text-muted">Bakiye: artı borç, eksi avans anlamına gelir. Son 60 hareket gösterilir.</p>
+  <summary class="cursor-pointer px-4 py-3 font-semibold">Yakıt <span class="text-sm font-normal text-muted">· {% if fuel_debt %}Kalan <span class="font-semibold text-ink">{{ fuel_debt|tl }}</span>{% else %}Yakıt borcunuz yok{% endif %}</span></summary>
+  <ul class="divide-y divide-line border-t border-line">
+  {% for f in fuel %}
+    <li class="flex items-baseline justify-between gap-3 px-4 py-3 text-sm">
+      <div><p class="font-medium">{{ f.charge.period|period }}</p><p class="text-xs text-muted">{% if f.consumption is not None %}Tüketim {{ f.consumption|quantity }}{% if f.row.is_estimated %} (tahmini){% endif %} · {% endif %}{% if f.remaining %}kalan {{ f.remaining|tl }}{% else %}ödendi{% endif %}</p></div>
+      <span class="num font-semibold">{{ f.charge.amount|tl }}</span>
+    </li>
+  {% endfor %}
+  </ul>
+</details>
+{% endif %}
+
+<details class="card mt-5">
+  <summary class="cursor-pointer px-4 py-3 font-semibold">Bütün hareketler</summary>
+  <div class="border-t border-line"></div>
+  {% include "reports/_statement_table.html" with rows=statement %}
+  <p class="px-4 py-3 text-xs text-muted">Kalan borç eksiyse fazla ödemeniz var demektir. Son 60 hareket gösterilir.</p>
 </details>
 {% endblock %}

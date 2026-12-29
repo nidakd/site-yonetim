@@ -252,10 +252,6 @@ def cash_accounts(site, *, active_only=True):
     return qs.filter(is_active=True) if active_only else qs
 
 
-def income_accounts(site):
-    return Account.objects.filter(site=site, kind=Account.Kind.INCOME, is_active=True)
-
-
 def expense_accounts(site):
     return Account.objects.filter(site=site, kind=Account.Kind.EXPENSE, is_active=True)
 

@@ -35,12 +35,13 @@ def unit_list(request, site):
     block_id = number(request, "blok")
     if block_id:
         units = units.filter(block_id=block_id)
-    q = search_text(request)
-    if q:
-        units = units.filter(pk__in=matching_units(site, q))
     from apps.reports.services import unit_balances
     from apps.tenancy.permissions import has_perm
 
+    phones = has_perm(request, "people.contact", site.pk)
+    q = search_text(request)
+    if q:
+        units = units.filter(pk__in=matching_units(site, q, phones=phones))
     finance = has_perm(request, "finance.view", site.pk)
     status = choice(request, "bakiye", {"borclu", "avansli"}) if finance else ""
     units = list(units)
@@ -58,7 +59,7 @@ def unit_list(request, site):
             "name": "bakiye",
             "label": "Bakiye",
             "value": status,
-            "options": [("", "Tümü"), ("borclu", "Borçlu"), ("avansli", "Avanslı")],
+            "options": [("", "Tümü"), ("borclu", "Borçlu"), ("avansli", "Fazla ödemesi olan")],
         }
         if finance
         else None,
@@ -76,6 +77,7 @@ def unit_list(request, site):
             "site": site,
             "listing": listing,
             "finance": finance,
+            "search_hint": "Daire, ad ya da telefon" if phones else "Daire ya da ad",
             "filters": [f for f in filters if f],
             "filtered": bool(q or block_id or status or archived),
             "q": q,
@@ -177,7 +179,7 @@ def unit_detail(request, site, unit_id: int):
             "open_charges": open_charges,
             "balance": balance,
             "bell": bell_status(balance, any(is_late(c.due_date, today) for c in open_charges)),
-            "statement": unit_statement(unit, limit=12),
+            "statement": unit_statement(unit, limit=12)[::-1],
             "today": today,
             "fuel": unit_history(unit, limit=14) if has_perm(request, "finance.view", site.pk) else [],
             "notifications": unit.notifications.select_related("created_by")[:5],
@@ -209,7 +211,7 @@ def unit_archive(request, site, unit_id: int):
 
     if not unit.is_archived and unit_balances(site, [unit.pk]).get(unit.pk):
         # Arşivli daireye tahsilat girilemez; borcu ya da avansı arşivde sıkışıp kalırdı.
-        messages.error(request, "Dairenin borcu ya da avansı var. Önce hesabı kapatın, sonra arşivleyin.")
+        messages.error(request, "Dairenin borcu ya da fazla ödemesi var. Önce hesabı kapatın, sonra arşivleyin.")
         return redirect("property:unit_detail", site_id=site.pk, unit_id=unit.pk)
     with transaction.atomic():
         unit.is_archived = not unit.is_archived

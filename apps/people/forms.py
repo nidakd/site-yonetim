@@ -36,6 +36,7 @@ class OccupancyForm(forms.ModelForm):
     class Meta:
         model = Occupancy
         fields = ["relation", "start_date", "share_percent", "is_liable", "receives_notifications"]
+        labels = {"relation": "İlişki"}
         widgets = {"start_date": DateInput()}
 
     def __init__(self, *args, unit, site_ids: set[int] | None = None, **kwargs):

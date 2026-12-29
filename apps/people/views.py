@@ -10,7 +10,7 @@ from apps.core.forms import EndDateForm
 from apps.core.listing import Listing, search_text
 from apps.core.utils import changes, snapshot
 from apps.property.models import Unit
-from apps.tenancy.permissions import limited_site_ids, site_view
+from apps.tenancy.permissions import has_perm, limited_site_ids, site_view
 
 from . import services
 from .forms import OccupancyForm, PersonCreateForm, PersonForm
@@ -31,9 +31,13 @@ def site_people(request, site):
 @site_view("people.view")
 def person_list(request, site):
     people = site_people(request, site)
+    phones = has_perm(request, "people.contact", site.pk)
     q = search_text(request)
     for word in q.split():  # "Ad Soyad" iki alana bölünür
-        people = people.filter(Q(first_name__icontains=word) | Q(last_name__icontains=word) | Q(phone__icontains=word))
+        match = Q(first_name__icontains=word) | Q(last_name__icontains=word)
+        if phones:  # numarayı göremeyen, numarayla da arayamaz
+            match |= Q(phone__icontains=word)
+        people = people.filter(match)
     show_all = request.GET.get("tumu") == "1"
     today = timezone.localdate()
     rows = []
@@ -43,7 +47,11 @@ def person_list(request, site):
         if current or show_all or not occs:
             rows.append({"person": person, "current": current, "past": len(occs) - len(current)})
     listing = Listing(request, rows)
-    return render(request, "people/person_list.html", {"site": site, "listing": listing, "q": q, "show_all": show_all})
+    return render(
+        request,
+        "people/person_list.html",
+        {"site": site, "listing": listing, "q": q, "show_all": show_all, "phones": phones},
+    )
 
 
 @site_view("people.manage")

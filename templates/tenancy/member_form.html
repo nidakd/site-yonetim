@@ -1,6 +1,6 @@
 {% extends "layouts/panel.html" %}
 {% block title %}{{ title }}{% endblock %}
-{% block breadcrumb %}<a class="text-sm text-muted hover:underline" href="{% url 'tenancy:member_list' %}">← Kullanıcılar ve yetkiler</a>{% endblock %}
+{% block breadcrumb %}<a class="back-link" href="{% url 'tenancy:member_list' %}">Kullanıcılar ve yetkiler</a>{% endblock %}
 {% block page_title %}{{ title }}{% endblock %}
 {% block page_subtitle %}{% if membership %}{{ membership.user.email }}{% else %}Kişiye bir davet bağlantısı gider; şifresini kendisi belirler.{% endif %}{% endblock %}
 {% block content %}

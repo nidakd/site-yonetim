@@ -1,0 +1,16 @@
+{% extends "layouts/website.html" %}
+{% block title %}Özellikler: aidat, tahsilat, gider, yakıt ve raporlar · Zilhane{% endblock %}
+{% block og_title %}Zilhane'nin özellikleri{% endblock %}
+{% block description %}Toplu borçlandırma, tahsilat ve makbuz, borç takibi, gider ve fatura, yakıt paylaşımı, raporlar ve Excel'den kurulum. Hepsi her pakette açık.{% endblock %}
+{% block content %}
+<div class="wrap center" style="padding-block:clamp(3rem,6vw,5.5rem)"><h1>Her ay yaptığınız işler, daha az uğraşla</h1><p class="lede">Bütün özellikler her pakette açık. Bu sayfada yalnızca bugün çalışanlar var.</p></div>
+<nav class="chips" aria-label="Özellikler"><div class="wrap"><ul>{% for f in features %}<li><a href="#{{ f.key }}">{% include "components/icon.html" with name=f.icon %}{{ f.name }}</a></li>{% endfor %}</ul></div></nav>
+<div>{% for f in features %}
+  <section class="feature" id="{{ f.key }}"><div class="wrap split {% cycle '' 'flip' %}">
+    <div class="rise"><span class="feature-icon">{% include "components/icon.html" with name=f.icon cls="size-6" %}</span><h2>{{ f.title }}</h2><p class="lede">{{ f.text }}</p>
+      <ul class="ticks">{% for p in f.points %}<li>{% include "components/icon.html" with name="check" %}<span>{{ p }}</span></li>{% endfor %}</ul></div>
+    <div class="stage rise">{% include "website/_mock.html" with kind=f.key %}</div>
+  </div></section>{% endfor %}
+</div>
+{% include "website/_start.html" %}
+{% endblock %}

@@ -1,0 +1,77 @@
+{% extends "layouts/website.html" %}
+{% load static ui l10n %}
+{% block title %}Zilhane: apartman ve site yönetimi, aidat takibi{% endblock %}
+{% block og_title %}Zilhane: kim ödedi, kim ödemedi, bakınca belli{% endblock %}
+{% block description %}Apartman ve site yöneticileri için aidat, tahsilat, gider ve yakıt takibi. Muhasebe bilgisi gerekmez. {{ trial_days }} gün ücretsiz, 30 daireye kadar ayda {{ plans.0.price }}.{% endblock %}
+{% block content %}
+<section class="hero">
+  {% include "website/_skyline.html" with cls="hero-far" far="#c3cdc9" near="#93a9a8" %}
+  <div class="wrap">
+    <div class="hero-text">
+      <h1>Kim ödedi, kim ödemedi, bakınca belli.</h1>
+      <p>Aidatı yazın, ödemeyi işleyin, raporu paylaşın. Zilhane apartmanınızın hesabını tutar; muhasebe bilmeniz gerekmez.</p>
+      <div class="hero-actions">{% if signup_open %}<a class="cta" href="{% url 'signup' %}">Ücretsiz hesap aç</a>{% else %}<a class="cta" href="{% url 'website:contact' %}">İletişime geç</a>{% endif %}<a class="cta quiet" href="#ozellikler">Neler yapıyor?</a></div>
+      <ul class="hero-facts">{% if signup_open %}<li>{% include "components/icon.html" with name="check" %}{{ trial_days }} gün ücretsiz</li><li>{% include "components/icon.html" with name="check" %}Kart istenmez</li>{% endif %}<li>{% include "components/icon.html" with name="check" %}Excel'den kurulum</li></ul>
+    </div>
+    <div class="house-area" data-house data-dues="{{ building.dues|unlocalize }}">
+      <div class="month">
+        <div class="month-row"><span data-day>Ay sonu</span><strong data-total>{{ building.total }}</strong></div>
+        <input type="range" min="0" max="30" value="30" aria-label="Ayın günü" data-slider>
+        <p class="month-note" data-note>{{ building.count }} daireden {{ building.paid }} tanesi ödedi. Işığı yanmayanlar borçlu.</p>
+      </div>
+      <div class="house" role="group" aria-label="Örnek apartman: ışığı yanan daire aidatını ödedi">
+        <div class="house-roof"></div>
+        <div class="house-front">{% for floor in building.floors %}<div class="floor">{% for f in floor %}<button type="button" class="win {% if f.day %}on{% endif %}" aria-pressed="false" aria-label="Daire {{ f.no }}" data-no="{{ f.no }}" data-paid="{{ f.day }}"><span>{{ f.no }}</span></button>{% endfor %}</div>{% endfor %}
+          <div class="ground" aria-hidden="true"><i></i><div class="door"></div><i></i></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="ozellikler">
+  <div class="wrap">
+    <div class="center rise"><h2>Yöneticinin bütün işi, tek yerde</h2><p class="lede">Aidattan yakıta, makbuzdan yıl sonu raporuna. Hepsi her pakette açık.</p></div>
+    <div class="bento">{% for f in features %}
+      <a class="tile rise {% if forloop.counter0 == 3 or forloop.counter0 == 4 %}half{% elif features|length == 9 and forloop.counter0 > 4 %}half{% endif %}" href="{% url 'website:features' %}#{{ f.key }}"><div><h3>{{ f.title }}</h3><p>{{ f.text }}</p></div>{% include "website/_mock.html" with kind=f.key %}</a>{% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="band night">
+  <div class="wrap">
+    <div class="rise"><h2>Ayın işi dört adım</h2><p class="lede">Aşağıdakiler uygulamanın kendi ekranları. Site ve kişiler uydurma.</p></div>
+    <div class="tour" data-tour>
+      <div class="tour-tabs">{% for t in tour %}<div class="tour-tab" data-tab="ekran-{{ t.key }}"><b>{{ t.name }}</b><span>{{ t.text }}</span></div>{% endfor %}</div>
+      <div>{% for t in tour %}<div class="screen" id="ekran-{{ t.key }}">{% include "website/_shot.html" with wide=t.wide mobile=t.mobile w=1440 h=900 mw=780 mh=1440 alt=t.alt %}</div>{% endfor %}</div>
+    </div>
+  </div>
+</section>
+
+{% if resident_login %}
+<section class="band sand">
+  <div class="wrap split">
+    <div class="rise"><h2>"Borcum ne kadar?" telefonları azalsın</h2><p class="lede">Sakin, telefonuna gelen kodla girer ve yalnızca kendi dairesini görür. Uygulama kurması gerekmez.</p>
+      <ul class="ticks"><li>{% include "components/icon.html" with name="check" %}<span>Kalan borç ve son ödeme günü</span></li><li>{% include "components/icon.html" with name="check" %}<span>Geçmiş ödemeler ve makbuzlar</span></li><li>{% include "components/icon.html" with name="check" %}<span>Taşınmadan önceki borç ayrı satırda</span></li></ul></div>
+    <div class="phone rise"><img src="{% static_v 'img/site/sakin-borc.webp' %}" width="780" height="1520" alt="Sakin ekranı: kalan borç, son iki ayın aidatı ve önceki dönemden kalan toplam" loading="lazy" decoding="async"></div>
+  </div>
+</section>
+{% endif %}
+
+<section class="band">
+  <div class="wrap split flip">
+    <div class="rise"><h2>Borçlu listesini asansöre asmayın</h2><p class="lede">Kişisel Verileri Koruma Kurulu bunu <a class="link underline" href="https://www.kvkk.gov.tr/Icerik/8719/toplu-yapilarda-apartman-site-sakinlerine-ait-borc-bilgilerinin-ortak-yerlere-asilmasi-hakkinda-kamuoyu-duyurusu" rel="noopener">hukuka aykırı buluyor</a>. Zilhane'nin bina raporunda ad ve daire numarası yoktur; yalnızca blok toplamları görünür.</p>
+      <ul class="ticks"><li>{% include "components/icon.html" with name="check" %}<span>Resim ya da PDF olarak indirin, gruba atın</span></li><li>{% include "components/icon.html" with name="check" %}<span>Borçluya ayrıca, kendi tutarıyla yazın</span></li></ul></div>
+    <div class="stage rise">{% include "website/_shot.html" with wide="img/site/bina-raporu.webp" mobile="img/site/bina-raporu-m.webp" w=1400 h=831 mw=780 mh=1440 alt="Kasım bina raporu: tahsilat oranı ve blokların toplam borcu, kişi adı yok" %}</div>
+  </div>
+</section>
+
+<section class="band sand" id="fiyatlar">
+  <div class="wrap"><div class="center rise"><h2>Fiyatı baştan belli</h2><p class="lede">KDV dahil. Yıllık ödemede iki ay ücretsiz. Özellikler paketten pakete değişmez.</p></div>
+    {% include "website/_plans.html" %}
+    <p class="center mt-10"><a class="cta quiet" href="{% url 'website:packages' %}">Dairenize göre hesaplayın</a></p></div>
+</section>
+
+<section class="band"><div class="wrap" style="max-width:54rem"><h2 class="rise">Aklınıza takılanlar</h2>{% include "website/_faq.html" with items=home_faq %}
+  <p class="mt-8"><a class="link font-semibold" href="{% url 'website:faq' %}">Bütün sorular</a></p></div></section>
+{% include "website/_start.html" %}
+{% endblock %}

@@ -28,10 +28,6 @@ def changes(before: dict, after: dict, *, redact: set[str] = frozenset()) -> dic
     return out
 
 
-def month_start(day: date) -> date:
-    return day.replace(day=1)
-
-
 def reserve_id(model) -> int:
     """Kaydı oluşturmadan önce birincil anahtarını ayırır; böylece deftere kaynak kimliğiyle yazılabilir."""
     from django.db import connection

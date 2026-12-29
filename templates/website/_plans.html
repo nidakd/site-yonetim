@@ -1,0 +1,7 @@
+<div class="plans">{% for p in plans %}
+  <article class="plan rise {% if p.featured %}featured{% endif %}"><h3>{{ p.plan.name }}</h3><p>{{ p.plan.audience }}</p>
+    <div class="price"><strong>{{ p.price }}</strong><span>{{ p.unit }}</span></div><p class="price-note">{{ p.note }}</p>
+    <ul class="ticks">{% for t in p.points %}<li>{% include "components/icon.html" with name="check" %}<span>{{ t }}</span></li>{% endfor %}</ul>
+    {% if signup_open %}<a class="cta {% if p.featured %}light{% endif %}" href="{% url 'signup' %}">{{ trial_days }} gün ücretsiz dene</a>{% else %}<a class="cta {% if p.featured %}light{% endif %}" href="{% url 'website:contact' %}">İletişime geç</a>{% endif %}
+  </article>{% endfor %}
+</div>

@@ -1,7 +1,7 @@
 {% extends "layouts/site.html" %}
 {% load ui %}
 {% block title %}{{ period }} · önizleme{% endblock %}
-{% block crumb_extra %} <span class="text-sm text-muted">/</span> <a class="text-sm text-muted hover:underline" href="{% url 'heating:season' site.pk %}">Yakıt</a>{% endblock %}
+{% block breadcrumb %}<a class="back-link" href="{% url 'heating:season' site.pk %}">Yakıt</a>{% endblock %}
 {% block page_title %}{{ period }} · önizleme{% endblock %}
 {% block page_subtitle %}<span class="badge-amber">Taslak</span> Henüz kimse borçlandırılmadı.{% endblock %}
 {% block page_actions %}{% if has_table %}<a class="btn-secondary" href="{% url 'heating:period_detail' site.pk period.pk %}">Tabloya dön</a>{% endif %}{% include "heating/_draft_actions.html" %}{% endblock %}
@@ -11,20 +11,20 @@
 {% for w in result.warnings %}<div class="alert-warning mb-3">{{ w }}</div>{% endfor %}
 <div class="card overflow-x-auto">
   <table class="data-table">
-    <thead><tr><th>Daire</th><th>Sorumlu (ay başı)</th>{% if metered %}<th class="num">Tüketim</th><th class="num">m² payı</th><th class="num">Tüketim payı</th>{% elif period.method == 'area' %}<th class="num">m²</th>{% endif %}<th class="num">Borç</th></tr></thead>
+    <thead><tr><th>Daire</th><th>Sorumlu (ay başı)</th>{% if metered %}<th class="num">Tüketim</th><th class="num max-md:hidden">m² payı</th><th class="num max-md:hidden">Tüketim payı</th>{% elif period.method == 'area' %}<th class="num">m²</th>{% endif %}<th class="num">Borç</th></tr></thead>
     <tbody>
     {% for r in result.rows %}
       <tr><td class="whitespace-nowrap font-medium">{{ r.unit.label }}</td>
         <td>{% for p in r.responsible %}<span class="block">{{ p.name }} <span class="text-xs text-muted">{{ p.relation }}</span></span>{% empty %}<span class="text-amber-800">Sorumlu kişi yok</span>{% endfor %}</td>
-        {% if metered %}<td class="num">{{ r.consumption|quantity }}{% if r.basis %}<span class="block text-xs text-muted">{{ r.basis_label }}</span>{% elif r.issue == 'unusual' %}<span class="block text-xs text-amber-800">Geçen dönem {{ r.previous|quantity }}</span>{% endif %}</td>
-        <td class="num">{% if not result.errors %}{{ r.fixed|tl }}{% endif %}</td><td class="num">{% if not result.errors %}{{ r.variable|tl }}{% endif %}</td>
+        {% if metered %}<td class="num">{{ r.consumption|quantity }}{% if r.basis %}<span class="block text-xs text-muted">{{ r.basis_label }}</span>{% elif r.issue == 'unusual' %}<span class="block text-xs text-amber-800">Geçen ay {{ r.previous|quantity }}</span>{% endif %}</td>
+        <td class="num max-md:hidden">{% if not result.errors %}{{ r.fixed|tl }}{% endif %}</td><td class="num max-md:hidden">{% if not result.errors %}{{ r.variable|tl }}{% endif %}</td>
         {% elif period.method == 'area' %}<td class="num">{{ r.unit.gross_area|quantity }}</td>{% endif %}
         <td class="num font-semibold">{% if r.amount %}{{ r.amount|tl }}{% else %}<span class="font-normal text-muted">—</span>{% endif %}</td></tr>
     {% endfor %}
     </tbody>
-    <tfoot><tr class="font-semibold"><td class="border-t border-line px-4 py-3" colspan="2">{{ result.charged|length }} daire</td>
-      {% if metered %}<td class="num border-t border-line px-4 py-3">{{ result.total_consumption|quantity }}</td><td class="border-t border-line" colspan="2"></td>{% elif period.method == 'area' %}<td class="border-t border-line"></td>{% endif %}
-      <td class="num border-t border-line px-4 py-3">{{ result.total|tl }}</td></tr></tfoot>
+    <tfoot><tr class="font-semibold"><td colspan="2">{{ result.charged|length }} daire</td>
+      {% if metered %}<td class="num">{{ result.total_consumption|quantity }}</td><td colspan="2" class="max-md:hidden"></td>{% elif period.method == 'area' %}<td></td>{% endif %}
+      <td class="num">{{ result.total|tl }}</td></tr></tfoot>
   </table>
 </div>
 {% if can_manage and not result.errors %}

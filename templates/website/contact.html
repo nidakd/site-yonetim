@@ -1,0 +1,14 @@
+{% extends "layouts/website.html" %}
+{% block title %}İletişim · Zilhane{% endblock %}
+{% block og_title %}Zilhane ile iletişim{% endblock %}
+{% block description %}Fiyat, kurulum ve sorularınız için Zilhane'ye ulaşın. Yazarken daire ve blok sayınızı belirtin.{% endblock %}
+{% block content %}
+<div class="wrap split" style="padding-block:clamp(3rem,6vw,6rem)">
+  <div><h1>Bize yazın</h1><p class="lede">Fiyat, kurulum ya da aklınıza takılan başka bir şey için.</p>
+    <dl class="mt-10 grid gap-7 text-2xl font-bold"><div><dt class="text-base font-medium text-muted">E-posta</dt><dd class="mt-1 break-words">{% if email %}<a class="link" href="mailto:{{ email }}">{{ email }}</a>{% else %}<span class="placeholder-note text-xl">[E-posta adresi eklenecek]</span>{% endif %}</dd></div>
+    <div><dt class="text-base font-medium text-muted">Telefon</dt><dd class="mt-1">{% if phone %}<a class="link" href="tel:{{ phone|cut:' ' }}">{{ phone }}</a>{% else %}<span class="placeholder-note text-xl">[Telefon numarası eklenecek]</span>{% endif %}</dd></div></dl></div>
+  <div class="stage"><div class="mock" style="padding:1.75rem"><h2 style="font-size:1.6rem">Hızlı cevap için yazın</h2>
+    <ul class="ticks"><li>{% include "components/icon.html" with name="check" %}<span>Kaç daire ve kaç blok olduğu</span></li><li>{% include "components/icon.html" with name="check" %}<span>Isınmanın merkezi olup olmadığı</span></li><li>{% include "components/icon.html" with name="check" %}<span>Kayıtları nerede tuttuğunuz: defter, Excel ya da başka program</span></li></ul>
+    <p class="mt-6 text-muted">Sakinlerin adını, telefonunu ya da borcunu göndermeyin; fiyat için gerekmez.</p></div></div>
+</div>
+{% endblock %}

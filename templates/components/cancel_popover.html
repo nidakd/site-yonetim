@@ -1,0 +1,7 @@
+{% comment %}Satırdan iptal: nedeni sorar. Bağlam: id, url, title.{% endcomment %}
+<button type="button" class="-my-1.5 rounded px-2 py-1.5 text-xs text-muted hover:text-ink hover:underline" popovertarget="{{ id }}">İptal et</button>
+<form method="post" action="{{ url }}" popover id="{{ id }}" class="card m-auto w-[min(26rem,calc(100vw-2rem))] p-5 text-left backdrop:bg-ink/40">{% csrf_token %}
+  <p class="font-semibold text-ink">{{ title }}</p>
+  <label class="label mt-3" for="{{ id }}-neden">İptal nedeni</label><input class="input" id="{{ id }}-neden" name="reason" required maxlength="200" autofocus>
+  <div class="mt-4 flex justify-end gap-2"><button type="button" class="btn-ghost" popovertarget="{{ id }}" popovertargetaction="hide">Vazgeç</button><button class="btn-danger">İptal et</button></div>
+</form>

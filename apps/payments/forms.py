@@ -1,3 +1,4 @@
+import json
 from datetime import timedelta
 
 from django import forms
@@ -19,9 +20,9 @@ class PaymentForm(forms.Form):
     date = PastDateField(label="Tarih")
     amount = MoneyField(label="Tutar")
     channel = forms.ChoiceField(label="Ödeme şekli", choices=[c for c in Payment.Channel.choices if c[0] != "opening"])
-    account = forms.ModelChoiceField(None, label="Kasa / banka", empty_label=None)
+    account = forms.ModelChoiceField(None, label="Girdiği hesap", empty_label=None)
     payer = forms.ModelChoiceField(Person.unscoped.none(), label="Ödeyen", required=False, empty_label="—")
-    reference = forms.CharField(label="Dekont / referans", max_length=120, required=False)
+    reference = forms.CharField(label="Dekont no", max_length=120, required=False)
     note = forms.CharField(label="Not", max_length=255, required=False)
     confirm = forms.BooleanField(label="Kontrol ettim, yine de kaydet", required=False)
     preferred = forms.MultipleChoiceField(
@@ -34,7 +35,19 @@ class PaymentForm(forms.Form):
         super().__init__(*args, **kwargs)
         self.site = site
         self.fields["unit"].queryset = Unit.objects.filter(site=site, is_archived=False).select_related("block")
+        accounts = list(cash_accounts(site))
         self.fields["account"].queryset = cash_accounts(site)
+        # Ödeme şekli seçilince para doğru hesaba kendiliğinden yazılır: nakit kasaya, diğerleri bankaya.
+        by_kind = {kind: [a.pk for a in accounts if a.cash_kind == kind] for kind in ("cash", "bank")}
+        self.many_accounts = any(len(pks) > 1 for pks in by_kind.values())
+        targets = {
+            value: by_kind["cash" if value == Payment.Channel.CASH else "bank"]
+            for value, _ in self.fields["channel"].choices
+        }
+        self.fields["channel"].widget.attrs["data-accounts"] = json.dumps(targets)
+        first = targets[self.fields["channel"].choices[0][0]]
+        if first:
+            self.fields["account"].initial = first[0]
         self.fields["date"].initial = timezone.localdate()
         if unit is not None:
             linked = unit.occupancies.filter(active_on(timezone.localdate())).values("person_id")

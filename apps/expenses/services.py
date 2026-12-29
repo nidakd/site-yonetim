@@ -128,7 +128,7 @@ def create_transfer(
 ) -> Transfer:
     _check_accounts(site, from_account, to_account)
     if not (from_account.cash_kind and to_account.cash_kind) or from_account.pk == to_account.pk:
-        raise ExpenseError("Virman iki farklı kasa/banka hesabı arasında yapılır.")
+        raise ExpenseError("Para iki farklı kasa/banka hesabı arasında aktarılır.")
     text = description or f"Virman: {from_account.name} → {to_account.name}"
     with transaction.atomic():
         transfer_id = reserve_id(Transfer)

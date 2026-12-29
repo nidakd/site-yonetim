@@ -7,20 +7,20 @@
 <a class="btn-secondary" href="{% url 'property:unit_bulk_create' site.pk %}">Toplu ekle</a>
 <a class="btn-primary" href="{% url 'property:unit_create' site.pk %}{% if block_id %}?blok={{ block_id|stringformat:'d' }}{% endif %}">{% include "components/icon.html" with name="plus" cls="h-4 w-4" %} Yeni daire</a>{% endif %}{% endblock %}
 {% block content %}
-{% if listing.count or filtered %}{% include "components/filters.html" with placeholder="Daire, ad ya da telefon" %}{% endif %}
+{% if listing.count or filtered %}{% include "components/filters.html" with placeholder=search_hint %}{% endif %}
 {% if listing.count %}
 <div class="card overflow-x-auto">
   <table class="data-table">
-    <thead><tr><th>Daire</th><th>Tür / tip</th><th>Malik / kiracı</th><th class="num">Arsa payı</th>{% if finance %}{% sort_th listing "bakiye" "Bakiye" "num" %}{% endif %}</tr></thead>
+    <thead><tr><th>Daire</th><th class="max-md:hidden">Tür / tip</th><th>Malik / kiracı</th><th class="num max-lg:hidden">Arsa payı</th>{% if finance %}{% sort_th listing "bakiye" "Borç" "num" %}{% endif %}</tr></thead>
     <tbody>
     {% for u in listing.page %}
       <tr class="hover:bg-gray-50">
-        <td class="font-medium"><div class="flex items-center gap-3"><span aria-hidden="true" class="bell w-10 shrink-0 ring-1 ring-black/10 {% if u.bell %}bell-{{ u.bell }}{% endif %}">{{ u.number }}</span>
+        <td class="font-medium"><div class="flex items-center gap-3"><span aria-hidden="true" class="bell w-10 shrink-0 max-sm:hidden ring-1 ring-black/10 {% if u.bell %}bell-{{ u.bell }}{% endif %}">{{ u.number }}</span>
           <div class="whitespace-nowrap"><a class="text-brand-700 hover:underline" href="{% url 'property:unit_detail' site.pk u.pk %}">{{ u.label }}</a>{% if u.floor is not None %}<span class="block text-xs text-muted">{{ u.floor }}. kat</span>{% endif %}</div></div></td>
-        <td>{{ u.get_kind_display }}{% if u.unit_type %}<span class="block text-xs text-muted">{{ u.unit_type.name }}</span>{% endif %}</td>
+        <td class="max-md:hidden">{{ u.get_kind_display }}{% if u.unit_type %}<span class="block text-xs text-muted">{{ u.unit_type.name }}</span>{% endif %}</td>
         <td>{% for o in u.current_occupancies %}<span class="block">{{ o.person.full_name }} <span class="text-xs text-muted">{{ o.get_relation_display }}</span></span>{% empty %}<span class="text-muted">—</span>{% endfor %}</td>
-        <td class="num">{% if u.share_numerator %}{{ u.share_numerator }}/{{ u.share_denominator }}{% else %}—{% endif %}</td>
-        {% if finance %}<td class="num {% if u.balance > 0 %}font-semibold text-red-700{% elif u.balance < 0 %}text-emerald-700{% endif %}">{% if u.balance < 0 %}Avans {{ u.balance|absval|tl }}{% else %}{{ u.balance|tl }}{% endif %}</td>{% endif %}
+        <td class="num max-lg:hidden">{% if u.share_numerator %}{{ u.share_numerator }}/{{ u.share_denominator }}{% else %}—{% endif %}</td>
+        {% if finance %}<td class="num {% if u.balance > 0 %}font-semibold text-red-700{% elif u.balance < 0 %}text-emerald-700{% endif %}">{% if u.balance < 0 %}<span class="block text-xs">Fazla ödeme</span>{{ u.balance|absval|tl }}{% elif u.balance %}{{ u.balance|tl }}{% else %}<span class="text-muted">—</span>{% endif %}</td>{% endif %}
       </tr>
     {% endfor %}
     </tbody>

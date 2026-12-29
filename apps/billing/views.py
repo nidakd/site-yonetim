@@ -60,11 +60,14 @@ def batch_list(request, site):
 def batch_create(request, site):
     services.setup_site(site)
     today = timezone.localdate()
-    initial = {"period": today.replace(day=1), "due_date": today.replace(day=min(10, 28)), "method": "per_unit"}
-    # Listenin başındaki tür "Devreden borç" olabilir; sihirbaz en sık yapılan işle, aidatla açılır.
-    initial["charge_type"] = ChargeType.objects.filter(site=site, is_active=True, apply_agreements=True).first()
+    # Listenin başındaki tür "Devreden borç" olabilir; form en sık yapılan işle, aidatla açılır.
+    initial = {"charge_type": ChargeType.objects.filter(site=site, is_active=True, apply_agreements=True).first()}
     if request.GET.get("bolum"):
-        initial.update(scope="unit", unit=request.GET["bolum"])
+        month = today.replace(day=1)
+        initial |= {"period": month, "due_date": month.replace(day=10), "method": "per_unit"}
+        initial |= {"scope": "unit", "unit": request.GET["bolum"]}
+    else:
+        initial |= services.suggested_dues(site, today)
     form = BatchForm(request.POST or None, site=site, initial=initial)
     if request.method == "POST" and form.is_valid():
         with transaction.atomic():
@@ -108,7 +111,7 @@ def batch_approve(request, site, batch_id: int):
     except services.BillingError as exc:
         messages.error(request, str(exc))
     else:
-        messages.success(request, f"Tahakkuk onaylandı: {batch.unit_count} daire borçlandırıldı.")
+        messages.success(request, f"Borçlandırma onaylandı: {batch.unit_count} daire borçlandırıldı.")
     return redirect("billing:batch_detail", site_id=site.pk, batch_id=batch.pk)
 
 
@@ -138,7 +141,7 @@ def batch_cancel(request, site, batch_id: int):
         except services.BillingError as exc:
             messages.error(request, str(exc))
         else:
-            messages.success(request, "Tahakkuk iptal edildi; ters kayıt atıldı.")
+            messages.success(request, "Borçlandırma iptal edildi.")
     return redirect("billing:batch_detail", site_id=site.pk, batch_id=batch.pk)
 
 
@@ -161,7 +164,7 @@ def agreement_create(request, site, unit_id: int):
                 },
                 site_id=site.pk,
             )
-        messages.success(request, "Özel aidat anlaşması eklendi. Bundan sonraki aidat tahakkuklarında uygulanır.")
+        messages.success(request, "Özel aidat anlaşması eklendi. Bundan sonraki aidat borçlandırmalarında uygulanır.")
         return redirect("property:unit_detail", site_id=site.pk, unit_id=unit.pk)
     return render(request, "billing/agreement_form.html", {"site": site, "unit": unit, "form": form})
 

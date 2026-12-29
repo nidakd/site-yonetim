@@ -416,3 +416,76 @@ def test_bill_create_pay_and_cancel_pages(client, admin_a, org_a, setup):
         bill.refresh_from_db()
         assert bill.status == "cancelled" and bill.paid_amount == 0
     assert "Henüz fatura yok" not in client.get(url("expenses:bill_list", site) + "?goster=tumu").content.decode()
+
+
+@pytest.mark.django_db
+def test_dues_form_repeats_the_last_dues(client, admin_a, org_a, setup):
+    """Sıradaki ayın formu, son aidatın yöntemi, tutarı ve son ödeme günüyle açılır; hiçbir şey kaydetmez."""
+    site = setup["site"]
+    with tenant_context(org_a.pk):
+        assert billing.suggested_dues(site, date(2026, 11, 20)) == {
+            "period": date(2026, 11, 1),
+            "due_date": date(2026, 11, 10),
+            "method": "per_unit",
+        }
+    panel_client(client, admin_a, org_a)
+    approve_batch(client, site, due_date="2026-12-31")  # kasım aidatının son ödemesi izleyen ayın sonu
+    with tenant_context(org_a.pk):
+        same_month = billing.suggested_dues(site, date(2026, 11, 20))
+        assert (same_month["period"], same_month["due_date"]) == (date(2026, 12, 1), date(2027, 1, 31))
+        later = billing.suggested_dues(site, date(2027, 1, 5))
+        assert (later["period"], later["due_date"]) == (date(2027, 1, 1), date(2027, 2, 28))
+        assert (later["method"], later["amount"]) == ("per_unit", 150000)
+        count = ChargeBatch.objects.count()
+    page = client.get(url("billing:batch_create", site)).content.decode()
+    assert "1.500,00" in page
+    with tenant_context(org_a.pk):
+        assert ChargeBatch.objects.count() == count
+
+
+@pytest.mark.django_db
+def test_paid_charges_are_not_listed_as_open(client, admin_a, org_a, setup):
+    site, unit = setup["site"], setup["unit"]
+    panel_client(client, admin_a, org_a)
+    approve_batch(client, site)
+    approve_batch(client, site, period="2026-12", due_date="2026-12-10")
+    with tenant_context(org_a.pk):
+        cash = Account.objects.get(site=site, code="100")
+    form = {"unit": unit.pk, "date": "2026-11-12", "amount": "2.000", "channel": "cash", "account": cash.pk}
+    client.post(url("payments:payment_create", site), form)
+    with tenant_context(org_a.pk):
+        assert [(c.period.month, c.paid, c.remaining) for c in billing.open_charges(unit)] == [(12, 50000, 100000)]
+        assert len(billing.open_charges(site=site)) == 3
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(("role", "sees"), [(Role.FIELD_STAFF, False), (Role.ACCOUNTANT, True), (Role.AUDITOR, True)])
+def test_field_staff_cannot_see_contact_details_or_search_by_phone(client, org_a, setup, role, sees):
+    site = setup["site"]
+    with tenant_context(org_a.pk):
+        unit = Unit.objects.filter(site=site).first()
+        person = Person.objects.create(
+            first_name="Numaralı",
+            last_name="Sakin",
+            phone="05559876543",
+            email="numarali@example.test",
+            notes="Gizli kalacak not",
+        )
+        Occupancy.objects.create(unit=unit, person=person, relation="owner", start_date=date(2020, 1, 1))
+    user = make_user("rol@example.test")
+    add_member(user, org_a, role, site=site)
+    panel_client(client, user, org_a)
+    people, units = url("people:person_list", site), url("property:unit_list", site)
+    for address in (
+        people,
+        reverse("people:person_detail", args=[site.pk, person.pk]),
+        reverse("property:unit_detail", args=[site.pk, unit.pk]),
+    ):
+        page = client.get(address).content.decode()
+        assert "Numaralı Sakin" in page
+        assert ("05559876543" in page) is sees, address
+    page = client.get(reverse("people:person_detail", args=[site.pk, person.pk])).content.decode()
+    assert ("numarali@example.test" in page) is sees and ("Gizli kalacak not" in page) is sees
+    for address in (people, units):  # numarayla arayıp kime ait olduğu da bulunamaz
+        assert ("Numaralı Sakin" in client.get(address, {"q": "9876543"}).content.decode()) is sees, address
+        assert "Numaralı Sakin" in client.get(address, {"q": "numaralı"}).content.decode()

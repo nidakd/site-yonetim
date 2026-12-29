@@ -2,7 +2,7 @@
 {% load ui %}
 {% block title %}Tahsilat al{% endblock %}
 {% block page_title %}Tahsilat al{% endblock %}
-{% block page_subtitle %}Ödeme önce işaretlediğiniz borçlara, sonra vadesi en eski borçlara yazılır. Artan tutar avans olur.{% endblock %}
+{% block page_subtitle %}Ödeme en eski borçtan düşer. Artan tutar dairenin sonraki borcuna sayılır.{% endblock %}
 {% block content %}
 <form method="post" class="card max-w-3xl" novalidate>{% csrf_token %}
   <div class="card-body space-y-5">
@@ -18,16 +18,20 @@
       {% for e in form.unit.errors %}<p class="error-text">{{ e }}</p>{% endfor %}
     </div>
     <div id="unit-panel">{% include "payments/_unit_panel.html" %}</div>
-    <div class="grid gap-4 sm:grid-cols-3">
+    <div class="grid gap-4 {% if form.many_accounts %}sm:grid-cols-2{% else %}sm:grid-cols-3{% endif %}">
       {% include "components/field.html" with field=form.amount %}
       {% include "components/field.html" with field=form.date %}
       {% include "components/field.html" with field=form.channel %}
+      {% if form.many_accounts %}{% include "components/field.html" with field=form.account %}{% endif %}
     </div>
-    <div class="grid gap-4 sm:grid-cols-3">
-      {% include "components/field.html" with field=form.account %}
-      {% include "components/field.html" with field=form.reference %}
-      {% include "components/field.html" with field=form.note %}
-    </div>
+    <details class="more"{% if form.account.errors or form.reference.errors or form.note.errors or form.reference.value or form.note.value %} open{% endif %}>
+      <summary>Diğer seçenekler: {% if not form.many_accounts %}girdiği hesap, {% endif %}dekont no, not</summary>
+      <div class="grid gap-4 border-t border-line p-4 sm:grid-cols-3">
+        {% if not form.many_accounts %}{% include "components/field.html" with field=form.account %}{% endif %}
+        {% include "components/field.html" with field=form.reference %}
+        {% include "components/field.html" with field=form.note %}
+      </div>
+    </details>
   </div>
   <div class="flex justify-end gap-2 border-t border-line px-5 py-4 sm:px-6">
     <a class="btn-ghost" href="{% url 'payments:payment_list' site.pk %}">Vazgeç</a><button class="btn-primary">Tahsilatı kaydet</button>

@@ -82,7 +82,7 @@ def settings_view(request, site):
             except services.LedgerError as exc:
                 form.add_error("locked_until", str(exc))
             else:
-                messages.success(request, "Dönem kilitlendi.")
+                messages.success(request, "Geçmiş kilitlendi.")
                 return redirect("ledger:settings", site_id=site.pk)
     return render(
         request,

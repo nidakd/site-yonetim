@@ -1,0 +1,8 @@
+{% extends "layouts/website.html" %}
+{% block title %}Sık sorulan sorular · Zilhane{% endblock %}
+{% block og_title %}Zilhane hakkında sık sorulan sorular{% endblock %}
+{% block description %}Zilhane banka hesabına bağlanır mı, Excel'deki kayıtlar taşınır mı, muhasebe bilmek gerekir mi? Apartman yöneticilerinin sorularına kısa cevaplar.{% endblock %}
+{% block content %}
+<div class="wrap" style="max-width:54rem;padding-block:clamp(3rem,6vw,5.5rem)"><h1>Sık sorulan sorular</h1>{% include "website/_faq.html" with items=faq %}</div>
+{% include "website/_start.html" %}
+{% endblock %}

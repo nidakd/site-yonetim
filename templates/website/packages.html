@@ -1,0 +1,23 @@
+{% extends "layouts/website.html" %}
+{% block title %}Fiyatlar: apartman, site ve yönetim firması paketleri · Zilhane{% endblock %}
+{% block og_title %}Zilhane fiyatları{% endblock %}
+{% block description %}Üç paket: apartman, site ve yönetim firması. Fiyatlar KDV dahil, bütün özellikler her pakette açık. Daire sayınızı yazın, aylık tutarı görün.{% endblock %}
+{% block content %}
+<section class="wrap" style="padding-block:clamp(3rem,6vw,5.5rem)"><div class="center"><h1>Daire sayınız kadar ödeyin</h1><p class="lede">Fiyatlar KDV dahil. Bütün özellikler her pakette açık{% if signup_open %}, ilk {{ trial_days }} gün ücretsiz{% endif %}.</p></div>
+  <h2 class="sr-only">Paketler</h2>{% include "website/_plans.html" %}</section>
+<section class="band sand"><div class="wrap">
+  <div class="rise"><h2>Sizin tutarınız</h2><p class="lede">Yıllık ödemede iki ay ücretsiz: 12 ay kullanır, 10 ay ödersiniz.</p></div>
+  <div class="calc mt-10" data-calc>
+    <div class="calc-form"><p class="flex items-center justify-between gap-4"><label for="daire-sayisi">Daire sayısı</label><input type="number" id="daire-sayisi" min="1" max="5000" value="{{ example.units }}" inputmode="numeric"></p>
+      <input type="range" min="5" max="400" value="{{ example.units }}" aria-label="Daire sayısı" class="mt-4">
+      <label class="calc-check mt-2"><input type="checkbox"> Birden çok site yönetiyorum</label></div>
+    <output class="calc-result" aria-live="polite"><span><b data-units>{{ example.units }} daire</b> için <span data-plan>{{ example.plan }}</span> paketi</span><strong data-monthly>{{ example.monthly }}</strong><span>ayda. Yıllık ödemede <b data-yearly>{{ example.yearly }}</b>.</span></output>
+  </div>{{ calculator|json_script:"fiyat-verisi" }}
+</div></section>
+<section class="band"><div class="wrap split" style="align-items:start">
+  <div class="rise"><h2>Her pakette hepsi var</h2><p class="lede">Büyüdükçe özellik satın almazsınız.</p>
+    <ul class="ticks">{% for f in features %}<li>{% include "components/icon.html" with name="check" %}<a class="hover:underline" href="{% url 'website:features' %}#{{ f.key }}">{{ f.name }}</a></li>{% endfor %}</ul></div>
+  <div class="rise"><h2>Bilmeniz gerekenler</h2><p class="lede">Zilhane kartla ödeme almaz, banka hesabınıza bağlanmaz, icra takibi ve bordro yapmaz.</p>{% include "website/_faq.html" with items=price_faq %}</div>
+</div></section>
+{% include "website/_start.html" %}
+{% endblock %}

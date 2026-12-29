@@ -8,14 +8,14 @@
 {% include "components/filters.html" with placeholder="Makbuz no, daire ya da kişi" %}
 <div class="card overflow-x-auto">
   <table class="data-table">
-    <thead><tr><th>Makbuz</th>{% sort_th listing "tarih" "Tarih" %}{% sort_th listing "daire" "Daire" %}<th>Ödeme şekli</th>{% sort_th listing "tutar" "Tutar" "num" %}</tr></thead>
+    <thead><tr><th class="max-sm:hidden">Makbuz</th>{% sort_th listing "tarih" "Tarih" "max-sm:hidden" %}{% sort_th listing "daire" "Daire" %}<th class="max-md:hidden">Ödeme şekli</th>{% sort_th listing "tutar" "Tutar" "num" %}</tr></thead>
     <tbody>
     {% for p in listing.page %}
       <tr class="hover:bg-gray-50 {% if p.status == 'cancelled' %}text-muted{% endif %}">
-        <td><a class="font-medium text-brand-700 hover:underline" href="{% url 'payments:payment_detail' site.pk p.pk %}">{{ p.receipt_no }}</a>{% if p.status == 'cancelled' %} <span class="badge-gray">İptal</span>{% endif %}</td>
-        <td class="whitespace-nowrap">{{ p.date|tr_date }}</td><td>{{ p.unit.label }}</td><td>{{ p.get_channel_display }}<span class="block text-xs text-muted">{{ p.account.name }}</span></td>
+        <td class="max-sm:hidden"><a class="link" href="{% url 'payments:payment_detail' site.pk p.pk %}">{{ p.receipt_no }}</a>{% if p.status == 'cancelled' %} <span class="badge-gray">İptal</span>{% endif %}</td>
+        <td class="whitespace-nowrap max-sm:hidden">{{ p.date|tr_date }}</td><td><span class="max-sm:hidden">{{ p.unit.label }}</span><a class="link sm:hidden" href="{% url 'payments:payment_detail' site.pk p.pk %}">{{ p.unit.label }}</a><span class="block text-xs text-muted sm:hidden">{{ p.date|tr_date }} · {{ p.get_channel_display }}{% if p.status == 'cancelled' %} · iptal{% endif %}</span></td><td class="max-md:hidden">{{ p.get_channel_display }}<span class="block text-xs text-muted">{{ p.account.name }}</span></td>
         <td class="num font-semibold {% if p.status == 'cancelled' %}line-through{% endif %}">{{ p.amount|tl }}</td></tr>
-    {% empty %}<tr><td colspan="5" class="py-10 text-center text-muted">{% if filtered %}Aramaya uyan tahsilat yok.{% else %}Henüz tahsilat yok.{% endif %}</td></tr>{% endfor %}
+    {% empty %}<tr><td colspan="5" class="py-10 text-center text-muted">{% if filtered %}Aramaya uyan tahsilat yok.{% else %}Henüz tahsilat yok. “Tahsilat al” ile ilk ödemeyi kaydedin.{% endif %}</td></tr>{% endfor %}
     </tbody>
   </table>
 </div>

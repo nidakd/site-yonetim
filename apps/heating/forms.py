@@ -49,7 +49,7 @@ class PeriodForm(forms.ModelForm):
     period = MonthField(label="Ay")
     amount = MoneyField(label="Dağıtılacak tutar", required=False)
     consumption_m3 = QuantityField(label="Toplam tüketim (m³)", required=False)
-    block = forms.ModelChoiceField(Block.unscoped.none(), label="Kapsam", required=False, empty_label="Tüm site")
+    block = forms.ModelChoiceField(Block.unscoped.none(), label="Kime", required=False, empty_label="Bütün daireler")
     bill_mode = forms.ChoiceField(label="Fatura", choices=BILL_CHOICES)
     bill = forms.ModelChoiceField(Bill.unscoped.none(), label="Kayıtlı fatura", required=False, empty_label="Seçin")
     bill_date = forms.DateField(label="Fatura tarihi", widget=DateInput(), required=False)

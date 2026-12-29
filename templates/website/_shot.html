@@ -1,0 +1,5 @@
+{# Uygulama görüntüsü: geniş ekranda masaüstü, telefonda telefon hâli. name, alt, w, h, mw, mh #}{% load static ui l10n %}
+<picture>
+  <source media="(max-width: 639px)" srcset="{% static_v mobile %}" width="{{ mw|unlocalize }}" height="{{ mh|unlocalize }}">
+  <img class="shot {{ cls }}" src="{% static_v wide %}" width="{{ w|unlocalize }}" height="{{ h|unlocalize }}" alt="{{ alt }}" loading="lazy" decoding="async">
+</picture>

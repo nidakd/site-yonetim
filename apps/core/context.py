@@ -37,10 +37,6 @@ def require_org_id() -> int:
     return org_id  # type: ignore[return-value]
 
 
-def bypass_active() -> bool:
-    return _bypass.get()
-
-
 def _sync_db() -> None:
     org_id = _org.get()
     with connection.cursor() as cursor:

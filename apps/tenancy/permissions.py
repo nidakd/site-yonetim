@@ -22,6 +22,8 @@ PERMISSIONS: dict[str, set[str]] = {
     "site.view": {Role.ORG_ADMIN, Role.SITE_ADMIN, Role.ACCOUNTANT, Role.AUDITOR, Role.FIELD_STAFF},
     "property.manage": {Role.ORG_ADMIN, Role.SITE_ADMIN},
     "people.view": {Role.ORG_ADMIN, Role.SITE_ADMIN, Role.ACCOUNTANT, Role.AUDITOR, Role.FIELD_STAFF},
+    # Telefon, e-posta ve kişi notu: görevli kimin hangi dairede oturduğunu görür, bunları görmez.
+    "people.contact": {Role.ORG_ADMIN, Role.SITE_ADMIN, Role.ACCOUNTANT, Role.AUDITOR},
     "people.manage": {Role.ORG_ADMIN, Role.SITE_ADMIN},
     "finance.view": {Role.ORG_ADMIN, Role.SITE_ADMIN, Role.ACCOUNTANT, Role.AUDITOR},
     "billing.manage": {Role.ORG_ADMIN, Role.SITE_ADMIN, Role.ACCOUNTANT},
@@ -102,9 +104,3 @@ def site_view(perm: str = "site.view"):
         return wrapper
 
     return decorator
-
-
-def require(request, perm: str, site_id: int | None = None) -> None:
-    """Görünüm içinde ek yetki kontrolü (ör. aynı sayfada okuma serbest, yazma yetkili)."""
-    if not has_perm(request, perm, site_id):
-        raise PermissionDenied

@@ -1,7 +1,7 @@
 {% extends "layouts/site.html" %}
 {% block title %}Yeni kişi{% endblock %}
 {% block page_title %}Yeni kişi{% endblock %}
-{% block page_subtitle %}Malik, kiracı ya da oturan. Telefon, sakin portalına giriş için kullanılır.{% endblock %}
+{% block page_subtitle %}Malik, kiracı ya da oturan. Telefon, sakin ekranına giriş için kullanılır.{% endblock %}
 {% block content %}
 <form method="post" class="card max-w-2xl" novalidate x-data="{ unit: '{{ form.unit.value|default_if_none:'' }}' }">{% csrf_token %}
   <div class="card-body space-y-4">
